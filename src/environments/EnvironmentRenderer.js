@@ -1,76 +1,171 @@
 import { GAME_CONFIG } from "../core/config.js";
+import { BRAND_THEME } from "../core/theme.js";
 
 /**
- * Pure Canvas 2D environment renderer decoupled from DOM UI components.
+ * Pure Canvas 2D environment renderer applying a consistent nature-inspired
+ * indie visual style across all six levels.
  */
 export class EnvironmentRenderer {
   render(ctx, levelDefinition) {
     const { canvasWidth, canvasHeight } = GAME_CONFIG;
     const palette = levelDefinition.palette;
+    const horizonY = Math.round(canvasHeight * 0.6);
 
-    // Sky / upper ambient backdrop
-    const skyGradient = ctx.createLinearGradient(0, 0, 0, canvasHeight * 0.62);
+    // 1. Atmospheric sky gradient
+    const skyGradient = ctx.createLinearGradient(0, 0, 0, horizonY);
     skyGradient.addColorStop(0, palette.skyTop);
     skyGradient.addColorStop(1, palette.skyBottom);
     ctx.fillStyle = skyGradient;
-    ctx.fillRect(0, 0, canvasWidth, canvasHeight * 0.62);
+    ctx.fillRect(0, 0, canvasWidth, horizonY);
 
-    // Terrain / ground band
-    ctx.fillStyle = palette.ground;
-    ctx.fillRect(0, canvasHeight * 0.62, canvasWidth, canvasHeight * 0.38);
+    // 2. Soft horizon atmospheric mist
+    const mistGradient = ctx.createLinearGradient(0, horizonY - 120, 0, horizonY + 24);
+    mistGradient.addColorStop(0, "rgba(0, 0, 0, 0)");
+    mistGradient.addColorStop(1, palette.horizonMist ?? "rgba(137, 194, 217, 0.16)");
+    ctx.fillStyle = mistGradient;
+    ctx.fillRect(0, horizonY - 120, canvasWidth, 144);
 
-    // Horizon accent line
+    // 3. Distant natural ridge silhouette
+    this._renderRidgeLayer(ctx, canvasWidth, horizonY, palette.farRidge ?? "#13353d");
+
+    // 4. Midground dark forest tree-line
+    this._renderForestTreeline(ctx, canvasWidth, horizonY, palette.treeLine ?? "#163b2d");
+
+    // 5. Ground & water channel band
+    const groundGradient = ctx.createLinearGradient(0, horizonY, 0, canvasHeight);
+    groundGradient.addColorStop(0, palette.ground);
+    groundGradient.addColorStop(1, BRAND_THEME.palette.canopyBlack);
+    ctx.fillStyle = groundGradient;
+    ctx.fillRect(0, horizonY, canvasWidth, canvasHeight - horizonY);
+
+    // Subtle stream / survey channel band
+    ctx.fillStyle = palette.waterTint ?? BRAND_THEME.palette.riverBlue;
+    ctx.globalAlpha = 0.24;
+    ctx.fillRect(0, horizonY + 18, canvasWidth, 38);
+    ctx.globalAlpha = 1;
+
+    // Crisp horizon line
     ctx.strokeStyle = palette.accent;
     ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.moveTo(0, canvasHeight * 0.62);
-    ctx.lineTo(canvasWidth, canvasHeight * 0.62);
+    ctx.moveTo(0, horizonY);
+    ctx.lineTo(canvasWidth, horizonY);
     ctx.stroke();
 
-    // Subtle spatial reference grid for 2D level layout readiness
+    // 6. Subtle tactical survey grid
+    this._renderSurveyGrid(ctx, canvasWidth, canvasHeight);
+
+    // 7. Soft vignette framing
+    const vignette = ctx.createRadialGradient(
+      canvasWidth / 2,
+      canvasHeight / 2,
+      canvasHeight * 0.35,
+      canvasWidth / 2,
+      canvasHeight / 2,
+      canvasWidth * 0.72
+    );
+    vignette.addColorStop(0, "rgba(0, 0, 0, 0)");
+    vignette.addColorStop(1, "rgba(4, 12, 9, 0.42)");
+    ctx.fillStyle = vignette;
+    ctx.fillRect(0, 0, canvasWidth, canvasHeight);
+
+    // 8. Cohesive in-canvas Field Dossier Plaque
+    this._renderCasePlaque(ctx, levelDefinition, palette);
+  }
+
+  _renderRidgeLayer(ctx, width, horizonY, color) {
     ctx.save();
-    ctx.strokeStyle = "rgba(255, 255, 255, 0.05)";
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.moveTo(0, horizonY);
+    const peaks = [
+      [0, -42],
+      [180, -88],
+      [360, -52],
+      [560, -108],
+      [780, -64],
+      [980, -96],
+      [1160, -54],
+      [width, -74],
+    ];
+    for (const [px, offset] of peaks) {
+      ctx.lineTo(px, horizonY + offset);
+    }
+    ctx.lineTo(width, horizonY);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  _renderForestTreeline(ctx, width, horizonY, color) {
+    ctx.save();
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.moveTo(0, horizonY);
+    const step = 36;
+    for (let x = 0; x <= width + step; x += step) {
+      const height = 22 + ((x * 17) % 34);
+      ctx.lineTo(x - step / 2, horizonY);
+      ctx.lineTo(x, horizonY - height);
+      ctx.lineTo(x + step / 2, horizonY);
+    }
+    ctx.lineTo(width, horizonY);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  _renderSurveyGrid(ctx, width, height) {
+    ctx.save();
+    ctx.strokeStyle = "rgba(149, 213, 178, 0.05)";
     ctx.lineWidth = 1;
     const gridSize = 64;
-    for (let x = gridSize; x < canvasWidth; x += gridSize) {
+    for (let x = gridSize; x < width; x += gridSize) {
       ctx.beginPath();
       ctx.moveTo(x, 0);
-      ctx.lineTo(x, canvasHeight);
+      ctx.lineTo(x, height);
       ctx.stroke();
     }
-    for (let y = gridSize; y < canvasHeight; y += gridSize) {
+    for (let y = gridSize; y < height; y += gridSize) {
       ctx.beginPath();
       ctx.moveTo(0, y);
-      ctx.lineTo(canvasWidth, y);
+      ctx.lineTo(width, y);
       ctx.stroke();
     }
     ctx.restore();
+  }
 
-    // On-canvas architectural stage plaque (non-gameplay preview)
+  _renderCasePlaque(ctx, levelDefinition, palette) {
     ctx.save();
-    ctx.fillStyle = "rgba(11, 19, 32, 0.72)";
+    ctx.fillStyle = "rgba(10, 26, 20, 0.84)";
     ctx.strokeStyle = palette.accent;
     ctx.lineWidth = 1.5;
     ctx.beginPath();
-    ctx.roundRect(32, 28, 520, 96, 10);
+    ctx.roundRect(30, 26, 560, 102, 12);
     ctx.fill();
     ctx.stroke();
 
+    // Left vertical forest accent bar
+    ctx.fillStyle = BRAND_THEME.palette.mossBright;
+    ctx.beginPath();
+    ctx.roundRect(42, 38, 4, 78, 2);
+    ctx.fill();
+
     ctx.fillStyle = palette.accent;
-    ctx.font = "600 13px system-ui, sans-serif";
+    ctx.font = `700 12px ${BRAND_THEME.typography.mono}`;
     ctx.fillText(
       `CASE ${String(levelDefinition.number).padStart(2, "0")} / 06  •  ${levelDefinition.biome.toUpperCase()}`,
-      52,
-      58
+      58,
+      56
     );
 
-    ctx.fillStyle = "#f8fafc";
-    ctx.font = "700 24px system-ui, sans-serif";
-    ctx.fillText(levelDefinition.title, 52, 90);
+    ctx.fillStyle = BRAND_THEME.palette.creamText;
+    ctx.font = `700 24px ${BRAND_THEME.typography.display}`;
+    ctx.fillText(levelDefinition.title, 58, 88);
 
-    ctx.fillStyle = "#cbd5e1";
-    ctx.font = "13px system-ui, sans-serif";
-    ctx.fillText(levelDefinition.summary, 52, 112);
+    ctx.fillStyle = BRAND_THEME.palette.sageMuted;
+    ctx.font = `13px ${BRAND_THEME.typography.body}`;
+    ctx.fillText(levelDefinition.summary, 58, 112);
     ctx.restore();
   }
 }

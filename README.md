@@ -4,8 +4,8 @@ A six-level 2D environmental investigation game built with **HTML5 Canvas 2D**, 
 
 ## Project Status
 
-- **Current Phase:** Phase 02 — Game Architecture and Folder Structure
-- **Gameplay Status:** Modular architecture, central config, six-level management, separated UI layer, and save/audio/utility scaffolds are wired and verified; full gameplay features are deferred to subsequent phases.
+- **Current Phase:** Phase 03 — Game Branding and Visual Design
+- **Gameplay Status:** Nature-inspired visual identity, custom SVG logo (`assets/ui/logo.svg`), shared palette/typography tokens (`styles/tokens.css`, `src/core/theme.js`), reusable UI components (`styles/components.css`), and unified 6-level atmospheric canvas styling are wired and verified; full gameplay features are deferred to subsequent phases.
 
 ## Architecture Principles
 

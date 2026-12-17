@@ -1,3 +1,4 @@
+import { BRAND_THEME } from "../core/theme.js";
 import { BaseEntity } from "../entities/BaseEntity.js";
 
 /**
@@ -10,8 +11,8 @@ export class PlayerController extends BaseEntity {
       id: "player-detective",
       x: playerState.x,
       y: playerState.y,
-      width: 40,
-      height: 56,
+      width: 42,
+      height: 58,
     });
     this.state = playerState;
     this.inputManager = inputManager;
@@ -30,18 +31,38 @@ export class PlayerController extends BaseEntity {
 
   render(ctx) {
     ctx.save();
-    ctx.fillStyle = "#38bdf8";
-    ctx.strokeStyle = "#e0f2fe";
+
+    // Ground shadow
+    ctx.fillStyle = "rgba(4, 12, 9, 0.45)";
+    ctx.beginPath();
+    ctx.ellipse(this.x + this.width / 2, this.y + this.height + 2, 18, 6, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Detective field coat (forest green)
+    ctx.fillStyle = BRAND_THEME.palette.forestMid;
+    ctx.strokeStyle = BRAND_THEME.palette.sprout;
     ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.roundRect(this.x, this.y, this.width, this.height, 8);
+    ctx.roundRect(this.x, this.y, this.width, this.height, 9);
     ctx.fill();
     ctx.stroke();
 
-    ctx.fillStyle = "#0f172a";
-    ctx.font = "bold 11px system-ui, sans-serif";
+    // River-blue visor / scanner band
+    ctx.fillStyle = BRAND_THEME.palette.riverBlue;
+    ctx.beginPath();
+    ctx.roundRect(this.x + 6, this.y + 8, this.width - 12, 12, 4);
+    ctx.fill();
+
+    // Brass agency badge dot
+    ctx.fillStyle = BRAND_THEME.palette.brassAmber;
+    ctx.beginPath();
+    ctx.arc(this.x + this.width / 2, this.y + 34, 4, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = BRAND_THEME.palette.creamText;
+    ctx.font = `700 10px ${BRAND_THEME.typography.mono}`;
     ctx.textAlign = "center";
-    ctx.fillText("DET", this.x + this.width / 2, this.y + this.height / 2 + 4);
+    ctx.fillText("G0500", this.x + this.width / 2, this.y + this.height - 7);
     ctx.restore();
   }
 }

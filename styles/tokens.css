@@ -1,0 +1,51 @@
+/* Design Tokens: G0500 Pollution Detective — Nature & Field-Investigation Theme */
+:root {
+  /* Deep Forest & Canopy Surfaces */
+  --pd-bg-canopy: #07130e;
+  --pd-bg-forest: #0d2119;
+  --pd-surface-panel: rgba(13, 33, 25, 0.88);
+  --pd-surface-card: #143024;
+  --pd-surface-elevated: #1b4332;
+  --pd-surface-hover: #23533f;
+
+  /* Nature Greens & River Blues */
+  --pd-green-deep: #1b4332;
+  --pd-green-forest: #2d6a4f;
+  --pd-green-leaf: #40916c;
+  --pd-green-moss: #52b788;
+  --pd-green-sprout: #95d5b2;
+
+  --pd-blue-deep: #163e57;
+  --pd-blue-river: #2c7da0;
+  --pd-blue-sky: #61a5c2;
+  --pd-blue-mist: #89c2d9;
+
+  /* Natural Earth, Parchment & Brass Accents */
+  --pd-text-primary: #edf4ee;
+  --pd-text-secondary: #a9c2b3;
+  --pd-text-muted: #769384;
+  --pd-border-bark: #2f5745;
+  --pd-border-glow: rgba(137, 194, 217, 0.45);
+  --pd-accent-brass: #d99b38;
+  --pd-accent-rust: #d95d4e;
+
+  /* Typography */
+  --pd-font-display: "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
+  --pd-font-body: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --pd-font-mono: "Cascadia Mono", "Consolas", "Courier New", monospace;
+
+  /* Spacing & Radii */
+  --pd-space-1: 4px;
+  --pd-space-2: 8px;
+  --pd-space-3: 12px;
+  --pd-space-4: 16px;
+  --pd-radius-sm: 6px;
+  --pd-radius-md: 10px;
+  --pd-radius-lg: 14px;
+  --pd-radius-pill: 999px;
+
+  /* Elevation & Motion */
+  --pd-shadow-panel: 0 10px 28px rgba(3, 10, 7, 0.55);
+  --pd-shadow-bezel: 0 22px 56px rgba(2, 8, 5, 0.72);
+  --pd-transition-fast: 150ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}

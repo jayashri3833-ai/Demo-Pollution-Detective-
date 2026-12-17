@@ -1,5 +1,5 @@
 /**
- * Pure presentation component rendering the six-level selector bar.
+ * Pure presentation component rendering the six-level case card selector.
  * Emits selected level IDs to an injected callback without touching gameplay state.
  */
 export class LevelSelectComponent {
@@ -19,13 +19,24 @@ export class LevelSelectComponent {
     for (const level of levels) {
       const button = this._container.ownerDocument.createElement("button");
       button.type = "button";
-      button.className = "level-chip";
+      button.className = "pd-case-card";
       if (level.active) {
         button.classList.add("is-active");
       }
       button.dataset.levelId = level.id;
-      button.textContent = `${level.number}. ${level.title}`;
       button.title = `${level.biome} — ${level.summary}`;
+
+      const meta = this._container.ownerDocument.createElement("span");
+      meta.className = "pd-case-card__meta";
+      meta.textContent = `CASE ${String(level.number).padStart(2, "0")} • ${level.biome}`;
+
+      const title = this._container.ownerDocument.createElement("span");
+      title.className = "pd-case-card__title";
+      title.textContent = level.title;
+
+      button.appendChild(meta);
+      button.appendChild(title);
+
       button.addEventListener("click", () => {
         if (this._onSelectLevel) {
           this._onSelectLevel(level.id);

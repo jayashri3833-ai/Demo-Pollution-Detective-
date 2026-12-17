@@ -6,8 +6,8 @@
 export const GAME_CONFIG = Object.freeze({
   id: "G0500",
   title: "Pollution Detective",
-  version: "0.2.0-architecture",
-  phase: "PHASE_02_ARCHITECTURE",
+  version: "0.3.0-branding",
+  phase: "PHASE_03_BRANDING",
   totalLevels: 6,
   canvasWidth: 1280,
   canvasHeight: 720,

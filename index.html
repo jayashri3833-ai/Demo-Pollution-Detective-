@@ -4,35 +4,58 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>G0500: Pollution Detective</title>
+    <link rel="icon" type="image/svg+xml" href="assets/ui/logo.svg" />
     <link rel="stylesheet" href="styles/main.css" />
   </head>
   <body>
     <div id="app-shell">
-      <header id="game-hud" aria-label="Investigation HUD">
+      <header id="game-hud" class="pd-panel" aria-label="Investigation HUD">
         <div class="hud-group">
-          <span class="hud-badge">G0500</span>
-          <strong data-hud="case-title">Case 01: Loading...</strong>
-          <span class="hud-divider">|</span>
-          <span data-hud="case-biome">—</span>
+          <div class="pd-brand-lockup">
+            <img
+              src="assets/ui/logo.svg"
+              alt="G0500 Pollution Detective Logo"
+              class="pd-brand-emblem"
+              width="34"
+              height="34"
+            />
+            <div class="pd-brand-text">
+              <span class="pd-brand-code">G0500 • ECO AGENCY</span>
+              <span class="pd-brand-name">Pollution Detective</span>
+            </div>
+          </div>
+          <span class="hud-divider" aria-hidden="true"></span>
+          <div class="hud-case-meta">
+            <strong class="hud-case-title" data-hud="case-title">Case 01: Loading...</strong>
+            <span class="hud-case-biome" data-hud="case-biome">—</span>
+          </div>
         </div>
+
         <div class="hud-group">
-          <span class="hud-metric" data-hud="pollution-reading">Reading: —</span>
-          <span class="hud-metric" data-hud="evidence-count">Evidence: 0 / 0</span>
-          <button type="button" class="hud-btn" data-action="toggle-mute" aria-pressed="false">
+          <span class="pd-pill pd-pill--alert" data-hud="pollution-reading">Reading: —</span>
+          <span class="pd-pill pd-pill--blue" data-hud="evidence-count">Evidence: 0 / 0</span>
+          <button
+            type="button"
+            class="pd-btn pd-btn--primary"
+            data-action="toggle-mute"
+            aria-pressed="false"
+          >
             Audio: On
           </button>
         </div>
       </header>
 
       <main id="game-root" aria-label="G0500: Pollution Detective">
-        <canvas id="game-canvas" width="1280" height="720"></canvas>
+        <div class="game-bezel">
+          <canvas id="game-canvas" width="1280" height="720"></canvas>
+        </div>
       </main>
 
-      <footer id="case-panel" aria-label="Case Architecture Navigation">
+      <footer id="case-panel" class="pd-panel" aria-label="Six-Case Field Atlas">
         <nav id="level-selector" aria-label="Six Investigation Levels"></nav>
         <div class="case-meta">
           <span data-case="summary">Six-level environmental investigation architecture ready.</span>
-          <span class="case-status" data-case="status">PHASE_02_ARCHITECTURE</span>
+          <span class="case-status" data-case="status">PHASE_03_BRANDING</span>
         </div>
       </footer>
     </div>
