@@ -1,6 +1,8 @@
 import {
   createInvestigationPoint,
+  createPollutionTrail,
   createPollutionZone,
+  createSourceCandidate,
 } from "../environments/MapPointFactory.js";
 import {
   createBuilding,
@@ -102,6 +104,43 @@ export const LEVELS_DATA = Object.freeze([
         radius: 130,
       }),
     ],
+    pollutionTrails: [
+      createPollutionTrail("l1-trail-true", {
+        label: "Cobalt Dye Plume",
+        isTrueSource: true,
+        sourceId: "l1-src-true",
+        nodes: [
+          { x: 260, y: 540, concentration: 46, label: "Downstream Dye Trace" },
+          { x: 840, y: 580, concentration: 64, label: "Pump Runoff Culvert" },
+          { x: 1450, y: 650, concentration: 80, label: "Drum Seepage Trail" },
+          { x: 1960, y: 540, concentration: 91, label: "Heavy Effluent Current" },
+        ],
+      }),
+      createPollutionTrail("l1-trail-false", {
+        label: "Rusty Iron Seep",
+        isTrueSource: false,
+        sourceId: "l1-src-false",
+        nodes: [
+          { x: 290, y: 690, concentration: 32, label: "Ochre Silt Trickle" },
+          { x: 560, y: 780, concentration: 21, label: "Natural Clay Bank" },
+          { x: 820, y: 840, concentration: 14, label: "Mineral Spring Runoff" },
+        ],
+      }),
+    ],
+    sourceCandidates: [
+      createSourceCandidate("l1-src-true", 2140, 535, {
+        title: "Dye Mill Outfall Pipe",
+        isTrueSource: true,
+        sector: "East Outfall",
+        description: "Pressurized discharge pipe releasing untreated cobalt textile dye.",
+      }),
+      createSourceCandidate("l1-src-false", 900, 850, {
+        title: "Natural Iron Spring",
+        isTrueSource: false,
+        sector: "South Bank",
+        description: "Harmless mineral spring causing natural orange-brown silt.",
+      }),
+    ],
     summary: "Trace dye discoloration and industrial runoff along the creek outfall.",
   },
   {
@@ -186,6 +225,42 @@ export const LEVELS_DATA = Object.freeze([
         severity: "elevated",
         reading: 78,
         radius: 110,
+      }),
+    ],
+    pollutionTrails: [
+      createPollutionTrail("l2-trail-true", {
+        label: "PM2.5 Ash Drift",
+        isTrueSource: true,
+        sourceId: "l2-src-true",
+        nodes: [
+          { x: 300, y: 630, concentration: 52, label: "Settled Ash Streak" },
+          { x: 760, y: 610, concentration: 68, label: "Boiler Yard Drift" },
+          { x: 1190, y: 580, concentration: 84, label: "Dense Soot Corridor" },
+          { x: 1460, y: 620, concentration: 94, label: "Bypass Stack Fallout" },
+        ],
+      }),
+      createPollutionTrail("l2-trail-false", {
+        label: "Steam Condensate Trail",
+        isTrueSource: false,
+        sourceId: "l2-src-false",
+        nodes: [
+          { x: 410, y: 740, concentration: 28, label: "Clean Water Vapor" },
+          { x: 640, y: 810, concentration: 18, label: "Cooling Tower Mist" },
+        ],
+      }),
+    ],
+    sourceCandidates: [
+      createSourceCandidate("l2-src-true", 1560, 620, {
+        title: "Unfiltered Night Venting Damper",
+        isTrueSource: true,
+        sector: "Venting Plant",
+        description: "Bypass stack venting raw combustion particulates at night.",
+      }),
+      createSourceCandidate("l2-src-false", 720, 830, {
+        title: "Cooling Steam Vent",
+        isTrueSource: false,
+        sector: "South Cooling Pad",
+        description: "Benign water vapor vent with zero particulate emissions.",
       }),
     ],
     summary: "Measure fine particulate plumes and inspect unauthorized night venting.",
@@ -274,6 +349,42 @@ export const LEVELS_DATA = Object.freeze([
         radius: 100,
       }),
     ],
+    pollutionTrails: [
+      createPollutionTrail("l3-trail-true", {
+        label: "Hydrocarbon & Pellet Trail",
+        isTrueSource: true,
+        sourceId: "l3-src-true",
+        nodes: [
+          { x: 270, y: 630, concentration: 45, label: "Tidal Slick Edge" },
+          { x: 640, y: 720, concentration: 66, label: "Seawall Oil Band" },
+          { x: 1080, y: 680, concentration: 79, label: "Pier Gutter Run" },
+          { x: 1350, y: 670, concentration: 90, label: "Waste Oil Manifold" },
+        ],
+      }),
+      createPollutionTrail("l3-trail-false", {
+        label: "Kelp & Seafoam Line",
+        isTrueSource: false,
+        sourceId: "l3-src-false",
+        nodes: [
+          { x: 300, y: 500, concentration: 24, label: "Tidal Seaweed Wash" },
+          { x: 520, y: 470, concentration: 15, label: "Natural Tide Pool" },
+        ],
+      }),
+    ],
+    sourceCandidates: [
+      createSourceCandidate("l3-src-true", 1430, 690, {
+        title: "Ruptured Bilge Oil Manifold",
+        isTrueSource: true,
+        sector: "Service Pier",
+        description: "Unattended transfer manifold leaking bilge oil into Slip 9.",
+      }),
+      createSourceCandidate("l3-src-false", 560, 460, {
+        title: "Kelp Tidal Drift",
+        isTrueSource: false,
+        sector: "North Pilings",
+        description: "Natural marine kelp and seafoam unrelated to oil sheen.",
+      }),
+    ],
     summary: "Investigate sheen slicks and microplastic pellets around cargo docks.",
   },
   {
@@ -359,6 +470,42 @@ export const LEVELS_DATA = Object.freeze([
         severity: "elevated",
         reading: 72,
         radius: 100,
+      }),
+    ],
+    pollutionTrails: [
+      createPollutionTrail("l4-trail-true", {
+        label: "Nitrate Seepage Channel",
+        isTrueSource: true,
+        sourceId: "l4-src-true",
+        nodes: [
+          { x: 290, y: 600, concentration: 49, label: "Algal Culvert" },
+          { x: 860, y: 620, concentration: 67, label: "Barn Drain Trench" },
+          { x: 1240, y: 690, concentration: 82, label: "Chemical Ditch" },
+          { x: 1620, y: 630, concentration: 91, label: "Broken Siphon Line" },
+        ],
+      }),
+      createPollutionTrail("l4-trail-false", {
+        label: "Rainwater Swale",
+        isTrueSource: false,
+        sourceId: "l4-src-false",
+        nodes: [
+          { x: 320, y: 760, concentration: 22, label: "Organic Mulch Swale" },
+          { x: 640, y: 840, concentration: 14, label: "Compost Mound" },
+        ],
+      }),
+    ],
+    sourceCandidates: [
+      createSourceCandidate("l4-src-true", 1710, 625, {
+        title: "Broken Backflow Injection Valve",
+        isTrueSource: true,
+        sector: "Pump Shed",
+        description: "Failed check-valve injecting concentrated nitrate mix into basin water.",
+      }),
+      createSourceCandidate("l4-src-false", 680, 850, {
+        title: "Organic Compost Pad",
+        isTrueSource: false,
+        sector: "South Pasture",
+        description: "Well-contained organic compost pile below regulatory limits.",
       }),
     ],
     summary: "Sample irrigation ditches to locate excess nitrate and pesticide leaching.",
@@ -453,6 +600,42 @@ export const LEVELS_DATA = Object.freeze([
         radius: 110,
       }),
     ],
+    pollutionTrails: [
+      createPollutionTrail("l5-trail-true", {
+        label: "Heavy Metal Washout Path",
+        isTrueSource: true,
+        sourceId: "l5-src-true",
+        nodes: [
+          { x: 300, y: 650, concentration: 54, label: "Ballast Slurry Trace" },
+          { x: 780, y: 610, concentration: 73, label: "Depot Drainage Grate" },
+          { x: 1150, y: 690, concentration: 85, label: "Copper-Glycol Stream" },
+          { x: 1470, y: 740, concentration: 93, label: "Coolant Drum Trench" },
+        ],
+      }),
+      createPollutionTrail("l5-trail-false", {
+        label: "Gravel Dust Line",
+        isTrueSource: false,
+        sourceId: "l5-src-false",
+        nodes: [
+          { x: 380, y: 470, concentration: 27, label: "Ballast Gravel Dust" },
+          { x: 610, y: 500, concentration: 19, label: "Inactive Spur Line" },
+        ],
+      }),
+    ],
+    sourceCandidates: [
+      createSourceCandidate("l5-src-true", 1560, 760, {
+        title: "Unlined Washout & Coolant Pit",
+        isTrueSource: true,
+        sector: "Maintenance Bay",
+        description: "Open drainage trench carrying copper brake slurry and coolant.",
+      }),
+      createSourceCandidate("l5-src-false", 620, 520, {
+        title: "Decommissioned Spur Track",
+        isTrueSource: false,
+        sector: "North Yard",
+        description: "Unused rail siding with inert gravel dust only.",
+      }),
+    ],
     summary: "Audit brake-dust heavy metals and acoustic spikes near freight sidings.",
   },
   {
@@ -544,6 +727,42 @@ export const LEVELS_DATA = Object.freeze([
         severity: "high",
         reading: 94,
         radius: 125,
+      }),
+    ],
+    pollutionTrails: [
+      createPollutionTrail("l6-trail-true", {
+        label: "Convergent Solvent Stream",
+        isTrueSource: true,
+        sourceId: "l6-src-true",
+        nodes: [
+          { x: 300, y: 610, concentration: 58, label: "Acidic Inlet Eddy" },
+          { x: 940, y: 680, concentration: 76, label: "Spillway Toxin Trail" },
+          { x: 1460, y: 740, concentration: 89, label: "Leaking Drum Seam" },
+          { x: 1840, y: 660, concentration: 96, label: "Gatehouse Bypass Surge" },
+        ],
+      }),
+      createPollutionTrail("l6-trail-false", {
+        label: "Glacial Silt Run",
+        isTrueSource: false,
+        sourceId: "l6-src-false",
+        nodes: [
+          { x: 330, y: 790, concentration: 25, label: "Cold Mineral Melt" },
+          { x: 600, y: 860, concentration: 16, label: "Granite Spring" },
+        ],
+      }),
+    ],
+    sourceCandidates: [
+      createSourceCandidate("l6-src-true", 1940, 635, {
+        title: "Illegal Gatehouse Bypass & Cache",
+        isTrueSource: true,
+        sector: "Gatehouse",
+        description: "Hidden sluice bypass pumping buried solvent runoff into Summit Reservoir.",
+      }),
+      createSourceCandidate("l6-src-false", 620, 865, {
+        title: "Alpine Granite Meltwater",
+        isTrueSource: false,
+        sector: "South Ridge",
+        description: "Clean mineral snowmelt carrying harmless fine granite silt.",
       }),
     ],
     summary: "Correlate upstream tributaries to expose the multi-source watershed culprit.",

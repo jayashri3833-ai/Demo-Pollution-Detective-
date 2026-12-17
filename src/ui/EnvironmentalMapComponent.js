@@ -208,8 +208,29 @@ export class EnvironmentalMapComponent {
       ctx.restore();
     }
 
-    // Pollution Indicators
+    // Pollution Indicators, Trails & Source Candidates
     if (this._filters.pollution) {
+      for (const trail of snapshot.trails ?? []) {
+        const nodes = trail.nodes ?? [];
+        if (nodes.length === 0) continue;
+        const anyTraced = nodes.some((n) => n.traced);
+        ctx.save();
+        ctx.strokeStyle = !anyTraced
+          ? "rgba(137, 194, 217, 0.35)"
+          : trail.isTrueSource
+            ? "rgba(217, 155, 56, 0.8)"
+            : "rgba(118, 147, 132, 0.4)";
+        ctx.lineWidth = anyTraced && trail.isTrueSource ? 2.4 : 1.5;
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        nodes.forEach((n, idx) => {
+          if (idx === 0) ctx.moveTo(n.x * sx, n.y * sy);
+          else ctx.lineTo(n.x * sx, n.y * sy);
+        });
+        ctx.stroke();
+        ctx.restore();
+      }
+
       for (const zone of snapshot.pollutionZones) {
         const zx = zone.x * sx;
         const zy = zone.y * sy;
@@ -234,6 +255,26 @@ export class EnvironmentalMapComponent {
         ctx.beginPath();
         ctx.arc(zx, zy, 4, 0, Math.PI * 2);
         ctx.fill();
+        ctx.restore();
+      }
+
+      for (const src of snapshot.sources ?? []) {
+        const sxPos = src.x * sx;
+        const syPos = src.y * sy;
+        const color =
+          src.status === "confirmed"
+            ? BRAND_THEME.palette.rustAlert
+            : src.status === "false_lead"
+              ? BRAND_THEME.palette.sageMuted
+              : BRAND_THEME.palette.brassAmber;
+        ctx.save();
+        ctx.fillStyle = color;
+        ctx.strokeStyle = "#091812";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.rect(sxPos - 5, syPos - 5, 10, 10);
+        ctx.fill();
+        ctx.stroke();
         ctx.restore();
       }
     }

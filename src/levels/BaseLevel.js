@@ -2,6 +2,7 @@ import { GAME_CONFIG } from "../core/config.js";
 import { Camera2D } from "../engine/Camera2D.js";
 import { EnvironmentZone } from "../environments/EnvironmentZone.js";
 import { ExplorationSystem } from "../mechanics/ExplorationSystem.js";
+import { PollutionDetectionSystem } from "../mechanics/PollutionDetectionSystem.js";
 
 const DEFAULT_LEVEL_BOUNDS = Object.freeze({
   minX: 24,
@@ -12,7 +13,7 @@ const DEFAULT_LEVEL_BOUNDS = Object.freeze({
 
 /**
  * Reusable base level lifecycle shared across all six large-map levels,
- * coordinating collision boundaries, exploration discovery, obstacles, and Camera2D.
+ * coordinating collision boundaries, exploration discovery, pollution tracing, and Camera2D.
  */
 export class BaseLevel {
   constructor({
@@ -23,6 +24,7 @@ export class BaseLevel {
     playerController,
     camera = new Camera2D(),
     explorationSystem = new ExplorationSystem(),
+    pollutionDetectionSystem = new PollutionDetectionSystem({ pollutionSystem }),
     reducedMotion = false,
   }) {
     this.definition = definition;
@@ -30,8 +32,11 @@ export class BaseLevel {
     this.obstacles = definition.obstacles ?? [];
     this.investigationPoints = definition.investigationPoints ?? [];
     this.pollutionZones = definition.pollutionZones ?? [];
+    this.pollutionTrails = definition.pollutionTrails ?? [];
+    this.sourceCandidates = definition.sourceCandidates ?? [];
     this.camera = camera;
     this.explorationSystem = explorationSystem;
+    this.pollutionDetectionSystem = pollutionDetectionSystem;
     this.zone = new EnvironmentZone({
       id: `${definition.id}-zone`,
       name: definition.title,
@@ -64,6 +69,20 @@ export class BaseLevel {
     this.playerController.syncWithSpawn(this.definition.spawn);
     this.camera.snapTo(this.playerController);
 
+    this.pollutionSystem.configureForLevel({
+      pollutantType: this.definition.pollutantType,
+      initialReading: this.definition.initialReading,
+    });
+    this.evidenceSystem.resetForLevel({
+      targetCount: this.definition.targetEvidenceCount,
+      items: [],
+    });
+
+    this.pollutionDetectionSystem.configureForLevel({
+      trails: this.pollutionTrails,
+      sources: this.sourceCandidates,
+    });
+
     this.explorationSystem.configureForLevel({
       worldWidth,
       worldHeight,
@@ -73,15 +92,6 @@ export class BaseLevel {
       spawn: this.definition.spawn,
       level: this.definition,
       camera: this.camera.getSnapshot(),
-    });
-
-    this.pollutionSystem.configureForLevel({
-      pollutantType: this.definition.pollutantType,
-      initialReading: this.definition.initialReading,
-    });
-    this.evidenceSystem.resetForLevel({
-      targetCount: this.definition.targetEvidenceCount,
-      items: [],
     });
   }
 
@@ -94,20 +104,22 @@ export class BaseLevel {
     this.camera.follow(this.playerController, dt, {
       reducedMotion: this.reducedMotion,
     });
-    this.explorationSystem.revealAround(
-      this.playerController.x + this.playerController.width / 2,
-      this.playerController.y + this.playerController.height / 2,
-      {
-        player: {
-          x: this.playerController.x,
-          y: this.playerController.y,
-          width: this.playerController.width,
-          height: this.playerController.height,
-          facing: this.playerController.state.facing,
-        },
-        camera: this.camera.getSnapshot(),
-      }
-    );
+
+    const centerX = this.playerController.x + this.playerController.width / 2;
+    const centerY = this.playerController.y + this.playerController.height / 2;
+
+    this.pollutionDetectionSystem.updateProximity(centerX, centerY);
+
+    this.explorationSystem.revealAround(centerX, centerY, {
+      player: {
+        x: this.playerController.x,
+        y: this.playerController.y,
+        width: this.playerController.width,
+        height: this.playerController.height,
+        facing: this.playerController.state.facing,
+      },
+      camera: this.camera.getSnapshot(),
+    });
   }
 
   render(ctx) {
@@ -117,10 +129,16 @@ export class BaseLevel {
       camera: this.camera,
       playerController: this.playerController,
       explorationSnapshot: this.getMapSnapshot(),
+      traceSnapshot: this.getTraceSnapshot(),
     });
   }
 
+  getTraceSnapshot() {
+    return this.pollutionDetectionSystem.getSnapshot();
+  }
+
   getMapSnapshot() {
+    const trace = this.getTraceSnapshot();
     return this.explorationSystem.getSnapshot({
       player: {
         x: this.playerController.x,
@@ -131,6 +149,8 @@ export class BaseLevel {
       },
       camera: this.camera.getSnapshot(),
       level: this.definition,
+      trails: trace.trails,
+      sources: trace.sources,
     });
   }
 

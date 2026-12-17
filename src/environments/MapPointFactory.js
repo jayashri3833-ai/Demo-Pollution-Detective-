@@ -1,5 +1,6 @@
 /**
- * Declarative factory helpers for world investigation points and pollution indicators.
+ * Declarative factory helpers for world investigation points, pollution zones,
+ * contamination paths, misleading routes, and source candidate indicators.
  */
 
 export function createInvestigationPoint(
@@ -34,5 +35,36 @@ export function createPollutionZone(
     x,
     y,
     radius,
+  });
+}
+
+export function createPollutionTrail(
+  id,
+  { label, isTrueSource = true, sourceId, nodes = [] }
+) {
+  return Object.freeze({
+    id,
+    label,
+    isTrueSource,
+    sourceId,
+    nodes: Object.freeze(nodes.map((node, index) => Object.freeze({ index, ...node }))),
+  });
+}
+
+export function createSourceCandidate(
+  id,
+  x,
+  y,
+  { title, isTrueSource = false, sector = "Field Sector", description = "" }
+) {
+  return Object.freeze({
+    id,
+    title,
+    isTrueSource,
+    sector,
+    description,
+    x,
+    y,
+    radius: 82,
   });
 }

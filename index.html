@@ -34,7 +34,9 @@
         <div class="hud-group">
           <span class="pd-pill pd-pill--alert" data-hud="pollution-reading">Reading: —</span>
           <span class="pd-pill pd-pill--blue" data-hud="evidence-count">Evidence: 0 / 0</span>
+          <span class="pd-pill" data-hud="trace-progress">Trails: 0/0</span>
           <span class="pd-pill" data-hud="map-discovery">Explored: 0%</span>
+          <button type="button" class="pd-btn" data-action="scan-trace">Scan [E]</button>
           <button
             type="button"
             class="pd-btn"
@@ -58,6 +60,13 @@
             Main Menu
           </button>
         </div>
+        <div
+          class="pd-scanner-toast"
+          data-hud="scanner-toast"
+          role="status"
+          aria-live="polite"
+          hidden
+        ></div>
       </header>
 
       <main id="game-root" aria-label="G0500: Pollution Detective">
@@ -395,7 +404,7 @@
         <nav id="level-selector" aria-label="Six Investigation Levels"></nav>
         <div class="case-meta">
           <span data-case="summary">Six-level environmental investigation architecture ready.</span>
-          <span class="case-status" data-case="status">PHASE_09_ENVIRONMENTAL_MAP</span>
+          <span class="case-status" data-case="status">PHASE_10_POLLUTION_DETECTION</span>
         </div>
       </footer>
     </div>

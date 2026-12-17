@@ -1,6 +1,7 @@
 import { EVENTS } from "../core/config.js";
 import { Camera2D } from "../engine/Camera2D.js";
 import { ExplorationSystem } from "../mechanics/ExplorationSystem.js";
+import { PollutionDetectionSystem } from "../mechanics/PollutionDetectionSystem.js";
 import { BaseLevel } from "./BaseLevel.js";
 
 /**
@@ -17,6 +18,7 @@ export class LevelManager {
     playerController,
     camera = new Camera2D(),
     explorationSystem = null,
+    pollutionDetectionSystem = null,
   }) {
     this.registry = registry;
     this.eventBus = eventBus;
@@ -27,6 +29,8 @@ export class LevelManager {
     this.playerController = playerController;
     this.camera = camera;
     this.explorationSystem = explorationSystem ?? new ExplorationSystem(eventBus);
+    this.pollutionDetectionSystem =
+      pollutionDetectionSystem ?? new PollutionDetectionSystem({ eventBus, pollutionSystem });
 
     this._currentLevel = null;
     this._reducedMotion = false;
@@ -76,6 +80,7 @@ export class LevelManager {
       playerController: this.playerController,
       camera: this.camera,
       explorationSystem: this.explorationSystem,
+      pollutionDetectionSystem: this.pollutionDetectionSystem,
       reducedMotion: this._reducedMotion,
     });
 
@@ -119,11 +124,24 @@ export class LevelManager {
       pollution: this.pollutionSystem.getSnapshot(),
       evidence: this.evidenceSystem.getSnapshot(),
       map: this._currentLevel ? this._currentLevel.getMapSnapshot() : null,
+      trace: this._currentLevel ? this._currentLevel.getTraceSnapshot() : null,
     };
   }
 
   getMapSnapshot() {
     return this._currentLevel ? this._currentLevel.getMapSnapshot() : null;
+  }
+
+  getTraceSnapshot() {
+    return this._currentLevel ? this._currentLevel.getTraceSnapshot() : null;
+  }
+
+  investigateNearby() {
+    const result = this.pollutionDetectionSystem.investigateNearby();
+    if (this._currentLevel) {
+      this.eventBus.emit(EVENTS.MAP_UPDATED, this._currentLevel.getMapSnapshot());
+    }
+    return result;
   }
 
   update(dt) {

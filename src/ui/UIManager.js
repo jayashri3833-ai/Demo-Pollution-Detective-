@@ -15,6 +15,7 @@ export class UIManager {
     onSelectLevel,
     onLaunchLevel,
     onToggleMute,
+    onScanTrace,
     onToggleMap,
     onSetWaypoint,
     onClearWaypoint,
@@ -35,6 +36,7 @@ export class UIManager {
     this.envMap = new EnvironmentalMapComponent(doc.getElementById("env-map-modal"));
 
     this.hud.bindMuteAction(onToggleMute);
+    this.hud.bindScanAction(() => onScanTrace?.());
     this.hud.bindMapAction(() => onToggleMap?.());
     this.hud.bindLevelSelectAction(() => onNavigateScreen?.(SCREENS.LEVEL_SELECT));
     this.hud.bindMenuAction(() => onNavigateScreen?.(SCREENS.MAIN_MENU));
@@ -67,6 +69,9 @@ export class UIManager {
         this.hud.renderLevel(snapshot.currentLevel);
         this.hud.renderPollution(snapshot.pollution);
         this.hud.renderEvidence(snapshot.evidence);
+        if (snapshot.trace) {
+          this.hud.renderTrace(snapshot.trace);
+        }
         if (snapshot.map) {
           this.hud.renderDiscovery(snapshot.map);
           this.envMap.render(snapshot.map);
@@ -108,6 +113,9 @@ export class UIManager {
       }),
       this._eventBus.on(EVENTS.POLLUTION_UPDATED, (pollution) => {
         this.hud.renderPollution(pollution);
+      }),
+      this._eventBus.on(EVENTS.POLLUTION_TRACE_UPDATED, (trace) => {
+        this.hud.renderTrace(trace);
       }),
       this._eventBus.on(EVENTS.EVIDENCE_COLLECTED, (evidence) => {
         this.hud.renderEvidence(evidence);

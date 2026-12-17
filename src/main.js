@@ -181,6 +181,10 @@ export function createApplication({ doc = document, win = typeof window !== "und
       saveManager.save({ ...progress, muted });
       emitSettingsSnapshot();
     },
+    onScanTrace: () => {
+      if (currentScreen !== SCREENS.INVESTIGATION || isMapOpen) return null;
+      return levelManager.investigateNearby();
+    },
     onToggleMap: (forceState) => {
       if (currentScreen !== SCREENS.INVESTIGATION) return;
       const target = typeof forceState === "boolean" ? forceState : !isMapOpen;
@@ -224,6 +228,16 @@ export function createApplication({ doc = document, win = typeof window !== "und
   const handleKeyDown = (event) => {
     if (event.code === "KeyM" && !event.repeat && currentScreen === SCREENS.INVESTIGATION) {
       setMapOpen(!isMapOpen);
+      return;
+    }
+    if (
+      (event.code === "KeyE" || event.code === "Space") &&
+      !event.repeat &&
+      currentScreen === SCREENS.INVESTIGATION &&
+      !isMapOpen
+    ) {
+      if (typeof event.preventDefault === "function") event.preventDefault();
+      levelManager.investigateNearby();
       return;
     }
     if (event.key !== "Escape") return;

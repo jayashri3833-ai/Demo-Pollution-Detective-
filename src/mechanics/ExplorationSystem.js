@@ -137,8 +137,16 @@ export class ExplorationSystem {
     return Math.round((this._discoveredCount / total) * 100);
   }
 
-  getSnapshot({ player = null, camera = null, level = null } = {}) {
+  getSnapshot({
+    player = null,
+    camera = null,
+    level = null,
+    trails = null,
+    sources = null,
+  } = {}) {
     const totalCells = this._discoveredCells.length;
+    if (trails) this._lastTrails = trails;
+    if (sources) this._lastSources = sources;
     return {
       worldWidth: this.worldWidth,
       worldHeight: this.worldHeight,
@@ -151,6 +159,11 @@ export class ExplorationSystem {
       discoveryPercent: this.getDiscoveryPercent(),
       investigationPoints: this._investigationPoints.map((pt) => ({ ...pt })),
       pollutionZones: this._pollutionZones.map((zone) => ({ ...zone })),
+      trails: (trails ?? this._lastTrails ?? []).map((t) => ({
+        ...t,
+        nodes: t.nodes.map((n) => ({ ...n })),
+      })),
+      sources: (sources ?? this._lastSources ?? []).map((s) => ({ ...s })),
       obstacles: this._obstacles.map((obs) => ({
         id: obs.id,
         type: obs.type,

@@ -20,6 +20,7 @@ export class EnvironmentRenderer {
       camera = null,
       playerController = null,
       explorationSnapshot = null,
+      traceSnapshot = null,
     } = {}
   ) {
     const { canvasWidth, canvasHeight } = GAME_CONFIG;
@@ -81,6 +82,8 @@ export class EnvironmentRenderer {
     this._renderSurveyGrid(ctx, worldWidth, worldHeight);
     this._renderWorldBoundaryMarkers(ctx, levelDefinition.bounds, palette);
     this._renderPollutionZones(ctx, explorationSnapshot?.pollutionZones ?? levelDefinition.pollutionZones ?? [], animTime);
+    this._renderPollutionTrails(ctx, traceSnapshot?.trails ?? levelDefinition.pollutionTrails ?? [], animTime);
+    this._renderSourceIndicators(ctx, traceSnapshot?.sources ?? levelDefinition.sourceCandidates ?? [], animTime);
     this._renderInvestigationPoints(ctx, explorationSnapshot?.investigationPoints ?? levelDefinition.investigationPoints ?? [], animTime);
     this._renderWaypointMarker(ctx, explorationSnapshot?.waypoint ?? null, animTime);
     this._renderAmbientMotes(ctx, worldWidth, worldHeight, palette.accent, animTime, reducedMotion);
@@ -93,6 +96,8 @@ export class EnvironmentRenderer {
       palette,
       reducedMotion
     );
+
+    this._renderScannerPrompt(ctx, playerController, traceSnapshot?.nearbyTarget ?? null);
 
     if (camera) {
       camera.restoreTransform(ctx);
@@ -186,6 +191,120 @@ export class EnvironmentRenderer {
       ctx.setLineDash([]);
       ctx.globalAlpha = 1;
     }
+    ctx.restore();
+  }
+
+  _renderPollutionTrails(ctx, trails, time) {
+    ctx.save();
+    for (const trail of trails) {
+      const nodes = trail.nodes ?? [];
+      if (nodes.length === 0) continue;
+
+      const anyTraced = nodes.some((n) => n.traced);
+      const lineColor = !anyTraced
+        ? "rgba(137, 194, 217, 0.36)"
+        : trail.isTrueSource
+          ? "rgba(217, 155, 56, 0.72)"
+          : "rgba(118, 147, 132, 0.38)";
+
+      ctx.strokeStyle = lineColor;
+      ctx.lineWidth = anyTraced && trail.isTrueSource ? 3.2 : 2;
+      ctx.setLineDash([10, 8]);
+      ctx.lineDashOffset = -time * 24;
+      ctx.beginPath();
+      nodes.forEach((node, idx) => {
+        if (idx === 0) ctx.moveTo(node.x, node.y);
+        else ctx.lineTo(node.x, node.y);
+      });
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      for (const node of nodes) {
+        const ringColor = !node.traced
+          ? BRAND_THEME.palette.mistBlue
+          : trail.isTrueSource
+            ? BRAND_THEME.palette.brassAmber
+            : BRAND_THEME.palette.sageMuted;
+
+        ctx.fillStyle = "rgba(9, 24, 18, 0.8)";
+        ctx.strokeStyle = ringColor;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.arc(node.x, node.y, node.traced ? 8 : 6.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        if (node.traced) {
+          ctx.fillStyle = ringColor;
+          ctx.font = `700 10px ${BRAND_THEME.typography.mono}`;
+          ctx.textAlign = "center";
+          ctx.fillText(`${node.concentration}`, node.x, node.y - 12);
+        }
+      }
+    }
+    ctx.restore();
+  }
+
+  _renderSourceIndicators(ctx, sources, time) {
+    ctx.save();
+    for (const src of sources) {
+      const status = src.status ?? "unverified";
+      const ringColor =
+        status === "confirmed"
+          ? BRAND_THEME.palette.rustAlert
+          : status === "false_lead"
+            ? BRAND_THEME.palette.sageMuted
+            : BRAND_THEME.palette.brassAmber;
+
+      const pulse = 18 + Math.sin(time * 3.2) * 3;
+      ctx.strokeStyle = ringColor;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.ellipse(src.x, src.y + 4, pulse, pulse * 0.45, 0, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.fillStyle = "rgba(9, 24, 18, 0.88)";
+      ctx.strokeStyle = ringColor;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.roundRect(src.x - 52, src.y - 36, 104, 22, 6);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = ringColor;
+      ctx.font = `700 10px ${BRAND_THEME.typography.mono}`;
+      ctx.textAlign = "center";
+      const tag =
+        status === "confirmed"
+          ? "CONFIRMED SRC"
+          : status === "false_lead"
+            ? "FALSE LEAD"
+            : "SOURCE?";
+      ctx.fillText(tag, src.x, src.y - 21);
+    }
+    ctx.restore();
+  }
+
+  _renderScannerPrompt(ctx, playerController, nearbyTarget) {
+    if (!playerController || !nearbyTarget) return;
+    ctx.save();
+    const label = `[E] Scan: ${nearbyTarget.label}`;
+    const boxW = Math.max(170, label.length * 6.8 + 22);
+    const px = playerController.x + playerController.width / 2;
+    const py = playerController.y - 24;
+
+    ctx.fillStyle = "rgba(9, 24, 18, 0.9)";
+    ctx.strokeStyle = BRAND_THEME.palette.mossBright;
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.roundRect(px - boxW / 2, py - 14, boxW, 24, 6);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = BRAND_THEME.palette.creamText;
+    ctx.font = `700 11px ${BRAND_THEME.typography.mono}`;
+    ctx.textAlign = "center";
+    ctx.fillText(label, px, py + 2);
     ctx.restore();
   }
 
@@ -408,8 +527,8 @@ export class EnvironmentRenderer {
       ? `CAM ${Math.round(camera.x)},${Math.round(camera.y)}`
       : "";
     const label = posText
-      ? `${posText} • ${camText} • WASD/ARROWS • M: MAP`
-      : "MOVE: WASD / ARROWS • M: MAP";
+      ? `${posText} • ${camText} • WASD • E: SCAN • M: MAP`
+      : "WASD: MOVE • E: SCAN • M: MAP";
 
     const boxW = Math.max(220, label.length * 7.4 + 28);
     ctx.fillStyle = "rgba(10, 26, 20, 0.78)";

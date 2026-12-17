@@ -4,8 +4,8 @@ A six-level 2D environmental investigation game built with **HTML5 Canvas 2D**, 
 
 ## Project Status
 
-- **Current Phase:** Phase 09 — Environmental Map
-- **Gameplay Status:** Interactive Environmental Map (`ExplorationSystem`, `EnvironmentalMapComponent`) toggled via `M` key or HUD `Map [M]` button, displaying live player position, camera viewport, investigation points, discovered sectors/fog-of-war, pollution severity indicators, layer filters, and clickable terrain/marker waypoints.
+- **Current Phase:** Phase 10 — Pollution Detection & Source Tracing
+- **Gameplay Status:** Interactive pollution trails, escalating contamination paths vs misleading routes, source candidate indicators, proximity eco-scanner (`[E]` / `Space`), live concentration readings, and full 6-level source tracing verification.
 
 ## Architecture Principles
 
