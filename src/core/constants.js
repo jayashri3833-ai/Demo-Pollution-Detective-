@@ -6,8 +6,8 @@
 export const GAME_CONFIG = Object.freeze({
   id: "G0500",
   title: "Pollution Detective",
-  version: "0.7.0-player",
-  phase: "PHASE_07_PLAYER_MOVEMENT",
+  version: "0.8.0-collision-camera",
+  phase: "PHASE_08_COLLISION_CAMERA",
   totalLevels: 6,
   canvasWidth: 1280,
   canvasHeight: 720,

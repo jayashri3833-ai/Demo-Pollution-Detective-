@@ -4,8 +4,8 @@ A six-level 2D environmental investigation game built with **HTML5 Canvas 2D**, 
 
 ## Project Status
 
-- **Current Phase:** Phase 07 — Player Character & Movement
-- **Gameplay Status:** Procedural animated 2D environmental detective (`DetectiveSprite`, `PlayerController`, `PlayerState`) with smooth WASD and Arrow key movement, directional facing, normalized diagonal speed, walk/idle/scanner animations, dust puffs, and walkable terrain boundary clamping.
+- **Current Phase:** Phase 08 — Collision Detection & Smooth Camera
+- **Gameplay Status:** Axis-separated AABB collision detection (`CollisionSystem`) for trees, buildings, walls, and obstacles (`ObstacleFactory`, `ObstacleRenderer`) across `2560x960` scrollable maps with Y-sorted 2.5D rendering and smooth `Camera2D` tracking.
 
 ## Architecture Principles
 

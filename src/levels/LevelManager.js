@@ -1,4 +1,5 @@
 import { EVENTS } from "../core/config.js";
+import { Camera2D } from "../engine/Camera2D.js";
 import { BaseLevel } from "./BaseLevel.js";
 
 /**
@@ -13,6 +14,7 @@ export class LevelManager {
     pollutionSystem,
     evidenceSystem,
     playerController,
+    camera = new Camera2D(),
   }) {
     this.registry = registry;
     this.eventBus = eventBus;
@@ -21,6 +23,7 @@ export class LevelManager {
     this.pollutionSystem = pollutionSystem;
     this.evidenceSystem = evidenceSystem;
     this.playerController = playerController;
+    this.camera = camera;
 
     this._currentLevel = null;
     this._reducedMotion = false;
@@ -68,6 +71,7 @@ export class LevelManager {
       pollutionSystem: this.pollutionSystem,
       evidenceSystem: this.evidenceSystem,
       playerController: this.playerController,
+      camera: this.camera,
       reducedMotion: this._reducedMotion,
     });
 

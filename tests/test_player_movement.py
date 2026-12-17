@@ -44,6 +44,9 @@ class TestPlayerMovement(unittest.TestCase):
         controller_src = (PROJECT_ROOT / "src" / "player" / "PlayerController.js").read_text(
             encoding="utf-8"
         )
+        collision_src = (PROJECT_ROOT / "src" / "mechanics" / "CollisionSystem.js").read_text(
+            encoding="utf-8"
+        )
         sprite_src = (PROJECT_ROOT / "src" / "player" / "DetectiveSprite.js").read_text(
             encoding="utf-8"
         )
@@ -52,8 +55,9 @@ class TestPlayerMovement(unittest.TestCase):
             self.assertIn(key_code, input_src)
         self.assertIn("getMovementVector()", input_src)
 
-        self.assertIn("clamp(nextX, minX, maxX)", controller_src)
-        self.assertIn("clamp(nextY, minY, maxY)", controller_src)
+        self.assertIn("moveWithCollisions", controller_src)
+        self.assertIn("clamp(candidateX, minX, maxX)", collision_src)
+        self.assertIn("clamp(candidateY, minY, maxY)", collision_src)
         self.assertIn("walkPhase", controller_src)
 
         self.assertIn("_drawScannerArm", sprite_src)

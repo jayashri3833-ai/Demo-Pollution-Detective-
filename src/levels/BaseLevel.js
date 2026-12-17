@@ -1,4 +1,5 @@
 import { GAME_CONFIG } from "../core/config.js";
+import { Camera2D } from "../engine/Camera2D.js";
 import { EnvironmentZone } from "../environments/EnvironmentZone.js";
 
 const DEFAULT_LEVEL_BOUNDS = Object.freeze({
@@ -9,7 +10,8 @@ const DEFAULT_LEVEL_BOUNDS = Object.freeze({
 });
 
 /**
- * Reusable base level lifecycle shared across all six levels to eliminate duplication.
+ * Reusable base level lifecycle shared across all six large-map levels,
+ * coordinating collision boundaries, obstacles, and smooth Camera2D tracking.
  */
 export class BaseLevel {
   constructor({
@@ -18,10 +20,13 @@ export class BaseLevel {
     pollutionSystem,
     evidenceSystem,
     playerController,
+    camera = new Camera2D(),
     reducedMotion = false,
   }) {
     this.definition = definition;
     this.bounds = definition.bounds ?? DEFAULT_LEVEL_BOUNDS;
+    this.obstacles = definition.obstacles ?? [];
+    this.camera = camera;
     this.zone = new EnvironmentZone({
       id: `${definition.id}-zone`,
       name: definition.title,
@@ -42,7 +47,14 @@ export class BaseLevel {
 
   enter() {
     this.elapsedTime = 0;
+    this.camera.configure({
+      worldWidth: this.definition.mapSize?.width ?? GAME_CONFIG.canvasWidth,
+      worldHeight: this.definition.mapSize?.height ?? GAME_CONFIG.canvasHeight,
+      viewportWidth: GAME_CONFIG.canvasWidth,
+      viewportHeight: GAME_CONFIG.canvasHeight,
+    });
     this.playerController.syncWithSpawn(this.definition.spawn);
+    this.camera.snapTo(this.playerController);
     this.pollutionSystem.configureForLevel({
       pollutantType: this.definition.pollutantType,
       initialReading: this.definition.initialReading,
@@ -56,6 +68,10 @@ export class BaseLevel {
   update(dt) {
     this.elapsedTime += dt;
     this.playerController.update(dt, this.bounds, {
+      obstacles: this.obstacles,
+      reducedMotion: this.reducedMotion,
+    });
+    this.camera.follow(this.playerController, dt, {
       reducedMotion: this.reducedMotion,
     });
   }
@@ -64,9 +80,8 @@ export class BaseLevel {
     this.environmentRenderer.render(ctx, this.definition, {
       time: this.elapsedTime,
       reducedMotion: this.reducedMotion,
-    });
-    this.playerController.render(ctx, {
-      reducedMotion: this.reducedMotion,
+      camera: this.camera,
+      playerController: this.playerController,
     });
   }
 

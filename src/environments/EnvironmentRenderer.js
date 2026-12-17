@@ -1,58 +1,95 @@
 import { GAME_CONFIG } from "../core/config.js";
 import { BRAND_THEME } from "../core/theme.js";
+import { ObstacleRenderer } from "./ObstacleRenderer.js";
 
 /**
- * Pure Canvas 2D environment renderer applying a consistent, animated
- * nature-inspired indie visual style across all six levels.
+ * Pure Canvas 2D environment renderer supporting large scrollable maps,
+ * parallax scenery, Y-sorted obstacles, and fixed screen-space dossier plaques.
  */
 export class EnvironmentRenderer {
-  render(ctx, levelDefinition, { time = 0, reducedMotion = false } = {}) {
+  constructor({ obstacleRenderer = new ObstacleRenderer() } = {}) {
+    this.obstacleRenderer = obstacleRenderer;
+  }
+
+  render(
+    ctx,
+    levelDefinition,
+    { time = 0, reducedMotion = false, camera = null, playerController = null } = {}
+  ) {
     const { canvasWidth, canvasHeight } = GAME_CONFIG;
     const palette = levelDefinition.palette;
-    const horizonY = Math.round(canvasHeight * 0.6);
+    const worldWidth = levelDefinition.mapSize?.width ?? canvasWidth;
+    const worldHeight = levelDefinition.mapSize?.height ?? canvasHeight;
+    const camX = camera?.x ?? 0;
+    const camY = camera?.y ?? 0;
+    const worldHorizonY = Math.round(canvasHeight * 0.6);
+    const screenHorizonY = worldHorizonY - camY;
     const animTime = reducedMotion ? 0 : time;
 
-    // 1. Atmospheric sky gradient
-    const skyGradient = ctx.createLinearGradient(0, 0, 0, horizonY);
-    skyGradient.addColorStop(0, palette.skyTop);
-    skyGradient.addColorStop(1, palette.skyBottom);
-    ctx.fillStyle = skyGradient;
-    ctx.fillRect(0, 0, canvasWidth, horizonY);
+    // 1. Parallax Sky & Horizon Scenery (Screen-relative vertical + horizontal parallax)
+    const skyHeight = Math.max(0, Math.min(canvasHeight, screenHorizonY));
+    if (skyHeight > 0) {
+      const skyGradient = ctx.createLinearGradient(0, 0, 0, Math.max(screenHorizonY, 1));
+      skyGradient.addColorStop(0, palette.skyTop);
+      skyGradient.addColorStop(1, palette.skyBottom);
+      ctx.fillStyle = skyGradient;
+      ctx.fillRect(0, 0, canvasWidth, skyHeight + 2);
 
-    // 2. Drifting atmospheric mist
-    this._renderAnimatedMist(ctx, canvasWidth, horizonY, palette, animTime);
+      this._renderAnimatedMist(ctx, canvasWidth, screenHorizonY, palette, animTime, camX * 0.15);
+      this._renderRidgeLayer(
+        ctx,
+        canvasWidth,
+        screenHorizonY,
+        palette.farRidge ?? "#13353d",
+        camX * 0.25
+      );
+      this._renderForestTreeline(
+        ctx,
+        canvasWidth,
+        screenHorizonY,
+        palette.treeLine ?? "#163b2d",
+        camX * 0.45
+      );
+    }
 
-    // 3. Distant natural ridge silhouette
-    this._renderRidgeLayer(ctx, canvasWidth, horizonY, palette.farRidge ?? "#13353d");
+    // 2. World-space ground, river channel, grid, obstacles, and player
+    if (camera) {
+      camera.applyTransform(ctx);
+    }
 
-    // 4. Midground dark forest tree-line
-    this._renderForestTreeline(ctx, canvasWidth, horizonY, palette.treeLine ?? "#163b2d");
-
-    // 5. Ground & water channel band
-    const groundGradient = ctx.createLinearGradient(0, horizonY, 0, canvasHeight);
+    const groundGradient = ctx.createLinearGradient(0, worldHorizonY, 0, worldHeight);
     groundGradient.addColorStop(0, palette.ground);
     groundGradient.addColorStop(1, BRAND_THEME.palette.canopyBlack);
     ctx.fillStyle = groundGradient;
-    ctx.fillRect(0, horizonY, canvasWidth, canvasHeight - horizonY);
+    ctx.fillRect(0, worldHorizonY, worldWidth, worldHeight - worldHorizonY);
 
-    // Animated water / survey channel band
-    this._renderWaterChannel(ctx, canvasWidth, horizonY, palette, animTime);
+    this._renderWaterChannel(ctx, worldWidth, worldHorizonY, palette, animTime);
 
-    // Crisp horizon line
     ctx.strokeStyle = palette.accent;
     ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.moveTo(0, horizonY);
-    ctx.lineTo(canvasWidth, horizonY);
+    ctx.moveTo(0, worldHorizonY);
+    ctx.lineTo(worldWidth, worldHorizonY);
     ctx.stroke();
 
-    // 6. Subtle tactical survey grid
-    this._renderSurveyGrid(ctx, canvasWidth, canvasHeight);
+    this._renderSurveyGrid(ctx, worldWidth, worldHeight);
+    this._renderWorldBoundaryMarkers(ctx, levelDefinition.bounds, palette);
+    this._renderAmbientMotes(ctx, worldWidth, worldHeight, palette.accent, animTime, reducedMotion);
 
-    // 7. Ambient environmental motes
-    this._renderAmbientMotes(ctx, canvasWidth, canvasHeight, palette.accent, animTime, reducedMotion);
+    // Y-sorted rendering of obstacles + detective for 2.5D depth
+    this._renderYSortedEntities(
+      ctx,
+      levelDefinition.obstacles ?? [],
+      playerController,
+      palette,
+      reducedMotion
+    );
 
-    // 8. Soft vignette framing
+    if (camera) {
+      camera.restoreTransform(ctx);
+    }
+
+    // 3. Soft screen vignette + fixed screen-space dossier UI
     const vignette = ctx.createRadialGradient(
       canvasWidth / 2,
       canvasHeight / 2,
@@ -66,12 +103,50 @@ export class EnvironmentRenderer {
     ctx.fillStyle = vignette;
     ctx.fillRect(0, 0, canvasWidth, canvasHeight);
 
-    // 9. Cohesive in-canvas Field Dossier Plaque & subtle controls badge
     this._renderCasePlaque(ctx, levelDefinition, palette);
-    this._renderControlHint(ctx, canvasWidth, canvasHeight, palette);
+    this._renderControlHint(ctx, canvasWidth, canvasHeight, palette, camera, playerController);
   }
 
-  _renderAnimatedMist(ctx, width, horizonY, palette, time) {
+  _renderYSortedEntities(ctx, obstacles, playerController, palette, reducedMotion) {
+    const drawList = [];
+
+    for (const obs of obstacles) {
+      drawList.push({
+        baselineY: obs.y + obs.height,
+        draw: () => this.obstacleRenderer.render(ctx, obs, palette),
+      });
+    }
+
+    if (playerController) {
+      drawList.push({
+        baselineY: playerController.y + playerController.height,
+        draw: () => playerController.render(ctx, { reducedMotion }),
+      });
+    }
+
+    drawList.sort((a, b) => a.baselineY - b.baselineY);
+    for (const item of drawList) {
+      item.draw();
+    }
+  }
+
+  _renderWorldBoundaryMarkers(ctx, bounds, palette) {
+    if (!bounds) return;
+    ctx.save();
+    ctx.strokeStyle = palette.accent;
+    ctx.globalAlpha = 0.25;
+    ctx.setLineDash([8, 8]);
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(
+      bounds.minX,
+      bounds.minY,
+      bounds.maxX - bounds.minX,
+      bounds.maxY - bounds.minY
+    );
+    ctx.restore();
+  }
+
+  _renderAnimatedMist(ctx, width, horizonY, palette, time, parallaxX = 0) {
     const mistGradient = ctx.createLinearGradient(0, horizonY - 120, 0, horizonY + 24);
     mistGradient.addColorStop(0, "rgba(0, 0, 0, 0)");
     mistGradient.addColorStop(1, palette.horizonMist ?? "rgba(137, 194, 217, 0.16)");
@@ -81,7 +156,8 @@ export class EnvironmentRenderer {
     ctx.save();
     for (let i = 0; i < 3; i += 1) {
       const bandWidth = 420;
-      const x = (((i * 440) + time * (12 + i * 5)) % (width + bandWidth)) - bandWidth;
+      const rawX = (i * 440 + time * (12 + i * 5) - parallaxX) % (width + bandWidth);
+      const x = (rawX < 0 ? rawX + width + bandWidth : rawX) - bandWidth;
       const y = horizonY - 85 + i * 28;
       const puff = ctx.createRadialGradient(
         x + bandWidth / 2,
@@ -111,7 +187,7 @@ export class EnvironmentRenderer {
     for (let row = 0; row < 2; row += 1) {
       const y = horizonY + 30 + row * 18;
       ctx.beginPath();
-      for (let x = 0; x <= width; x += 48) {
+      for (let x = 0; x <= width; x += 64) {
         const wave = Math.sin(x * 0.018 + time * (1.5 + row * 0.4) + row) * 2.5;
         if (x === 0) ctx.moveTo(x, y + wave);
         else ctx.lineTo(x, y + wave);
@@ -124,9 +200,9 @@ export class EnvironmentRenderer {
   _renderAmbientMotes(ctx, width, height, accent, time, reducedMotion) {
     ctx.save();
     ctx.fillStyle = accent;
-    for (let i = 0; i < 16; i += 1) {
-      const baseX = (i * 97) % width;
-      const baseY = (i * 61) % Math.round(height * 0.85);
+    for (let i = 0; i < 28; i += 1) {
+      const baseX = (i * 113) % width;
+      const baseY = (i * 71) % Math.round(height * 0.9);
       const x = reducedMotion ? baseX : (baseX + time * (7 + (i % 4) * 3)) % width;
       const y = reducedMotion ? baseY : baseY + Math.sin(time * 1.6 + i) * 10;
       const alpha = reducedMotion ? 0.25 : 0.2 + 0.3 * Math.abs(Math.sin(time * 1.3 + i));
@@ -138,38 +214,45 @@ export class EnvironmentRenderer {
     ctx.restore();
   }
 
-  _renderRidgeLayer(ctx, width, horizonY, color) {
+  _renderRidgeLayer(ctx, width, horizonY, color, parallaxX = 0) {
     ctx.save();
     ctx.fillStyle = color;
-    ctx.beginPath();
-    ctx.moveTo(0, horizonY);
-    const peaks = [
-      [0, -42],
-      [180, -88],
-      [360, -52],
-      [560, -108],
-      [780, -64],
-      [980, -96],
-      [1160, -54],
-      [width, -74],
-    ];
-    for (const [px, offset] of peaks) {
-      ctx.lineTo(px, horizonY + offset);
+    const span = 1280;
+    const shift = -(parallaxX % span);
+    for (let tile = 0; tile <= 1; tile += 1) {
+      const ox = shift + tile * span;
+      ctx.beginPath();
+      ctx.moveTo(ox, horizonY);
+      const peaks = [
+        [0, -42],
+        [180, -88],
+        [360, -52],
+        [560, -108],
+        [780, -64],
+        [980, -96],
+        [1160, -54],
+        [span, -42],
+      ];
+      for (const [px, offset] of peaks) {
+        ctx.lineTo(ox + px, horizonY + offset);
+      }
+      ctx.lineTo(ox + span, horizonY);
+      ctx.closePath();
+      ctx.fill();
     }
-    ctx.lineTo(width, horizonY);
-    ctx.closePath();
-    ctx.fill();
     ctx.restore();
   }
 
-  _renderForestTreeline(ctx, width, horizonY, color) {
+  _renderForestTreeline(ctx, width, horizonY, color, parallaxX = 0) {
     ctx.save();
     ctx.fillStyle = color;
+    const step = 36;
+    const offset = -(parallaxX % step);
     ctx.beginPath();
     ctx.moveTo(0, horizonY);
-    const step = 36;
-    for (let x = 0; x <= width + step; x += step) {
-      const height = 22 + ((x * 17) % 34);
+    for (let x = offset - step; x <= width + step * 2; x += step) {
+      const worldIndex = Math.round((x + parallaxX) / step);
+      const height = 22 + (Math.abs(worldIndex * 17) % 34);
       ctx.lineTo(x - step / 2, horizonY);
       ctx.lineTo(x, horizonY - height);
       ctx.lineTo(x + step / 2, horizonY);
@@ -210,7 +293,6 @@ export class EnvironmentRenderer {
     ctx.fill();
     ctx.stroke();
 
-    // Left vertical forest accent bar
     ctx.fillStyle = BRAND_THEME.palette.mossBright;
     ctx.beginPath();
     ctx.roundRect(42, 38, 4, 78, 2);
@@ -234,20 +316,29 @@ export class EnvironmentRenderer {
     ctx.restore();
   }
 
-  _renderControlHint(ctx, width, height, palette) {
+  _renderControlHint(ctx, width, height, palette, camera, playerController) {
     ctx.save();
-    ctx.fillStyle = "rgba(10, 26, 20, 0.72)";
+    const posText = playerController
+      ? `POS ${Math.round(playerController.x)},${Math.round(playerController.y)}`
+      : "";
+    const camText = camera
+      ? `CAM ${Math.round(camera.x)},${Math.round(camera.y)}`
+      : "";
+    const label = posText ? `${posText} • ${camText} • WASD / ARROWS` : "MOVE: WASD / ARROW KEYS";
+
+    const boxW = Math.max(220, label.length * 7.4 + 28);
+    ctx.fillStyle = "rgba(10, 26, 20, 0.78)";
     ctx.strokeStyle = palette.accent;
     ctx.lineWidth = 1;
     ctx.beginPath();
-    ctx.roundRect(width - 234, height - 46, 206, 28, 8);
+    ctx.roundRect(width - boxW - 28, height - 46, boxW, 28, 8);
     ctx.fill();
     ctx.stroke();
 
     ctx.fillStyle = BRAND_THEME.palette.sageMuted;
     ctx.font = `600 11px ${BRAND_THEME.typography.mono}`;
     ctx.textAlign = "center";
-    ctx.fillText("MOVE: WASD / ARROW KEYS", width - 131, height - 28);
+    ctx.fillText(label, width - boxW / 2 - 28, height - 28);
     ctx.restore();
   }
 }

@@ -1,5 +1,6 @@
 import { GAME_CONFIG } from "../core/config.js";
 import { BaseEntity } from "../entities/BaseEntity.js";
+import { CollisionSystem } from "../mechanics/CollisionSystem.js";
 import { clamp } from "../utils/math.js";
 import { DetectiveSprite } from "./DetectiveSprite.js";
 
@@ -11,11 +12,16 @@ const DEFAULT_WALK_BOUNDS = Object.freeze({
 });
 
 /**
- * Controls detective movement (WASD + Arrow keys), boundary clamping,
+ * Controls detective movement (WASD + Arrow keys), obstacle collision solving,
  * smooth velocity easing, and procedural character animation.
  */
 export class PlayerController extends BaseEntity {
-  constructor({ playerState, inputManager = null, sprite = new DetectiveSprite() }) {
+  constructor({
+    playerState,
+    inputManager = null,
+    sprite = new DetectiveSprite(),
+    collisionSystem = new CollisionSystem(),
+  }) {
     super({
       id: "player-detective",
       x: playerState.x,
@@ -26,6 +32,7 @@ export class PlayerController extends BaseEntity {
     this.state = playerState;
     this.inputManager = inputManager;
     this.sprite = sprite;
+    this.collisionSystem = collisionSystem;
     this._dustPuffs = [];
     this._dustCooldown = 0;
   }
@@ -37,14 +44,13 @@ export class PlayerController extends BaseEntity {
     this._dustPuffs = [];
   }
 
-  update(dt, bounds = DEFAULT_WALK_BOUNDS, { reducedMotion = false } = {}) {
+  update(dt, bounds = DEFAULT_WALK_BOUNDS, { obstacles = [], reducedMotion = false } = {}) {
     const safeDt = Math.max(dt, 0);
     const input = this.inputManager ? this.inputManager.getMovementVector() : { x: 0, y: 0 };
 
     const targetVx = input.x * this.state.speed;
     const targetVy = input.y * this.state.speed;
 
-    // Smooth acceleration & deceleration for responsive 2D movement
     const smoothing = input.x !== 0 || input.y !== 0 ? 15 : 18;
     const factor = clamp(safeDt * smoothing, 0, 1);
     this.state.vx += (targetVx - this.state.vx) * factor;
@@ -57,24 +63,26 @@ export class PlayerController extends BaseEntity {
     else if (input.x > 0) this.state.facing = "right";
     this.state.lookY = input.y;
 
-    const nextX = this.state.x + this.state.vx * safeDt;
-    const nextY = this.state.y + this.state.vy * safeDt;
+    const dx = this.state.vx * safeDt;
+    const dy = this.state.vy * safeDt;
 
-    const minX = bounds.minX ?? DEFAULT_WALK_BOUNDS.minX;
-    const maxX = Math.max(minX, (bounds.maxX ?? DEFAULT_WALK_BOUNDS.maxX) - this.width);
-    const minY = bounds.minY ?? DEFAULT_WALK_BOUNDS.minY;
-    const maxY = Math.max(minY, (bounds.maxY ?? DEFAULT_WALK_BOUNDS.maxY) - this.height);
+    const resolution = this.collisionSystem.moveWithCollisions(this, dx, dy, bounds, obstacles);
+    if (resolution.blockedX) this.state.vx = 0;
+    if (resolution.blockedY) this.state.vy = 0;
 
-    const clampedX = clamp(nextX, minX, maxX);
-    const clampedY = clamp(nextY, minY, maxY);
+    this.state.lastCollision =
+      resolution.collisions.length > 0
+        ? {
+            id: resolution.collisions[0].id,
+            type: resolution.collisions[0].type,
+            label: resolution.collisions[0].label,
+          }
+        : null;
 
-    if (clampedX !== nextX) this.state.vx = 0;
-    if (clampedY !== nextY) this.state.vy = 0;
-
-    this.state.x = clampedX;
-    this.state.y = clampedY;
-    this.x = clampedX;
-    this.y = clampedY;
+    this.state.x = resolution.x;
+    this.state.y = resolution.y;
+    this.x = resolution.x;
+    this.y = resolution.y;
 
     const currentSpeed = Math.hypot(this.state.vx, this.state.vy);
     this.state.isMoving = currentSpeed > 12;

@@ -14,6 +14,7 @@ export class PlayerState {
     this.animState = "idle";
     this.walkPhase = 0;
     this.idleTime = 0;
+    this.lastCollision = null;
     this.activeTool = "sampler";
   }
 
@@ -28,6 +29,7 @@ export class PlayerState {
     this.animState = "idle";
     this.walkPhase = 0;
     this.idleTime = 0;
+    this.lastCollision = null;
   }
 
   toSnapshot() {
@@ -39,6 +41,7 @@ export class PlayerState {
       facing: this.facing,
       isMoving: this.isMoving,
       animState: this.animState,
+      lastCollision: this.lastCollision,
       activeTool: this.activeTool,
     };
   }

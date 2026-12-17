@@ -1,8 +1,21 @@
+import {
+  createBuilding,
+  createObstacle,
+  createTree,
+  createWall,
+} from "../environments/ObstacleFactory.js";
 import { POLLUTANT_TYPES } from "../pollution/PollutantRegistry.js";
 
+const LARGE_MAP_SIZE = Object.freeze({ width: 2560, height: 960 });
+const LARGE_MAP_BOUNDS = Object.freeze({
+  minX: 24,
+  maxX: 2536,
+  minY: 416,
+  maxY: 944,
+});
+
 /**
- * Central declarative definition table for all six environmental investigation levels.
- * All levels share a cohesive green, dark forest green, blue, and natural palette.
+ * Central declarative definition table for all six large-map environmental investigation levels.
  */
 export const LEVELS_DATA = Object.freeze([
   {
@@ -16,6 +29,8 @@ export const LEVELS_DATA = Object.freeze([
     initialReading: 72,
     targetEvidenceCount: 4,
     spawn: { x: 140, y: 470 },
+    mapSize: LARGE_MAP_SIZE,
+    bounds: LARGE_MAP_BOUNDS,
     palette: {
       skyTop: "#0a2229",
       skyBottom: "#1d4e6e",
@@ -26,6 +41,17 @@ export const LEVELS_DATA = Object.freeze([
       waterTint: "#2c7da0",
       accent: "#61a5c2",
     },
+    obstacles: [
+      createTree("l1-tree-1", 330, 415, { label: "Creek Pine" }),
+      createObstacle("l1-obs-1", 490, 560, { variant: "boulder", label: "River Boulder" }),
+      createBuilding("l1-bldg-1", 660, 430, { label: "Pump Station" }),
+      createWall("l1-wall-1", 920, 620, { width: 210, label: "Stone Retaining Wall" }),
+      createTree("l1-tree-2", 1230, 440, { label: "Alder Stand" }),
+      createObstacle("l1-obs-2", 1420, 690, { variant: "drums", label: "Chemical Drums" }),
+      createBuilding("l1-bldg-2", 1680, 470, { width: 210, label: "Dye Mill Annex" }),
+      createWall("l1-wall-2", 1980, 640, { width: 220, label: "Outfall Barrier" }),
+      createTree("l1-tree-3", 2280, 500, { label: "East Woods" }),
+    ],
     summary: "Trace dye discoloration and industrial runoff along the creek outfall.",
   },
   {
@@ -39,6 +65,8 @@ export const LEVELS_DATA = Object.freeze([
     initialReading: 81,
     targetEvidenceCount: 5,
     spawn: { x: 160, y: 480 },
+    mapSize: LARGE_MAP_SIZE,
+    bounds: LARGE_MAP_BOUNDS,
     palette: {
       skyTop: "#0e201d",
       skyBottom: "#22464f",
@@ -49,6 +77,15 @@ export const LEVELS_DATA = Object.freeze([
       waterTint: "#265466",
       accent: "#d99b38",
     },
+    obstacles: [
+      createWall("l2-wall-1", 340, 520, { width: 190, material: "metal", label: "Foundry Fence" }),
+      createBuilding("l2-bldg-1", 610, 435, { label: "Boiler House", roofColor: "#333936" }),
+      createObstacle("l2-obs-1", 880, 630, { variant: "crates", label: "Filter Crates" }),
+      createTree("l2-tree-1", 1120, 430, { label: "Soot-Stained Pine" }),
+      createBuilding("l2-bldg-2", 1420, 460, { width: 220, label: "Venting Plant", roofColor: "#3c352c" }),
+      createObstacle("l2-obs-2", 1740, 700, { variant: "drums", label: "Solvent Barrels" }),
+      createWall("l2-wall-2", 2040, 580, { width: 240, material: "metal", label: "Perimeter Wall" }),
+    ],
     summary: "Measure fine particulate plumes and inspect unauthorized night venting.",
   },
   {
@@ -62,6 +99,8 @@ export const LEVELS_DATA = Object.freeze([
     initialReading: 68,
     targetEvidenceCount: 5,
     spawn: { x: 130, y: 485 },
+    mapSize: LARGE_MAP_SIZE,
+    bounds: LARGE_MAP_BOUNDS,
     palette: {
       skyTop: "#071d29",
       skyBottom: "#1b4f69",
@@ -72,6 +111,15 @@ export const LEVELS_DATA = Object.freeze([
       waterTint: "#2a8596",
       accent: "#52b788",
     },
+    obstacles: [
+      createObstacle("l3-obs-1", 340, 540, { variant: "crates", label: "Cargo Containers" }),
+      createWall("l3-wall-1", 540, 650, { width: 220, label: "Harbor Seawall" }),
+      createBuilding("l3-bldg-1", 820, 440, { width: 210, label: "Dock Warehouse" }),
+      createTree("l3-tree-1", 1140, 450, { label: "Coastal Cypress" }),
+      createObstacle("l3-obs-2", 1380, 600, { variant: "drums", label: "Bilge Oil Drums" }),
+      createBuilding("l3-bldg-2", 1720, 470, { label: "Pellet Silo" }),
+      createWall("l3-wall-2", 2060, 660, { width: 240, label: "Breakwater Wall" }),
+    ],
     summary: "Investigate sheen slicks and microplastic pellets around cargo docks.",
   },
   {
@@ -85,6 +133,8 @@ export const LEVELS_DATA = Object.freeze([
     initialReading: 76,
     targetEvidenceCount: 5,
     spawn: { x: 150, y: 475 },
+    mapSize: LARGE_MAP_SIZE,
+    bounds: LARGE_MAP_BOUNDS,
     palette: {
       skyTop: "#0a2219",
       skyBottom: "#1e5245",
@@ -95,6 +145,16 @@ export const LEVELS_DATA = Object.freeze([
       waterTint: "#2d7a6e",
       accent: "#74c69d",
     },
+    obstacles: [
+      createTree("l4-tree-1", 340, 425, { label: "Orchard Pine" }),
+      createWall("l4-wall-1", 510, 610, { width: 200, label: "Irrigation Culvert" }),
+      createBuilding("l4-bldg-1", 790, 435, { width: 200, label: "Fertilizer Barn" }),
+      createObstacle("l4-obs-1", 1090, 680, { variant: "crates", label: "Pesticide Pallets" }),
+      createTree("l4-tree-2", 1320, 440, { label: "Meadow Grove" }),
+      createBuilding("l4-bldg-2", 1620, 465, { label: "Pump Shed" }),
+      createObstacle("l4-obs-2", 1920, 620, { variant: "boulder", label: "Field Boulder" }),
+      createTree("l4-tree-3", 2220, 480, { label: "Valley Edge" }),
+    ],
     summary: "Sample irrigation ditches to locate excess nitrate and pesticide leaching.",
   },
   {
@@ -108,6 +168,8 @@ export const LEVELS_DATA = Object.freeze([
     initialReading: 84,
     targetEvidenceCount: 6,
     spawn: { x: 170, y: 480 },
+    mapSize: LARGE_MAP_SIZE,
+    bounds: LARGE_MAP_BOUNDS,
     palette: {
       skyTop: "#0b1c24",
       skyBottom: "#1c4354",
@@ -118,6 +180,15 @@ export const LEVELS_DATA = Object.freeze([
       waterTint: "#25637d",
       accent: "#89c2d9",
     },
+    obstacles: [
+      createWall("l5-wall-1", 350, 560, { width: 220, material: "metal", label: "Acoustic Barrier" }),
+      createBuilding("l5-bldg-1", 650, 430, { width: 220, label: "Freight Depot" }),
+      createObstacle("l5-obs-1", 960, 660, { variant: "crates", label: "Brake-Shoe Crates" }),
+      createWall("l5-wall-2", 1220, 520, { width: 200, material: "metal", label: "Siding Wall" }),
+      createObstacle("l5-obs-2", 1520, 690, { variant: "drums", label: "Coolant Drums" }),
+      createBuilding("l5-bldg-2", 1800, 455, { label: "Signal Tower" }),
+      createTree("l5-tree-1", 2140, 450, { label: "Buffer Pine" }),
+    ],
     summary: "Audit brake-dust heavy metals and acoustic spikes near freight sidings.",
   },
   {
@@ -131,6 +202,8 @@ export const LEVELS_DATA = Object.freeze([
     initialReading: 90,
     targetEvidenceCount: 6,
     spawn: { x: 180, y: 470 },
+    mapSize: LARGE_MAP_SIZE,
+    bounds: LARGE_MAP_BOUNDS,
     palette: {
       skyTop: "#07181c",
       skyBottom: "#1a4a57",
@@ -141,6 +214,16 @@ export const LEVELS_DATA = Object.freeze([
       waterTint: "#2c7da0",
       accent: "#95d5b2",
     },
+    obstacles: [
+      createTree("l6-tree-1", 360, 420, { label: "Alpine Pine" }),
+      createObstacle("l6-obs-1", 520, 590, { variant: "boulder", label: "Granite Outcrop" }),
+      createWall("l6-wall-1", 720, 650, { width: 230, label: "Dam Spillway Wall" }),
+      createBuilding("l6-bldg-1", 1020, 435, { width: 210, label: "Monitoring Lab" }),
+      createTree("l6-tree-2", 1320, 445, { label: "Headwater Spruce" }),
+      createObstacle("l6-obs-2", 1540, 680, { variant: "drums", label: "Unmarked Drums" }),
+      createBuilding("l6-bldg-2", 1820, 460, { width: 220, label: "Tributary Gatehouse" }),
+      createWall("l6-wall-2", 2140, 600, { width: 240, label: "Reservoir Wall" }),
+    ],
     summary: "Correlate upstream tributaries to expose the multi-source watershed culprit.",
   },
 ]);
