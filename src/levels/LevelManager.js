@@ -1,5 +1,6 @@
 import { EVENTS } from "../core/config.js";
 import { Camera2D } from "../engine/Camera2D.js";
+import { ExplorationSystem } from "../mechanics/ExplorationSystem.js";
 import { BaseLevel } from "./BaseLevel.js";
 
 /**
@@ -15,6 +16,7 @@ export class LevelManager {
     evidenceSystem,
     playerController,
     camera = new Camera2D(),
+    explorationSystem = null,
   }) {
     this.registry = registry;
     this.eventBus = eventBus;
@@ -24,6 +26,7 @@ export class LevelManager {
     this.evidenceSystem = evidenceSystem;
     this.playerController = playerController;
     this.camera = camera;
+    this.explorationSystem = explorationSystem ?? new ExplorationSystem(eventBus);
 
     this._currentLevel = null;
     this._reducedMotion = false;
@@ -72,6 +75,7 @@ export class LevelManager {
       evidenceSystem: this.evidenceSystem,
       playerController: this.playerController,
       camera: this.camera,
+      explorationSystem: this.explorationSystem,
       reducedMotion: this._reducedMotion,
     });
 
@@ -114,7 +118,12 @@ export class LevelManager {
       levels: this.getAllLevelSummaries(),
       pollution: this.pollutionSystem.getSnapshot(),
       evidence: this.evidenceSystem.getSnapshot(),
+      map: this._currentLevel ? this._currentLevel.getMapSnapshot() : null,
     };
+  }
+
+  getMapSnapshot() {
+    return this._currentLevel ? this._currentLevel.getMapSnapshot() : null;
   }
 
   update(dt) {

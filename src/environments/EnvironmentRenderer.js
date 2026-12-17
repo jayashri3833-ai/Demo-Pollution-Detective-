@@ -14,7 +14,13 @@ export class EnvironmentRenderer {
   render(
     ctx,
     levelDefinition,
-    { time = 0, reducedMotion = false, camera = null, playerController = null } = {}
+    {
+      time = 0,
+      reducedMotion = false,
+      camera = null,
+      playerController = null,
+      explorationSnapshot = null,
+    } = {}
   ) {
     const { canvasWidth, canvasHeight } = GAME_CONFIG;
     const palette = levelDefinition.palette;
@@ -74,6 +80,9 @@ export class EnvironmentRenderer {
 
     this._renderSurveyGrid(ctx, worldWidth, worldHeight);
     this._renderWorldBoundaryMarkers(ctx, levelDefinition.bounds, palette);
+    this._renderPollutionZones(ctx, explorationSnapshot?.pollutionZones ?? levelDefinition.pollutionZones ?? [], animTime);
+    this._renderInvestigationPoints(ctx, explorationSnapshot?.investigationPoints ?? levelDefinition.investigationPoints ?? [], animTime);
+    this._renderWaypointMarker(ctx, explorationSnapshot?.waypoint ?? null, animTime);
     this._renderAmbientMotes(ctx, worldWidth, worldHeight, palette.accent, animTime, reducedMotion);
 
     // Y-sorted rendering of obstacles + detective for 2.5D depth
@@ -143,6 +152,80 @@ export class EnvironmentRenderer {
       bounds.maxX - bounds.minX,
       bounds.maxY - bounds.minY
     );
+    ctx.restore();
+  }
+
+  _renderPollutionZones(ctx, zones, time) {
+    ctx.save();
+    for (const zone of zones) {
+      const color =
+        zone.severity === "high"
+          ? BRAND_THEME.palette.rustAlert
+          : zone.severity === "elevated"
+            ? BRAND_THEME.palette.brassAmber
+            : BRAND_THEME.palette.skyBlue;
+      const pulse = 1 + 0.06 * Math.sin(time * 2.2 + zone.x * 0.01);
+      const radius = (zone.radius ?? 96) * pulse;
+
+      const grad = ctx.createRadialGradient(zone.x, zone.y, 10, zone.x, zone.y, radius);
+      grad.addColorStop(0, `${color}44`);
+      grad.addColorStop(0.7, `${color}1f`);
+      grad.addColorStop(1, "rgba(0, 0, 0, 0)");
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.ellipse(zone.x, zone.y, radius, radius * 0.45, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = color;
+      ctx.globalAlpha = 0.45;
+      ctx.lineWidth = 1.2;
+      ctx.setLineDash([6, 6]);
+      ctx.beginPath();
+      ctx.ellipse(zone.x, zone.y, radius * 0.72, radius * 0.32, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.globalAlpha = 1;
+    }
+    ctx.restore();
+  }
+
+  _renderInvestigationPoints(ctx, points, time) {
+    ctx.save();
+    for (const pt of points) {
+      const bob = Math.sin(time * 3 + pt.x * 0.02) * 3;
+      ctx.fillStyle = "rgba(9, 24, 18, 0.72)";
+      ctx.strokeStyle = BRAND_THEME.palette.mistBlue;
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.arc(pt.x, pt.y - 14 + bob, 11, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = BRAND_THEME.palette.brassAmber;
+      ctx.beginPath();
+      ctx.arc(pt.x, pt.y - 14 + bob, 4, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  _renderWaypointMarker(ctx, waypoint, time) {
+    if (!waypoint) return;
+    ctx.save();
+    const pulse = 12 + Math.sin(time * 4) * 3;
+    ctx.strokeStyle = BRAND_THEME.palette.mossBright;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.ellipse(waypoint.x, waypoint.y, pulse * 1.4, pulse * 0.65, 0, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.fillStyle = BRAND_THEME.palette.sprout;
+    ctx.beginPath();
+    ctx.moveTo(waypoint.x, waypoint.y - 4);
+    ctx.lineTo(waypoint.x - 7, waypoint.y - 22);
+    ctx.lineTo(waypoint.x + 7, waypoint.y - 22);
+    ctx.closePath();
+    ctx.fill();
     ctx.restore();
   }
 
@@ -324,7 +407,9 @@ export class EnvironmentRenderer {
     const camText = camera
       ? `CAM ${Math.round(camera.x)},${Math.round(camera.y)}`
       : "";
-    const label = posText ? `${posText} • ${camText} • WASD / ARROWS` : "MOVE: WASD / ARROW KEYS";
+    const label = posText
+      ? `${posText} • ${camText} • WASD/ARROWS • M: MAP`
+      : "MOVE: WASD / ARROWS • M: MAP";
 
     const boxW = Math.max(220, label.length * 7.4 + 28);
     ctx.fillStyle = "rgba(10, 26, 20, 0.78)";

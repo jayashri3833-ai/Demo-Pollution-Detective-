@@ -112,8 +112,25 @@ export function createApplication({ doc = document, win = typeof window !== "und
   });
 
   let currentScreen = SCREENS.MAIN_MENU;
+  let isMapOpen = false;
+
+  const setMapOpen = (open) => {
+    const nextOpen = currentScreen === SCREENS.INVESTIGATION ? Boolean(open) : false;
+    if (isMapOpen === nextOpen) return;
+    isMapOpen = nextOpen;
+    if (currentScreen === SCREENS.INVESTIGATION) {
+      engine.setState(isMapOpen ? GAME_STATES.PAUSED : GAME_STATES.INVESTIGATING);
+    }
+    eventBus.emit(EVENTS.MAP_TOGGLED, {
+      open: isMapOpen,
+      map: levelManager.getMapSnapshot(),
+    });
+  };
 
   const navigateToScreen = (nextScreen) => {
+    if (isMapOpen && nextScreen !== SCREENS.INVESTIGATION) {
+      setMapOpen(false);
+    }
     currentScreen = nextScreen;
     if (nextScreen === SCREENS.INVESTIGATION) {
       sceneManager.transitionTo("investigation");
@@ -164,6 +181,17 @@ export function createApplication({ doc = document, win = typeof window !== "und
       saveManager.save({ ...progress, muted });
       emitSettingsSnapshot();
     },
+    onToggleMap: (forceState) => {
+      if (currentScreen !== SCREENS.INVESTIGATION) return;
+      const target = typeof forceState === "boolean" ? forceState : !isMapOpen;
+      setMapOpen(target);
+    },
+    onSetWaypoint: (x, y, label) => {
+      levelManager.explorationSystem.setWaypoint(x, y, label);
+    },
+    onClearWaypoint: () => {
+      levelManager.explorationSystem.clearWaypoint();
+    },
     onToggleReducedMotion: () => {
       const progress = saveManager.load();
       const reducedMotion = !progress.reducedMotion;
@@ -193,15 +221,23 @@ export function createApplication({ doc = document, win = typeof window !== "und
     },
   });
 
-  const handleEscapeKey = (event) => {
+  const handleKeyDown = (event) => {
+    if (event.code === "KeyM" && !event.repeat && currentScreen === SCREENS.INVESTIGATION) {
+      setMapOpen(!isMapOpen);
+      return;
+    }
     if (event.key !== "Escape") return;
+    if (isMapOpen) {
+      setMapOpen(false);
+      return;
+    }
     if (currentScreen !== SCREENS.MAIN_MENU) {
       navigateToScreen(SCREENS.MAIN_MENU);
     }
   };
 
   if (win) {
-    win.addEventListener("keydown", handleEscapeKey);
+    win.addEventListener("keydown", handleKeyDown);
   }
 
   uiManager.mount();
@@ -248,10 +284,12 @@ export function createApplication({ doc = document, win = typeof window !== "und
     engine,
     uiManager,
     getCurrentScreen: () => currentScreen,
+    isMapOpen: () => isMapOpen,
+    setMapOpen,
     navigateToScreen,
     destroy() {
       if (win) {
-        win.removeEventListener("keydown", handleEscapeKey);
+        win.removeEventListener("keydown", handleKeyDown);
       }
       engine.stop();
       uiManager.unmount();

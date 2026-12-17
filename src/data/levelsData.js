@@ -1,4 +1,8 @@
 import {
+  createInvestigationPoint,
+  createPollutionZone,
+} from "../environments/MapPointFactory.js";
+import {
   createBuilding,
   createObstacle,
   createTree,
@@ -52,6 +56,52 @@ export const LEVELS_DATA = Object.freeze([
       createWall("l1-wall-2", 1980, 640, { width: 220, label: "Outfall Barrier" }),
       createTree("l1-tree-3", 2280, 500, { label: "East Woods" }),
     ],
+    investigationPoints: [
+      createInvestigationPoint("l1-pt-1", 280, 620, {
+        title: "Creek Bank Foam",
+        category: "water",
+        sector: "West Bend",
+        description: "Iridescent chemical foam pooling along the western reeds.",
+      }),
+      createInvestigationPoint("l1-pt-2", 760, 610, {
+        title: "Pump Valve Log",
+        category: "document",
+        sector: "Pump Station",
+        description: "Overnight valve discharge log taped inside the pump shelter.",
+      }),
+      createInvestigationPoint("l1-pt-3", 1480, 770, {
+        title: "Unlabeled Drum Residue",
+        category: "sample",
+        sector: "Midstream",
+        description: "Blue-green dye traces dripping beneath corroded steel drums.",
+      }),
+      createInvestigationPoint("l1-pt-4", 2140, 570, {
+        title: "Outfall Pipe Grate",
+        category: "source",
+        sector: "East Outfall",
+        description: "Active effluent discharge grate behind the Dye Mill Annex.",
+      }),
+    ],
+    pollutionZones: [
+      createPollutionZone("l1-pz-1", 310, 500, {
+        label: "West Bank Plume",
+        severity: "moderate",
+        reading: 48,
+        radius: 90,
+      }),
+      createPollutionZone("l1-pz-2", 1460, 730, {
+        label: "Drum Leachate Zone",
+        severity: "elevated",
+        reading: 74,
+        radius: 110,
+      }),
+      createPollutionZone("l1-pz-3", 2120, 520, {
+        label: "Mill Outfall Spike",
+        severity: "high",
+        reading: 92,
+        radius: 130,
+      }),
+    ],
     summary: "Trace dye discoloration and industrial runoff along the creek outfall.",
   },
   {
@@ -86,6 +136,58 @@ export const LEVELS_DATA = Object.freeze([
       createObstacle("l2-obs-2", 1740, 700, { variant: "drums", label: "Solvent Barrels" }),
       createWall("l2-wall-2", 2040, 580, { width: 240, material: "metal", label: "Perimeter Wall" }),
     ],
+    investigationPoints: [
+      createInvestigationPoint("l2-pt-1", 280, 640, {
+        title: "Ash Fallout Sample",
+        category: "air",
+        sector: "West Yard",
+        description: "Fine black soot layer settling along the foundry fence line.",
+      }),
+      createInvestigationPoint("l2-pt-2", 700, 610, {
+        title: "Boiler Inspection Tag",
+        category: "document",
+        sector: "Boiler House",
+        description: "Expired scrubber maintenance tag outside the boiler doors.",
+      }),
+      createInvestigationPoint("l2-pt-3", 950, 740, {
+        title: "Bypassed Filter Box",
+        category: "sample",
+        sector: "Crate Yard",
+        description: "Unused particulate filter cartridges still sealed in crates.",
+      }),
+      createInvestigationPoint("l2-pt-4", 1530, 650, {
+        title: "Night Venting Timer",
+        category: "source",
+        sector: "Venting Plant",
+        description: "Automated damper timer bypassing scrubbers after midnight.",
+      }),
+      createInvestigationPoint("l2-pt-5", 2220, 760, {
+        title: "Downwind Air Monitor",
+        category: "air",
+        sector: "East Perimeter",
+        description: "Municipal PM2.5 sensor logging severe nocturnal spikes.",
+      }),
+    ],
+    pollutionZones: [
+      createPollutionZone("l2-pz-1", 720, 540, {
+        label: "Boiler Exhaust Drift",
+        severity: "elevated",
+        reading: 69,
+        radius: 105,
+      }),
+      createPollutionZone("l2-pz-2", 1530, 560, {
+        label: "Unfiltered Stack Plume",
+        severity: "high",
+        reading: 95,
+        radius: 135,
+      }),
+      createPollutionZone("l2-pz-3", 2140, 700, {
+        label: "Perimeter Haze Pocket",
+        severity: "elevated",
+        reading: 78,
+        radius: 110,
+      }),
+    ],
     summary: "Measure fine particulate plumes and inspect unauthorized night venting.",
   },
   {
@@ -119,6 +221,58 @@ export const LEVELS_DATA = Object.freeze([
       createObstacle("l3-obs-2", 1380, 600, { variant: "drums", label: "Bilge Oil Drums" }),
       createBuilding("l3-bldg-2", 1720, 470, { label: "Pellet Silo" }),
       createWall("l3-wall-2", 2060, 660, { width: 240, label: "Breakwater Wall" }),
+    ],
+    investigationPoints: [
+      createInvestigationPoint("l3-pt-1", 280, 640, {
+        title: "Nurdle Pellet Drift",
+        category: "sample",
+        sector: "Slip Entrance",
+        description: "Raw plastic resin pellets washed up along the timber pilings.",
+      }),
+      createInvestigationPoint("l3-pt-2", 650, 740, {
+        title: "Seawall Oil Slick",
+        category: "water",
+        sector: "South Seawall",
+        description: "Thick hydrocarbon sheen trapped against the concrete seawall.",
+      }),
+      createInvestigationPoint("l3-pt-3", 920, 620, {
+        title: "Dock Cargo Manifest",
+        category: "document",
+        sector: "Dock Warehouse",
+        description: "Shipping ledger showing ruptured bulk polymer bags.",
+      }),
+      createInvestigationPoint("l3-pt-4", 1420, 710, {
+        title: "Leaking Bilge Drum",
+        category: "source",
+        sector: "Service Pier",
+        description: "Unsealed waste-oil drum draining toward storm grates.",
+      }),
+      createInvestigationPoint("l3-pt-5", 1810, 650, {
+        title: "Silo Chute Spill",
+        category: "sample",
+        sector: "Pellet Silo",
+        description: "Torn loading chute scattering microplastic beads onto the apron.",
+      }),
+    ],
+    pollutionZones: [
+      createPollutionZone("l3-pz-1", 620, 700, {
+        label: "Harbor Sheen Pool",
+        severity: "elevated",
+        reading: 70,
+        radius: 105,
+      }),
+      createPollutionZone("l3-pz-2", 1410, 650, {
+        label: "Bilge Hydrocarbon Leak",
+        severity: "high",
+        reading: 88,
+        radius: 120,
+      }),
+      createPollutionZone("l3-pz-3", 1830, 560, {
+        label: "Resin Pellet Scatter",
+        severity: "moderate",
+        reading: 58,
+        radius: 100,
+      }),
     ],
     summary: "Investigate sheen slicks and microplastic pellets around cargo docks.",
   },
@@ -155,6 +309,58 @@ export const LEVELS_DATA = Object.freeze([
       createObstacle("l4-obs-2", 1920, 620, { variant: "boulder", label: "Field Boulder" }),
       createTree("l4-tree-3", 2220, 480, { label: "Valley Edge" }),
     ],
+    investigationPoints: [
+      createInvestigationPoint("l4-pt-1", 280, 610, {
+        title: "Algal Bloom Ditch",
+        category: "water",
+        sector: "West Culvert",
+        description: "Dense green algal mat indicating extreme nitrogen enrichment.",
+      }),
+      createInvestigationPoint("l4-pt-2", 890, 610, {
+        title: "Application Ledger",
+        category: "document",
+        sector: "Fertilizer Barn",
+        description: "Field spray chart showing triple-rate fertilizer dosing.",
+      }),
+      createInvestigationPoint("l4-pt-3", 1140, 770, {
+        title: "Leaking Pesticide Bags",
+        category: "sample",
+        sector: "Pallet Pad",
+        description: "Rain-soaked organophosphate sacks left uncovered outdoors.",
+      }),
+      createInvestigationPoint("l4-pt-4", 1710, 640, {
+        title: "Backflow Valve Check",
+        category: "source",
+        sector: "Pump Shed",
+        description: "Broken check-valve siphoning chemical mix into groundwater.",
+      }),
+      createInvestigationPoint("l4-pt-5", 2160, 740, {
+        title: "Downstream Well Test",
+        category: "water",
+        sector: "Valley Outlet",
+        description: "Monitoring borehole showing elevated nitrate ppm.",
+      }),
+    ],
+    pollutionZones: [
+      createPollutionZone("l4-pz-1", 560, 560, {
+        label: "Nitrate Runoff Ditch",
+        severity: "elevated",
+        reading: 75,
+        radius: 110,
+      }),
+      createPollutionZone("l4-pz-2", 1130, 710, {
+        label: "Pesticide Leachate",
+        severity: "high",
+        reading: 89,
+        radius: 120,
+      }),
+      createPollutionZone("l4-pz-3", 1700, 560, {
+        label: "Siphon Well Plume",
+        severity: "elevated",
+        reading: 72,
+        radius: 100,
+      }),
+    ],
     summary: "Sample irrigation ditches to locate excess nitrate and pesticide leaching.",
   },
   {
@@ -188,6 +394,64 @@ export const LEVELS_DATA = Object.freeze([
       createObstacle("l5-obs-2", 1520, 690, { variant: "drums", label: "Coolant Drums" }),
       createBuilding("l5-bldg-2", 1800, 455, { label: "Signal Tower" }),
       createTree("l5-tree-1", 2140, 450, { label: "Buffer Pine" }),
+    ],
+    investigationPoints: [
+      createInvestigationPoint("l5-pt-1", 290, 650, {
+        title: "Decibel Meter Log",
+        category: "air",
+        sector: "West Soundwall",
+        description: "Acoustic spike recording exceeding residential night limits.",
+      }),
+      createInvestigationPoint("l5-pt-2", 750, 600, {
+        title: "Depot Washout Drain",
+        category: "water",
+        sector: "Freight Depot",
+        description: "Heavy metal slurry carried from locomotive wash bays.",
+      }),
+      createInvestigationPoint("l5-pt-3", 1010, 760, {
+        title: "Copper Brake Dust",
+        category: "sample",
+        sector: "Track Switch",
+        description: "Metallic particulate accumulation along heavy braking zone.",
+      }),
+      createInvestigationPoint("l5-pt-4", 1340, 620, {
+        title: "Damaged Acoustic Panel",
+        category: "source",
+        sector: "Siding Wall",
+        description: "Missing baffle section amplifying yard shunting noise.",
+      }),
+      createInvestigationPoint("l5-pt-5", 1580, 790, {
+        title: "Glycol Coolant Spill",
+        category: "sample",
+        sector: "Maintenance Bay",
+        description: "Green coolant puddle seeping toward storm trench.",
+      }),
+      createInvestigationPoint("l5-pt-6", 1900, 630, {
+        title: "Dispatch Night Schedule",
+        category: "document",
+        sector: "Signal Tower",
+        description: "Unapproved heavy freight idling schedule.",
+      }),
+    ],
+    pollutionZones: [
+      createPollutionZone("l5-pz-1", 460, 610, {
+        label: "Acoustic Hotspot",
+        severity: "elevated",
+        reading: 79,
+        radius: 115,
+      }),
+      createPollutionZone("l5-pz-2", 990, 700, {
+        label: "Heavy Metal Dust",
+        severity: "high",
+        reading: 91,
+        radius: 120,
+      }),
+      createPollutionZone("l5-pz-3", 1560, 720, {
+        label: "Coolant Seepage",
+        severity: "high",
+        reading: 86,
+        radius: 110,
+      }),
     ],
     summary: "Audit brake-dust heavy metals and acoustic spikes near freight sidings.",
   },
@@ -223,6 +487,64 @@ export const LEVELS_DATA = Object.freeze([
       createObstacle("l6-obs-2", 1540, 680, { variant: "drums", label: "Unmarked Drums" }),
       createBuilding("l6-bldg-2", 1820, 460, { width: 220, label: "Tributary Gatehouse" }),
       createWall("l6-wall-2", 2140, 600, { width: 240, label: "Reservoir Wall" }),
+    ],
+    investigationPoints: [
+      createInvestigationPoint("l6-pt-1", 280, 620, {
+        title: "West Tributary Probe",
+        category: "water",
+        sector: "West Inlet",
+        description: "Baseline pH probe showing sudden acidic drop.",
+      }),
+      createInvestigationPoint("l6-pt-2", 820, 740, {
+        title: "Spillway Sediment Core",
+        category: "sample",
+        sector: "Dam Spillway",
+        description: "Layered sediment showing convergent chemical signatures.",
+      }),
+      createInvestigationPoint("l6-pt-3", 1120, 610, {
+        title: "Tampered Telemetry Log",
+        category: "document",
+        sector: "Monitoring Lab",
+        description: "Altered sensor calibration records masking upstream toxins.",
+      }),
+      createInvestigationPoint("l6-pt-4", 1580, 770, {
+        title: "Buried Solvent Cache",
+        category: "source",
+        sector: "Spruce Clearing",
+        description: "Illegally dumped solvent drums leaking into feeder stream.",
+      }),
+      createInvestigationPoint("l6-pt-5", 1920, 640, {
+        title: "Sluice Gate Override",
+        category: "source",
+        sector: "Gatehouse",
+        description: "Manual bypass diverting contaminated water into main intake.",
+      }),
+      createInvestigationPoint("l6-pt-6", 2320, 720, {
+        title: "Intake Bio-Assay",
+        category: "water",
+        sector: "Reservoir Basin",
+        description: "Final composite water sample confirming dual-source culpability.",
+      }),
+    ],
+    pollutionZones: [
+      createPollutionZone("l6-pz-1", 810, 690, {
+        label: "Spillway Toxin Eddy",
+        severity: "elevated",
+        reading: 82,
+        radius: 120,
+      }),
+      createPollutionZone("l6-pz-2", 1580, 710, {
+        label: "Solvent Drum Plume",
+        severity: "high",
+        reading: 96,
+        radius: 135,
+      }),
+      createPollutionZone("l6-pz-3", 1940, 560, {
+        label: "Gatehouse Bypass Surge",
+        severity: "high",
+        reading: 94,
+        radius: 125,
+      }),
     ],
     summary: "Correlate upstream tributaries to expose the multi-source watershed culprit.",
   },

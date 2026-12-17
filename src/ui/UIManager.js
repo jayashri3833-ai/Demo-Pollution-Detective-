@@ -1,5 +1,6 @@
 import { EVENTS, GAME_CONFIG, SCREENS } from "../core/config.js";
 import { CasePanelComponent } from "./CasePanelComponent.js";
+import { EnvironmentalMapComponent } from "./EnvironmentalMapComponent.js";
 import { HUDComponent } from "./HUDComponent.js";
 import { LevelSelectComponent } from "./LevelSelectComponent.js";
 import { MenuOverlayComponent } from "./MenuOverlayComponent.js";
@@ -14,6 +15,9 @@ export class UIManager {
     onSelectLevel,
     onLaunchLevel,
     onToggleMute,
+    onToggleMap,
+    onSetWaypoint,
+    onClearWaypoint,
     onToggleReducedMotion,
     onResetProgress,
     onNavigateScreen,
@@ -28,11 +32,19 @@ export class UIManager {
     this.levelSelect = new LevelSelectComponent(doc.getElementById("level-selector"));
     this.casePanel = new CasePanelComponent(doc.getElementById("case-panel"));
     this.menuOverlay = new MenuOverlayComponent(doc.getElementById("menu-overlay"));
+    this.envMap = new EnvironmentalMapComponent(doc.getElementById("env-map-modal"));
 
     this.hud.bindMuteAction(onToggleMute);
+    this.hud.bindMapAction(() => onToggleMap?.());
     this.hud.bindLevelSelectAction(() => onNavigateScreen?.(SCREENS.LEVEL_SELECT));
     this.hud.bindMenuAction(() => onNavigateScreen?.(SCREENS.MAIN_MENU));
     this.levelSelect.bindSelectAction(onSelectLevel);
+
+    this.envMap.bindActions({
+      onClose: () => onToggleMap?.(false),
+      onSetWaypoint,
+      onClearWaypoint,
+    });
 
     this.menuOverlay.bindActions({
       onPlayGame: () => onNavigateScreen?.(SCREENS.LEVEL_SELECT),
@@ -55,6 +67,10 @@ export class UIManager {
         this.hud.renderLevel(snapshot.currentLevel);
         this.hud.renderPollution(snapshot.pollution);
         this.hud.renderEvidence(snapshot.evidence);
+        if (snapshot.map) {
+          this.hud.renderDiscovery(snapshot.map);
+          this.envMap.render(snapshot.map);
+        }
         this.levelSelect.render(snapshot.levels);
         this.menuOverlay.renderLevels(snapshot.levels);
         this.casePanel.render({
@@ -62,6 +78,20 @@ export class UIManager {
           phase: GAME_CONFIG.phase,
           version: GAME_CONFIG.version,
         });
+      }),
+      this._eventBus.on(EVENTS.MAP_UPDATED, (mapSnapshot) => {
+        this.hud.renderDiscovery(mapSnapshot);
+        this.envMap.render(mapSnapshot);
+      }),
+      this._eventBus.on(EVENTS.WAYPOINT_UPDATED, (mapSnapshot) => {
+        this.envMap.render(mapSnapshot);
+      }),
+      this._eventBus.on(EVENTS.MAP_TOGGLED, ({ open, map }) => {
+        this.envMap.setOpen(open);
+        this.hud.renderMapOpen(open);
+        if (map) {
+          this.envMap.render(map);
+        }
       }),
       this._eventBus.on(EVENTS.LEVEL_LOCKED_ATTEMPT, (payload) => {
         this.menuOverlay.showLockedFeedback(payload);

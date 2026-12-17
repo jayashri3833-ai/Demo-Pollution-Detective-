@@ -34,6 +34,15 @@
         <div class="hud-group">
           <span class="pd-pill pd-pill--alert" data-hud="pollution-reading">Reading: —</span>
           <span class="pd-pill pd-pill--blue" data-hud="evidence-count">Evidence: 0 / 0</span>
+          <span class="pd-pill" data-hud="map-discovery">Explored: 0%</span>
+          <button
+            type="button"
+            class="pd-btn"
+            data-action="toggle-map"
+            aria-pressed="false"
+          >
+            Map [M]
+          </button>
           <button
             type="button"
             class="pd-btn pd-btn--primary"
@@ -54,6 +63,82 @@
       <main id="game-root" aria-label="G0500: Pollution Detective">
         <div class="game-bezel">
           <canvas id="game-canvas" width="1280" height="720"></canvas>
+
+          <section
+            id="env-map-modal"
+            class="pd-map-overlay"
+            aria-label="Interactive Environmental Map"
+            aria-hidden="true"
+            hidden
+          >
+            <div class="pd-map-card pd-panel">
+              <div class="pd-screen-header">
+                <div>
+                  <span class="pd-badge">TACTICAL FIELD ATLAS • PRESS M</span>
+                  <h2 class="pd-screen-title" data-map="title">Environmental Map</h2>
+                </div>
+                <div class="pd-screen-header-actions">
+                  <span class="pd-pill pd-pill--blue" data-map="discovery">Explored: 0%</span>
+                  <button type="button" class="pd-btn pd-btn--ghost" data-map-action="clear-waypoint">
+                    Clear Waypoint
+                  </button>
+                  <button type="button" class="pd-btn pd-btn--primary" data-map-action="close">
+                    Close [M]
+                  </button>
+                </div>
+              </div>
+
+              <div class="pd-map-toolbar">
+                <div class="pd-map-filters" role="group" aria-label="Map Layers">
+                  <button
+                    type="button"
+                    class="pd-btn pd-map-filter is-active"
+                    data-map-filter="points"
+                    aria-pressed="true"
+                  >
+                    Investigation Points
+                  </button>
+                  <button
+                    type="button"
+                    class="pd-btn pd-map-filter is-active"
+                    data-map-filter="pollution"
+                    aria-pressed="true"
+                  >
+                    Pollution Indicators
+                  </button>
+                  <button
+                    type="button"
+                    class="pd-btn pd-map-filter is-active"
+                    data-map-filter="fog"
+                    aria-pressed="true"
+                  >
+                    Fog of War
+                  </button>
+                </div>
+                <div class="pd-map-legend" aria-label="Map Legend">
+                  <span class="pd-legend-item"><i class="dot dot--player"></i>Player</span>
+                  <span class="pd-legend-item"><i class="dot dot--clue"></i>Clue Site</span>
+                  <span class="pd-legend-item"><i class="dot dot--high"></i>Pollution</span>
+                  <span class="pd-legend-item"><i class="dot dot--wp"></i>Waypoint</span>
+                </div>
+              </div>
+
+              <div class="pd-map-body">
+                <div class="pd-map-viewport">
+                  <canvas id="env-map-canvas" width="800" height="300"></canvas>
+                  <p class="pd-map-tip">
+                    Click a marker to inspect details, or click open terrain to place a field
+                    waypoint.
+                  </p>
+                </div>
+
+                <aside class="pd-map-sidebar">
+                  <div class="pd-card pd-map-detail" data-map="detail"></div>
+                  <div class="pd-map-list" data-map="points-list" aria-label="Map Signals"></div>
+                </aside>
+              </div>
+            </div>
+          </section>
 
           <section id="menu-overlay" class="pd-menu-overlay" aria-label="Main Menu and Navigation">
             <!-- 1. Main Menu -->
@@ -310,7 +395,7 @@
         <nav id="level-selector" aria-label="Six Investigation Levels"></nav>
         <div class="case-meta">
           <span data-case="summary">Six-level environmental investigation architecture ready.</span>
-          <span class="case-status" data-case="status">PHASE_08_COLLISION_CAMERA</span>
+          <span class="case-status" data-case="status">PHASE_09_ENVIRONMENTAL_MAP</span>
         </div>
       </footer>
     </div>

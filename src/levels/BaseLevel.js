@@ -1,6 +1,7 @@
 import { GAME_CONFIG } from "../core/config.js";
 import { Camera2D } from "../engine/Camera2D.js";
 import { EnvironmentZone } from "../environments/EnvironmentZone.js";
+import { ExplorationSystem } from "../mechanics/ExplorationSystem.js";
 
 const DEFAULT_LEVEL_BOUNDS = Object.freeze({
   minX: 24,
@@ -11,7 +12,7 @@ const DEFAULT_LEVEL_BOUNDS = Object.freeze({
 
 /**
  * Reusable base level lifecycle shared across all six large-map levels,
- * coordinating collision boundaries, obstacles, and smooth Camera2D tracking.
+ * coordinating collision boundaries, exploration discovery, obstacles, and Camera2D.
  */
 export class BaseLevel {
   constructor({
@@ -21,12 +22,16 @@ export class BaseLevel {
     evidenceSystem,
     playerController,
     camera = new Camera2D(),
+    explorationSystem = new ExplorationSystem(),
     reducedMotion = false,
   }) {
     this.definition = definition;
     this.bounds = definition.bounds ?? DEFAULT_LEVEL_BOUNDS;
     this.obstacles = definition.obstacles ?? [];
+    this.investigationPoints = definition.investigationPoints ?? [];
+    this.pollutionZones = definition.pollutionZones ?? [];
     this.camera = camera;
+    this.explorationSystem = explorationSystem;
     this.zone = new EnvironmentZone({
       id: `${definition.id}-zone`,
       name: definition.title,
@@ -47,14 +52,29 @@ export class BaseLevel {
 
   enter() {
     this.elapsedTime = 0;
+    const worldWidth = this.definition.mapSize?.width ?? GAME_CONFIG.canvasWidth;
+    const worldHeight = this.definition.mapSize?.height ?? GAME_CONFIG.canvasHeight;
+
     this.camera.configure({
-      worldWidth: this.definition.mapSize?.width ?? GAME_CONFIG.canvasWidth,
-      worldHeight: this.definition.mapSize?.height ?? GAME_CONFIG.canvasHeight,
+      worldWidth,
+      worldHeight,
       viewportWidth: GAME_CONFIG.canvasWidth,
       viewportHeight: GAME_CONFIG.canvasHeight,
     });
     this.playerController.syncWithSpawn(this.definition.spawn);
     this.camera.snapTo(this.playerController);
+
+    this.explorationSystem.configureForLevel({
+      worldWidth,
+      worldHeight,
+      investigationPoints: this.investigationPoints,
+      pollutionZones: this.pollutionZones,
+      obstacles: this.obstacles,
+      spawn: this.definition.spawn,
+      level: this.definition,
+      camera: this.camera.getSnapshot(),
+    });
+
     this.pollutionSystem.configureForLevel({
       pollutantType: this.definition.pollutantType,
       initialReading: this.definition.initialReading,
@@ -74,6 +94,20 @@ export class BaseLevel {
     this.camera.follow(this.playerController, dt, {
       reducedMotion: this.reducedMotion,
     });
+    this.explorationSystem.revealAround(
+      this.playerController.x + this.playerController.width / 2,
+      this.playerController.y + this.playerController.height / 2,
+      {
+        player: {
+          x: this.playerController.x,
+          y: this.playerController.y,
+          width: this.playerController.width,
+          height: this.playerController.height,
+          facing: this.playerController.state.facing,
+        },
+        camera: this.camera.getSnapshot(),
+      }
+    );
   }
 
   render(ctx) {
@@ -82,6 +116,21 @@ export class BaseLevel {
       reducedMotion: this.reducedMotion,
       camera: this.camera,
       playerController: this.playerController,
+      explorationSnapshot: this.getMapSnapshot(),
+    });
+  }
+
+  getMapSnapshot() {
+    return this.explorationSystem.getSnapshot({
+      player: {
+        x: this.playerController.x,
+        y: this.playerController.y,
+        width: this.playerController.width,
+        height: this.playerController.height,
+        facing: this.playerController.state.facing,
+      },
+      camera: this.camera.getSnapshot(),
+      level: this.definition,
     });
   }
 
