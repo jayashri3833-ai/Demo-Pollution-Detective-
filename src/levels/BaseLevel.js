@@ -4,7 +4,14 @@ import { EnvironmentZone } from "../environments/EnvironmentZone.js";
  * Reusable base level lifecycle shared across all six levels to eliminate duplication.
  */
 export class BaseLevel {
-  constructor({ definition, environmentRenderer, pollutionSystem, evidenceSystem, playerController }) {
+  constructor({
+    definition,
+    environmentRenderer,
+    pollutionSystem,
+    evidenceSystem,
+    playerController,
+    reducedMotion = false,
+  }) {
     this.definition = definition;
     this.zone = new EnvironmentZone({
       id: `${definition.id}-zone`,
@@ -16,7 +23,12 @@ export class BaseLevel {
     this.pollutionSystem = pollutionSystem;
     this.evidenceSystem = evidenceSystem;
     this.playerController = playerController;
+    this.reducedMotion = Boolean(reducedMotion);
     this.elapsedTime = 0;
+  }
+
+  setReducedMotion(enabled) {
+    this.reducedMotion = Boolean(enabled);
   }
 
   enter() {
@@ -38,8 +50,11 @@ export class BaseLevel {
   }
 
   render(ctx) {
-    this.environmentRenderer.render(ctx, this.definition);
-    this.playerController.render(ctx);
+    this.environmentRenderer.render(ctx, this.definition, {
+      time: this.elapsedTime,
+      reducedMotion: this.reducedMotion,
+    });
+    this.playerController.render(ctx, this.reducedMotion ? 0 : this.elapsedTime);
   }
 
   exit() {}

@@ -29,7 +29,10 @@ export class PlayerController extends BaseEntity {
     this.y = this.state.y;
   }
 
-  render(ctx) {
+  render(ctx, time = 0) {
+    const bobOffset = Math.sin(time * 2.6) * 2.2;
+    const drawY = this.y + bobOffset;
+
     ctx.save();
 
     // Ground shadow
@@ -43,26 +46,26 @@ export class PlayerController extends BaseEntity {
     ctx.strokeStyle = BRAND_THEME.palette.sprout;
     ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.roundRect(this.x, this.y, this.width, this.height, 9);
+    ctx.roundRect(this.x, drawY, this.width, this.height, 9);
     ctx.fill();
     ctx.stroke();
 
     // River-blue visor / scanner band
     ctx.fillStyle = BRAND_THEME.palette.riverBlue;
     ctx.beginPath();
-    ctx.roundRect(this.x + 6, this.y + 8, this.width - 12, 12, 4);
+    ctx.roundRect(this.x + 6, drawY + 8, this.width - 12, 12, 4);
     ctx.fill();
 
     // Brass agency badge dot
     ctx.fillStyle = BRAND_THEME.palette.brassAmber;
     ctx.beginPath();
-    ctx.arc(this.x + this.width / 2, this.y + 34, 4, 0, Math.PI * 2);
+    ctx.arc(this.x + this.width / 2, drawY + 34, 4, 0, Math.PI * 2);
     ctx.fill();
 
     ctx.fillStyle = BRAND_THEME.palette.creamText;
     ctx.font = `700 10px ${BRAND_THEME.typography.mono}`;
     ctx.textAlign = "center";
-    ctx.fillText("G0500", this.x + this.width / 2, this.y + this.height - 7);
+    ctx.fillText("G0500", this.x + this.width / 2, drawY + this.height - 7);
     ctx.restore();
   }
 }

@@ -1,11 +1,16 @@
 /**
- * Manages named scenes and transitions between game screens/states.
+ * Manages named scenes and smooth transitions between game screens/states.
  */
 export class SceneManager {
-  constructor() {
+  constructor({ onTransition = null } = {}) {
     this._scenes = new Map();
     this._activeScene = null;
     this._activeName = null;
+    this._onTransition = onTransition;
+  }
+
+  setTransitionHandler(handler) {
+    this._onTransition = handler;
   }
 
   register(name, scene) {
@@ -17,6 +22,7 @@ export class SceneManager {
     if (!nextScene) {
       throw new Error(`Scene "${name}" is not registered.`);
     }
+    const previousName = this._activeName;
     if (this._activeScene && typeof this._activeScene.exit === "function") {
       this._activeScene.exit();
     }
@@ -24,6 +30,9 @@ export class SceneManager {
     this._activeScene = nextScene;
     if (typeof this._activeScene.enter === "function") {
       this._activeScene.enter(payload);
+    }
+    if (previousName !== null && previousName !== name) {
+      this._onTransition?.({ from: previousName, to: name });
     }
   }
 

@@ -23,6 +23,12 @@ export class LevelManager {
     this.playerController = playerController;
 
     this._currentLevel = null;
+    this._reducedMotion = false;
+  }
+
+  setReducedMotion(enabled) {
+    this._reducedMotion = Boolean(enabled);
+    this._currentLevel?.setReducedMotion(this._reducedMotion);
   }
 
   isLevelUnlocked(levelId) {
@@ -62,6 +68,7 @@ export class LevelManager {
       pollutionSystem: this.pollutionSystem,
       evidenceSystem: this.evidenceSystem,
       playerController: this.playerController,
+      reducedMotion: this._reducedMotion,
     });
 
     this._currentLevel = levelInstance;

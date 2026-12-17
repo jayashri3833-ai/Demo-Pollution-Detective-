@@ -4,8 +4,8 @@ A six-level 2D environmental investigation game built with **HTML5 Canvas 2D**, 
 
 ## Project Status
 
-- **Current Phase:** Phase 05 — Six-Level Selection Screen
-- **Gameplay Status:** Six-level selection screen featuring difficulty ratings, case descriptions, locked/unlocked progression badges (initially only Case 01 unlocked), locked-case feedback, and seamless Main Menu <-> Level Selection <-> Investigation navigation.
+- **Current Phase:** Phase 06 — HTML5 Canvas Engine
+- **Gameplay Status:** 2D HTML5 Canvas rendering engine (`GameEngine`, `CanvasRenderer`, `ViewportScaler`, `SceneManager`) with HiDPI support, responsive 16:9 viewport scaling, clamped delta-time `requestAnimationFrame` loop, smooth scene fade transitions, and animated menu/level rendering.
 
 ## Architecture Principles
 

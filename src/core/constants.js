@@ -6,8 +6,8 @@
 export const GAME_CONFIG = Object.freeze({
   id: "G0500",
   title: "Pollution Detective",
-  version: "0.5.0-level-select",
-  phase: "PHASE_05_LEVEL_SELECTION",
+  version: "0.6.0-canvas-engine",
+  phase: "PHASE_06_CANVAS_ENGINE",
   totalLevels: 6,
   canvasWidth: 1280,
   canvasHeight: 720,
@@ -37,6 +37,7 @@ export const SCREENS = Object.freeze({
 export const EVENTS = Object.freeze({
   ENGINE_READY: "engine:ready",
   STATE_CHANGED: "engine:stateChanged",
+  VIEWPORT_RESIZED: "engine:viewportResized",
   SCREEN_CHANGED: "ui:screenChanged",
   LEVEL_LOADED: "level:loaded",
   LEVEL_EXITED: "level:exited",

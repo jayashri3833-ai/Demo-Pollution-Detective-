@@ -4,9 +4,14 @@ import { GAME_CONFIG } from "../core/config.js";
  * Tracks keyboard and pointer state normalized to the logical 2D canvas.
  */
 export class InputManager {
-  constructor(canvas, targetWindow = typeof window !== "undefined" ? window : null) {
+  constructor(
+    canvas,
+    targetWindow = typeof window !== "undefined" ? window : null,
+    viewportScaler = null
+  ) {
     this._canvas = canvas;
     this._window = targetWindow;
+    this._viewportScaler = viewportScaler;
     this._keysDown = new Set();
     this._pointer = { x: 0, y: 0, isDown: false };
     this._attached = false;
@@ -28,6 +33,10 @@ export class InputManager {
       this._updatePointerCoords(event);
       this._pointer.isDown = false;
     };
+  }
+
+  setViewportScaler(viewportScaler) {
+    this._viewportScaler = viewportScaler;
   }
 
   attach() {
@@ -60,6 +69,13 @@ export class InputManager {
   }
 
   _updatePointerCoords(event) {
+    if (this._viewportScaler) {
+      const point = this._viewportScaler.clientToLogical(event.clientX, event.clientY);
+      this._pointer.x = point.x;
+      this._pointer.y = point.y;
+      return;
+    }
+
     if (!this._canvas || typeof this._canvas.getBoundingClientRect !== "function") return;
     const rect = this._canvas.getBoundingClientRect();
     if (rect.width === 0 || rect.height === 0) return;

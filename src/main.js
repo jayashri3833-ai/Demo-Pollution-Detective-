@@ -1,10 +1,12 @@
 import { AssetLoader } from "./assets/AssetLoader.js";
 import { AudioManager } from "./audio/AudioManager.js";
 import { EVENTS, GAME_CONFIG, GAME_STATES, SCREENS } from "./core/config.js";
+import { CanvasRenderer } from "./engine/CanvasRenderer.js";
 import { EventBus } from "./engine/EventBus.js";
 import { GameEngine } from "./engine/GameEngine.js";
 import { InputManager } from "./engine/InputManager.js";
 import { SceneManager } from "./engine/SceneManager.js";
+import { ViewportScaler } from "./engine/ViewportScaler.js";
 import { EnvironmentRenderer } from "./environments/EnvironmentRenderer.js";
 import { MenuBackgroundScene } from "./environments/MenuBackgroundScene.js";
 import { EvidenceSystem } from "./evidence/EvidenceSystem.js";
@@ -50,7 +52,18 @@ export function createApplication({ doc = document, win = typeof window !== "und
   const assetLoader = new AssetLoader();
   const audioManager = new AudioManager(eventBus);
   const saveManager = new SaveManager({ eventBus });
-  const inputManager = new InputManager(canvas, win);
+  const viewportScaler = new ViewportScaler({
+    canvas,
+    container: doc.getElementById("game-root"),
+    eventBus,
+    targetWindow: win,
+  });
+  const canvasRenderer = new CanvasRenderer({
+    canvas,
+    context,
+    viewportScaler,
+  });
+  const inputManager = new InputManager(canvas, win, viewportScaler);
   const sceneManager = new SceneManager();
 
   const pollutionSystem = new PollutionSystem(eventBus);
@@ -93,6 +106,9 @@ export function createApplication({ doc = document, win = typeof window !== "und
     inputManager,
     levelManager,
     sceneManager,
+    viewportScaler,
+    canvasRenderer,
+    targetDocument: doc,
   });
 
   let currentScreen = SCREENS.MAIN_MENU;
@@ -111,6 +127,7 @@ export function createApplication({ doc = document, win = typeof window !== "und
       currentScreen,
       levels: levelManager.getAllLevelSummaries(),
     });
+    viewportScaler.resize();
   };
 
   const launchLevel = (levelId) => {
@@ -152,12 +169,14 @@ export function createApplication({ doc = document, win = typeof window !== "und
       const reducedMotion = !progress.reducedMotion;
       saveManager.save({ ...progress, reducedMotion });
       menuBackgroundScene.setReducedMotion(reducedMotion);
+      levelManager.setReducedMotion(reducedMotion);
       emitSettingsSnapshot();
     },
     onResetProgress: () => {
       const resetState = saveManager.reset();
       audioManager.setMuted(Boolean(resetState.muted));
       menuBackgroundScene.setReducedMotion(Boolean(resetState.reducedMotion));
+      levelManager.setReducedMotion(Boolean(resetState.reducedMotion));
       levelManager.loadLevel("level-1");
       emitSettingsSnapshot();
       eventBus.emit(EVENTS.SCREEN_CHANGED, {
@@ -190,6 +209,7 @@ export function createApplication({ doc = document, win = typeof window !== "und
   const savedProgress = saveManager.load();
   audioManager.setMuted(Boolean(savedProgress.muted));
   menuBackgroundScene.setReducedMotion(Boolean(savedProgress.reducedMotion));
+  levelManager.setReducedMotion(Boolean(savedProgress.reducedMotion));
 
   const initialLevelId =
     levelRegistry.getById(savedProgress.currentLevelId) &&
@@ -214,6 +234,8 @@ export function createApplication({ doc = document, win = typeof window !== "und
     saveManager,
     inputManager,
     sceneManager,
+    viewportScaler,
+    canvasRenderer,
     menuBackgroundScene,
     pollutionSystem,
     evidenceSystem,

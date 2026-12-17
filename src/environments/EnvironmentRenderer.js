@@ -2,14 +2,15 @@ import { GAME_CONFIG } from "../core/config.js";
 import { BRAND_THEME } from "../core/theme.js";
 
 /**
- * Pure Canvas 2D environment renderer applying a consistent nature-inspired
- * indie visual style across all six levels.
+ * Pure Canvas 2D environment renderer applying a consistent, animated
+ * nature-inspired indie visual style across all six levels.
  */
 export class EnvironmentRenderer {
-  render(ctx, levelDefinition) {
+  render(ctx, levelDefinition, { time = 0, reducedMotion = false } = {}) {
     const { canvasWidth, canvasHeight } = GAME_CONFIG;
     const palette = levelDefinition.palette;
     const horizonY = Math.round(canvasHeight * 0.6);
+    const animTime = reducedMotion ? 0 : time;
 
     // 1. Atmospheric sky gradient
     const skyGradient = ctx.createLinearGradient(0, 0, 0, horizonY);
@@ -18,12 +19,8 @@ export class EnvironmentRenderer {
     ctx.fillStyle = skyGradient;
     ctx.fillRect(0, 0, canvasWidth, horizonY);
 
-    // 2. Soft horizon atmospheric mist
-    const mistGradient = ctx.createLinearGradient(0, horizonY - 120, 0, horizonY + 24);
-    mistGradient.addColorStop(0, "rgba(0, 0, 0, 0)");
-    mistGradient.addColorStop(1, palette.horizonMist ?? "rgba(137, 194, 217, 0.16)");
-    ctx.fillStyle = mistGradient;
-    ctx.fillRect(0, horizonY - 120, canvasWidth, 144);
+    // 2. Drifting atmospheric mist
+    this._renderAnimatedMist(ctx, canvasWidth, horizonY, palette, animTime);
 
     // 3. Distant natural ridge silhouette
     this._renderRidgeLayer(ctx, canvasWidth, horizonY, palette.farRidge ?? "#13353d");
@@ -38,11 +35,8 @@ export class EnvironmentRenderer {
     ctx.fillStyle = groundGradient;
     ctx.fillRect(0, horizonY, canvasWidth, canvasHeight - horizonY);
 
-    // Subtle stream / survey channel band
-    ctx.fillStyle = palette.waterTint ?? BRAND_THEME.palette.riverBlue;
-    ctx.globalAlpha = 0.24;
-    ctx.fillRect(0, horizonY + 18, canvasWidth, 38);
-    ctx.globalAlpha = 1;
+    // Animated water / survey channel band
+    this._renderWaterChannel(ctx, canvasWidth, horizonY, palette, animTime);
 
     // Crisp horizon line
     ctx.strokeStyle = palette.accent;
@@ -55,7 +49,10 @@ export class EnvironmentRenderer {
     // 6. Subtle tactical survey grid
     this._renderSurveyGrid(ctx, canvasWidth, canvasHeight);
 
-    // 7. Soft vignette framing
+    // 7. Ambient environmental motes
+    this._renderAmbientMotes(ctx, canvasWidth, canvasHeight, palette.accent, animTime, reducedMotion);
+
+    // 8. Soft vignette framing
     const vignette = ctx.createRadialGradient(
       canvasWidth / 2,
       canvasHeight / 2,
@@ -69,8 +66,75 @@ export class EnvironmentRenderer {
     ctx.fillStyle = vignette;
     ctx.fillRect(0, 0, canvasWidth, canvasHeight);
 
-    // 8. Cohesive in-canvas Field Dossier Plaque
+    // 9. Cohesive in-canvas Field Dossier Plaque
     this._renderCasePlaque(ctx, levelDefinition, palette);
+  }
+
+  _renderAnimatedMist(ctx, width, horizonY, palette, time) {
+    const mistGradient = ctx.createLinearGradient(0, horizonY - 120, 0, horizonY + 24);
+    mistGradient.addColorStop(0, "rgba(0, 0, 0, 0)");
+    mistGradient.addColorStop(1, palette.horizonMist ?? "rgba(137, 194, 217, 0.16)");
+    ctx.fillStyle = mistGradient;
+    ctx.fillRect(0, horizonY - 120, width, 144);
+
+    ctx.save();
+    for (let i = 0; i < 3; i += 1) {
+      const bandWidth = 420;
+      const x = (((i * 440) + time * (12 + i * 5)) % (width + bandWidth)) - bandWidth;
+      const y = horizonY - 85 + i * 28;
+      const puff = ctx.createRadialGradient(
+        x + bandWidth / 2,
+        y,
+        8,
+        x + bandWidth / 2,
+        y,
+        bandWidth / 2
+      );
+      puff.addColorStop(0, palette.horizonMist ?? "rgba(137, 194, 217, 0.14)");
+      puff.addColorStop(1, "rgba(0, 0, 0, 0)");
+      ctx.fillStyle = puff;
+      ctx.fillRect(x, y - 34, bandWidth, 68);
+    }
+    ctx.restore();
+  }
+
+  _renderWaterChannel(ctx, width, horizonY, palette, time) {
+    ctx.save();
+    ctx.fillStyle = palette.waterTint ?? BRAND_THEME.palette.riverBlue;
+    ctx.globalAlpha = 0.26;
+    ctx.fillRect(0, horizonY + 18, width, 44);
+
+    ctx.globalAlpha = 0.35;
+    ctx.strokeStyle = palette.accent;
+    ctx.lineWidth = 1.4;
+    for (let row = 0; row < 2; row += 1) {
+      const y = horizonY + 30 + row * 18;
+      ctx.beginPath();
+      for (let x = 0; x <= width; x += 48) {
+        const wave = Math.sin(x * 0.018 + time * (1.5 + row * 0.4) + row) * 2.5;
+        if (x === 0) ctx.moveTo(x, y + wave);
+        else ctx.lineTo(x, y + wave);
+      }
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  _renderAmbientMotes(ctx, width, height, accent, time, reducedMotion) {
+    ctx.save();
+    ctx.fillStyle = accent;
+    for (let i = 0; i < 16; i += 1) {
+      const baseX = (i * 97) % width;
+      const baseY = (i * 61) % Math.round(height * 0.85);
+      const x = reducedMotion ? baseX : (baseX + time * (7 + (i % 4) * 3)) % width;
+      const y = reducedMotion ? baseY : baseY + Math.sin(time * 1.6 + i) * 10;
+      const alpha = reducedMotion ? 0.25 : 0.2 + 0.3 * Math.abs(Math.sin(time * 1.3 + i));
+      ctx.globalAlpha = alpha;
+      ctx.beginPath();
+      ctx.arc(x, y, 1.8 + (i % 2) * 0.9, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
   }
 
   _renderRidgeLayer(ctx, width, horizonY, color) {
