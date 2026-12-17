@@ -4,8 +4,8 @@ A six-level 2D environmental investigation game built with **HTML5 Canvas 2D**, 
 
 ## Project Status
 
-- **Current Phase:** Phase 06 — HTML5 Canvas Engine
-- **Gameplay Status:** 2D HTML5 Canvas rendering engine (`GameEngine`, `CanvasRenderer`, `ViewportScaler`, `SceneManager`) with HiDPI support, responsive 16:9 viewport scaling, clamped delta-time `requestAnimationFrame` loop, smooth scene fade transitions, and animated menu/level rendering.
+- **Current Phase:** Phase 07 — Player Character & Movement
+- **Gameplay Status:** Procedural animated 2D environmental detective (`DetectiveSprite`, `PlayerController`, `PlayerState`) with smooth WASD and Arrow key movement, directional facing, normalized diagonal speed, walk/idle/scanner animations, dust puffs, and walkable terrain boundary clamping.
 
 ## Architecture Principles
 

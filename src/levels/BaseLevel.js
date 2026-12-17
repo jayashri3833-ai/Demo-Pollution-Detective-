@@ -1,4 +1,12 @@
+import { GAME_CONFIG } from "../core/config.js";
 import { EnvironmentZone } from "../environments/EnvironmentZone.js";
+
+const DEFAULT_LEVEL_BOUNDS = Object.freeze({
+  minX: 24,
+  maxX: GAME_CONFIG.canvasWidth - 24,
+  minY: 410,
+  maxY: GAME_CONFIG.canvasHeight - 16,
+});
 
 /**
  * Reusable base level lifecycle shared across all six levels to eliminate duplication.
@@ -13,6 +21,7 @@ export class BaseLevel {
     reducedMotion = false,
   }) {
     this.definition = definition;
+    this.bounds = definition.bounds ?? DEFAULT_LEVEL_BOUNDS;
     this.zone = new EnvironmentZone({
       id: `${definition.id}-zone`,
       name: definition.title,
@@ -46,7 +55,9 @@ export class BaseLevel {
 
   update(dt) {
     this.elapsedTime += dt;
-    this.playerController.update(dt);
+    this.playerController.update(dt, this.bounds, {
+      reducedMotion: this.reducedMotion,
+    });
   }
 
   render(ctx) {
@@ -54,7 +65,9 @@ export class BaseLevel {
       time: this.elapsedTime,
       reducedMotion: this.reducedMotion,
     });
-    this.playerController.render(ctx, this.reducedMotion ? 0 : this.elapsedTime);
+    this.playerController.render(ctx, {
+      reducedMotion: this.reducedMotion,
+    });
   }
 
   exit() {}

@@ -66,8 +66,9 @@ export class EnvironmentRenderer {
     ctx.fillStyle = vignette;
     ctx.fillRect(0, 0, canvasWidth, canvasHeight);
 
-    // 9. Cohesive in-canvas Field Dossier Plaque
+    // 9. Cohesive in-canvas Field Dossier Plaque & subtle controls badge
     this._renderCasePlaque(ctx, levelDefinition, palette);
+    this._renderControlHint(ctx, canvasWidth, canvasHeight, palette);
   }
 
   _renderAnimatedMist(ctx, width, horizonY, palette, time) {
@@ -230,6 +231,23 @@ export class EnvironmentRenderer {
     ctx.fillStyle = BRAND_THEME.palette.sageMuted;
     ctx.font = `13px ${BRAND_THEME.typography.body}`;
     ctx.fillText(levelDefinition.summary, 58, 112);
+    ctx.restore();
+  }
+
+  _renderControlHint(ctx, width, height, palette) {
+    ctx.save();
+    ctx.fillStyle = "rgba(10, 26, 20, 0.72)";
+    ctx.strokeStyle = palette.accent;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.roundRect(width - 234, height - 46, 206, 28, 8);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = BRAND_THEME.palette.sageMuted;
+    ctx.font = `600 11px ${BRAND_THEME.typography.mono}`;
+    ctx.textAlign = "center";
+    ctx.fillText("MOVE: WASD / ARROW KEYS", width - 131, height - 28);
     ctx.restore();
   }
 }
