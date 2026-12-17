@@ -15,6 +15,8 @@ export class MenuOverlayComponent {
     }
 
     this._levelGrid = rootElement?.querySelector("[data-menu='level-grid']") ?? null;
+    this._progressCountEl = rootElement?.querySelector("[data-level-select='progress-count']") ?? null;
+    this._feedbackEl = rootElement?.querySelector("[data-level-select='feedback']") ?? null;
     this._muteToggleBtn = rootElement?.querySelector("[data-settings-action='toggle-mute']") ?? null;
     this._motionToggleBtn = rootElement?.querySelector("[data-settings-action='toggle-motion']") ?? null;
     this._resetStatusEl = rootElement?.querySelector("[data-settings='reset-status']") ?? null;
@@ -75,6 +77,9 @@ export class MenuOverlayComponent {
     if (!isInvestigation && this._resetStatusEl && screenName !== SCREENS.SETTINGS) {
       this._resetStatusEl.textContent = "";
     }
+    if (screenName !== SCREENS.LEVEL_SELECT) {
+      this.clearLockedFeedback();
+    }
 
     for (const [name, panel] of this._screens.entries()) {
       const active = name === screenName;
@@ -83,19 +88,46 @@ export class MenuOverlayComponent {
     }
   }
 
+  showLockedFeedback({ number, title, requiredLevelNumber }) {
+    if (!this._feedbackEl) return;
+    this._feedbackEl.hidden = false;
+    this._feedbackEl.textContent =
+      `Case ${String(number).padStart(2, "0")}: ${title} is currently locked. Complete Case ${String(requiredLevelNumber).padStart(2, "0")} to unlock this site.`;
+  }
+
+  clearLockedFeedback() {
+    if (!this._feedbackEl) return;
+    this._feedbackEl.hidden = true;
+    this._feedbackEl.textContent = "";
+  }
+
   renderLevels(levels = []) {
     if (!this._levelGrid) return;
     const doc = this._levelGrid.ownerDocument;
     this._levelGrid.innerHTML = "";
 
+    const unlockedCount = levels.filter((lvl) => lvl.unlocked).length;
+    if (this._progressCountEl) {
+      this._progressCountEl.textContent = `Unlocked: ${unlockedCount} / ${levels.length}`;
+    }
+
     for (const level of levels) {
       const card = doc.createElement("button");
       card.type = "button";
       card.className = "pd-level-tile";
-      if (level.active) card.classList.add("is-active");
+      card.classList.add(level.unlocked ? "is-unlocked" : "is-locked");
+      if (level.active && level.unlocked) card.classList.add("is-active");
       if (level.completed) card.classList.add("is-completed");
+
       card.dataset.levelId = level.id;
-      card.setAttribute("aria-label", `Launch Case ${level.number}: ${level.title}`);
+      card.dataset.unlocked = String(Boolean(level.unlocked));
+      card.setAttribute("aria-disabled", String(!level.unlocked));
+      card.setAttribute(
+        "aria-label",
+        level.unlocked
+          ? `Launch Case ${level.number}: ${level.title} (${level.difficulty})`
+          : `Case ${level.number}: ${level.title} is locked`
+      );
 
       const header = doc.createElement("div");
       header.className = "pd-level-tile__header";
@@ -109,8 +141,8 @@ export class MenuOverlayComponent {
       statusTag.textContent = level.completed
         ? "SOLVED"
         : level.unlocked
-          ? "AVAILABLE"
-          : "PREVIEW";
+          ? "UNLOCKED"
+          : "LOCKED";
 
       header.append(caseTag, statusTag);
 
@@ -118,16 +150,47 @@ export class MenuOverlayComponent {
       title.className = "pd-level-tile__title";
       title.textContent = level.title;
 
+      const metaRow = doc.createElement("div");
+      metaRow.className = "pd-level-tile__meta-row";
+
       const biome = doc.createElement("span");
       biome.className = "pd-level-tile__biome";
       biome.textContent = `${level.biome} • ${level.targetEvidenceCount} Clues`;
+
+      const difficulty = doc.createElement("span");
+      difficulty.className = "pd-difficulty";
+      difficulty.textContent = level.difficulty;
+
+      const bars = doc.createElement("span");
+      bars.className = "pd-difficulty__bars";
+      bars.setAttribute("aria-hidden", "true");
+      const tier = level.difficultyTier ?? 1;
+      for (let i = 1; i <= 5; i += 1) {
+        const bar = doc.createElement("span");
+        bar.className = i <= tier ? "pd-difficulty__bar is-filled" : "pd-difficulty__bar";
+        bars.appendChild(bar);
+      }
+      difficulty.appendChild(bars);
+
+      metaRow.append(biome, difficulty);
 
       const summary = doc.createElement("p");
       summary.className = "pd-level-tile__summary";
       summary.textContent = level.summary;
 
-      card.append(header, title, biome, summary);
+      const footer = doc.createElement("div");
+      footer.className = "pd-level-tile__footer";
+      const footerText = doc.createElement("span");
+      footerText.textContent = level.unlocked
+        ? "Launch Investigation ->"
+        : `Complete Case ${String(Math.max(1, level.number - 1)).padStart(2, "0")} to Unlock`;
+      footer.appendChild(footerText);
+
+      card.append(header, title, metaRow, summary, footer);
       card.addEventListener("click", () => {
+        if (level.unlocked) {
+          this.clearLockedFeedback();
+        }
         this._handlers.onLaunchLevel?.(level.id);
       });
 

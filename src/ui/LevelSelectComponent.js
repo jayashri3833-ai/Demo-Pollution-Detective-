@@ -1,5 +1,5 @@
 /**
- * Pure presentation component rendering the six-level case card selector.
+ * Pure presentation component rendering the six-level case card selector dock.
  * Emits selected level IDs to an injected callback without touching gameplay state.
  */
 export class LevelSelectComponent {
@@ -14,23 +14,33 @@ export class LevelSelectComponent {
 
   render(levels = []) {
     if (!this._container) return;
+    const doc = this._container.ownerDocument;
     this._container.innerHTML = "";
 
     for (const level of levels) {
-      const button = this._container.ownerDocument.createElement("button");
+      const button = doc.createElement("button");
       button.type = "button";
       button.className = "pd-case-card";
-      if (level.active) {
+      if (level.active && level.unlocked) {
         button.classList.add("is-active");
       }
+      if (!level.unlocked) {
+        button.classList.add("is-locked");
+      }
       button.dataset.levelId = level.id;
-      button.title = `${level.biome} — ${level.summary}`;
+      button.dataset.unlocked = String(Boolean(level.unlocked));
+      button.setAttribute("aria-disabled", String(!level.unlocked));
+      button.title = level.unlocked
+        ? `${level.biome} (${level.difficulty}) — ${level.summary}`
+        : `Locked — Complete Case ${Math.max(1, level.number - 1)} to unlock`;
 
-      const meta = this._container.ownerDocument.createElement("span");
+      const meta = doc.createElement("span");
       meta.className = "pd-case-card__meta";
-      meta.textContent = `CASE ${String(level.number).padStart(2, "0")} • ${level.biome}`;
+      meta.textContent = level.unlocked
+        ? `CASE ${String(level.number).padStart(2, "0")} • ${level.difficulty}`
+        : `CASE ${String(level.number).padStart(2, "0")} • LOCKED`;
 
-      const title = this._container.ownerDocument.createElement("span");
+      const title = doc.createElement("span");
       title.className = "pd-case-card__title";
       title.textContent = level.title;
 

@@ -4,8 +4,8 @@ A six-level 2D environmental investigation game built with **HTML5 Canvas 2D**, 
 
 ## Project Status
 
-- **Current Phase:** Phase 04 — Main Menu Development
-- **Gameplay Status:** Complete Main Menu with animated 2D nature backdrop (`MenuBackgroundScene`), custom logo/title card, Play Game -> Level Selection flow, Level Selection (6 cases), How to Play, Settings (audio mute, reduced motion, reset progress), Credits, and Exit/Return screen navigation.
+- **Current Phase:** Phase 05 — Six-Level Selection Screen
+- **Gameplay Status:** Six-level selection screen featuring difficulty ratings, case descriptions, locked/unlocked progression badges (initially only Case 01 unlocked), locked-case feedback, and seamless Main Menu <-> Level Selection <-> Investigation navigation.
 
 ## Architecture Principles
 

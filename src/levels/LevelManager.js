@@ -2,7 +2,7 @@ import { EVENTS } from "../core/config.js";
 import { BaseLevel } from "./BaseLevel.js";
 
 /**
- * Central level management coordinator handling loading, switching, and progression state.
+ * Central level management coordinator handling loading, lock checks, switching, and progression state.
  */
 export class LevelManager {
   constructor({
@@ -25,10 +25,28 @@ export class LevelManager {
     this._currentLevel = null;
   }
 
-  loadLevel(levelId) {
+  isLevelUnlocked(levelId) {
+    const definition = this.registry.getById(levelId);
+    if (!definition) return false;
+    const progress = this.saveManager.load();
+    const saved = progress.levels[levelId];
+    return saved ? Boolean(saved.unlocked) : definition.number === 1;
+  }
+
+  loadLevel(levelId, { respectLock = true } = {}) {
     const definition = this.registry.getById(levelId);
     if (!definition) {
       throw new Error(`Unknown level id "${levelId}".`);
+    }
+
+    if (respectLock && !this.isLevelUnlocked(levelId)) {
+      this.eventBus.emit(EVENTS.LEVEL_LOCKED_ATTEMPT, {
+        levelId: definition.id,
+        number: definition.number,
+        title: definition.title,
+        requiredLevelNumber: Math.max(1, definition.number - 1),
+      });
+      return null;
     }
 
     if (this._currentLevel) {
@@ -66,6 +84,8 @@ export class LevelManager {
         number: def.number,
         title: def.title,
         biome: def.biome,
+        difficulty: def.difficulty,
+        difficultyTier: def.difficultyTier ?? 1,
         pollutantType: def.pollutantType,
         targetEvidenceCount: def.targetEvidenceCount,
         summary: def.summary,

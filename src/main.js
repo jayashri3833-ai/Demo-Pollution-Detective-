@@ -115,10 +115,14 @@ export function createApplication({ doc = document, win = typeof window !== "und
 
   const launchLevel = (levelId) => {
     eventBus.emit(EVENTS.UI_LEVEL_SELECTED, { levelId });
-    levelManager.loadLevel(levelId);
+    const loaded = levelManager.loadLevel(levelId, { respectLock: true });
+    if (!loaded) {
+      return false;
+    }
     const progress = saveManager.load();
     saveManager.save({ ...progress, currentLevelId: levelId });
     navigateToScreen(SCREENS.INVESTIGATION);
+    return true;
   };
 
   const emitSettingsSnapshot = () => {
@@ -187,9 +191,11 @@ export function createApplication({ doc = document, win = typeof window !== "und
   audioManager.setMuted(Boolean(savedProgress.muted));
   menuBackgroundScene.setReducedMotion(Boolean(savedProgress.reducedMotion));
 
-  const initialLevelId = levelRegistry.getById(savedProgress.currentLevelId)
-    ? savedProgress.currentLevelId
-    : "level-1";
+  const initialLevelId =
+    levelRegistry.getById(savedProgress.currentLevelId) &&
+    levelManager.isLevelUnlocked(savedProgress.currentLevelId)
+      ? savedProgress.currentLevelId
+      : "level-1";
 
   levelManager.loadLevel(initialLevelId);
   navigateToScreen(SCREENS.MAIN_MENU);

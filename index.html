@@ -42,6 +42,9 @@
           >
             Audio: On
           </button>
+          <button type="button" class="pd-btn pd-btn--ghost" data-action="open-level-select">
+            Level Select
+          </button>
           <button type="button" class="pd-btn pd-btn--ghost" data-action="open-menu">
             Main Menu
           </button>
@@ -110,17 +113,29 @@
               <div class="pd-screen-card pd-panel">
                 <div class="pd-screen-header">
                   <div>
-                    <span class="pd-badge">CASE DOSSIER</span>
+                    <span class="pd-badge">CASE DOSSIER • SIX LEVELS</span>
                     <h2 class="pd-screen-title">Select Investigation Level</h2>
                   </div>
-                  <button type="button" class="pd-btn pd-btn--ghost" data-nav-action="back-to-menu">
-                    Back to Main Menu
-                  </button>
+                  <div class="pd-screen-header-actions">
+                    <span class="pd-pill pd-pill--blue" data-level-select="progress-count">
+                      Unlocked: 1 / 6
+                    </span>
+                    <button type="button" class="pd-btn pd-btn--ghost" data-nav-action="back-to-menu">
+                      Back to Main Menu
+                    </button>
+                  </div>
                 </div>
                 <p class="pd-screen-lead">
-                  Choose any of the six environmental field sites below to enter the investigation
-                  stage.
+                  Begin with Case 01: Whispering Creek. Complete each environmental investigation to
+                  unlock the next field site.
                 </p>
+                <div
+                  class="pd-level-feedback"
+                  data-level-select="feedback"
+                  role="status"
+                  aria-live="polite"
+                  hidden
+                ></div>
                 <div class="pd-level-grid" data-menu="level-grid"></div>
               </div>
             </div>
@@ -295,7 +310,7 @@
         <nav id="level-selector" aria-label="Six Investigation Levels"></nav>
         <div class="case-meta">
           <span data-case="summary">Six-level environmental investigation architecture ready.</span>
-          <span class="case-status" data-case="status">PHASE_04_MAIN_MENU</span>
+          <span class="case-status" data-case="status">PHASE_05_LEVEL_SELECTION</span>
         </div>
       </footer>
     </div>

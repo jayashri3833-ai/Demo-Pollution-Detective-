@@ -30,6 +30,7 @@ export class UIManager {
     this.menuOverlay = new MenuOverlayComponent(doc.getElementById("menu-overlay"));
 
     this.hud.bindMuteAction(onToggleMute);
+    this.hud.bindLevelSelectAction(() => onNavigateScreen?.(SCREENS.LEVEL_SELECT));
     this.hud.bindMenuAction(() => onNavigateScreen?.(SCREENS.MAIN_MENU));
     this.levelSelect.bindSelectAction(onSelectLevel);
 
@@ -62,6 +63,9 @@ export class UIManager {
           version: GAME_CONFIG.version,
         });
       }),
+      this._eventBus.on(EVENTS.LEVEL_LOCKED_ATTEMPT, (payload) => {
+        this.menuOverlay.showLockedFeedback(payload);
+      }),
       this._eventBus.on(EVENTS.SCREEN_CHANGED, ({ currentScreen, levels }) => {
         if (this._shell) {
           this._shell.dataset.screen = currentScreen;
@@ -69,6 +73,7 @@ export class UIManager {
         this.menuOverlay.showScreen(currentScreen);
         if (levels) {
           this.menuOverlay.renderLevels(levels);
+          this.levelSelect.render(levels);
         }
       }),
       this._eventBus.on(EVENTS.POLLUTION_UPDATED, (pollution) => {

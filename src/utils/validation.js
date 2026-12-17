@@ -14,6 +14,7 @@ const REQUIRED_LEVEL_FIELDS = [
   "number",
   "title",
   "biome",
+  "difficulty",
   "pollutantType",
   "palette",
   "spawn",
