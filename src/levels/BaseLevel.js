@@ -2,6 +2,7 @@ import { GAME_CONFIG } from "../core/config.js";
 import { Camera2D } from "../engine/Camera2D.js";
 import { EnvironmentZone } from "../environments/EnvironmentZone.js";
 import { ExplorationSystem } from "../mechanics/ExplorationSystem.js";
+import { InvestigationSystem } from "../mechanics/InvestigationSystem.js";
 import { PollutionDetectionSystem } from "../mechanics/PollutionDetectionSystem.js";
 
 const DEFAULT_LEVEL_BOUNDS = Object.freeze({
@@ -13,7 +14,7 @@ const DEFAULT_LEVEL_BOUNDS = Object.freeze({
 
 /**
  * Reusable base level lifecycle shared across all six large-map levels,
- * coordinating collision boundaries, exploration discovery, pollution tracing, and Camera2D.
+ * coordinating collision, exploration, pollution tracing, investigation clues, and Camera2D.
  */
 export class BaseLevel {
   constructor({
@@ -25,6 +26,7 @@ export class BaseLevel {
     camera = new Camera2D(),
     explorationSystem = new ExplorationSystem(),
     pollutionDetectionSystem = new PollutionDetectionSystem({ pollutionSystem }),
+    investigationSystem = null,
     reducedMotion = false,
   }) {
     this.definition = definition;
@@ -37,6 +39,13 @@ export class BaseLevel {
     this.camera = camera;
     this.explorationSystem = explorationSystem;
     this.pollutionDetectionSystem = pollutionDetectionSystem;
+    this.investigationSystem =
+      investigationSystem ??
+      new InvestigationSystem({
+        evidenceSystem,
+        explorationSystem,
+        pollutionDetectionSystem,
+      });
     this.zone = new EnvironmentZone({
       id: `${definition.id}-zone`,
       name: definition.title,
@@ -75,7 +84,7 @@ export class BaseLevel {
     });
     this.evidenceSystem.resetForLevel({
       targetCount: this.definition.targetEvidenceCount,
-      items: [],
+      items: this.investigationPoints,
     });
 
     this.pollutionDetectionSystem.configureForLevel({
@@ -93,6 +102,12 @@ export class BaseLevel {
       level: this.definition,
       camera: this.camera.getSnapshot(),
     });
+
+    this.investigationSystem.configureForLevel({
+      level: this.definition,
+      clues: this.investigationPoints,
+      obstacles: this.obstacles,
+    });
   }
 
   update(dt) {
@@ -108,7 +123,7 @@ export class BaseLevel {
     const centerX = this.playerController.x + this.playerController.width / 2;
     const centerY = this.playerController.y + this.playerController.height / 2;
 
-    this.pollutionDetectionSystem.updateProximity(centerX, centerY);
+    this.investigationSystem.updateProximity(centerX, centerY);
 
     this.explorationSystem.revealAround(centerX, centerY, {
       player: {
@@ -130,11 +145,16 @@ export class BaseLevel {
       playerController: this.playerController,
       explorationSnapshot: this.getMapSnapshot(),
       traceSnapshot: this.getTraceSnapshot(),
+      investigationSnapshot: this.getInvestigationSnapshot(),
     });
   }
 
   getTraceSnapshot() {
     return this.pollutionDetectionSystem.getSnapshot();
+  }
+
+  getInvestigationSnapshot() {
+    return this.investigationSystem.getSnapshot();
   }
 
   getMapSnapshot() {

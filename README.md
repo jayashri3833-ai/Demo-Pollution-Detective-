@@ -4,8 +4,8 @@ A six-level 2D environmental investigation game built with **HTML5 Canvas 2D**, 
 
 ## Project Status
 
-- **Current Phase:** Phase 10 — Pollution Detection & Source Tracing
-- **Gameplay Status:** Interactive pollution trails, escalating contamination paths vs misleading routes, source candidate indicators, proximity eco-scanner (`[E]` / `Space`), live concentration readings, and full 6-level source tracing verification.
+- **Current Phase:** Phase 11 — Investigation System
+- **Gameplay Status:** Unified `E`-key interaction system (`InvestigationSystem`) for environmental object inspection (trees, buildings, walls, obstacles), investigation clue collection (`EvidenceSystem`), contextual field messages, and toggleable Clues & Inspection Log notebook (`[N]`).
 
 ## Architecture Principles
 

@@ -107,6 +107,15 @@ export class ExplorationSystem {
     return changed;
   }
 
+  markPointInspected(pointId) {
+    const point = this._investigationPoints.find((pt) => pt.id === pointId);
+    if (!point || point.inspected) return false;
+    point.discovered = true;
+    point.inspected = true;
+    this._emitUpdate();
+    return true;
+  }
+
   isPointInDiscoveredArea(x, y) {
     const col = clamp(Math.floor(x / this.cellSize), 0, this.cols - 1);
     const row = clamp(Math.floor(y / this.cellSize), 0, this.rows - 1);

@@ -12,6 +12,7 @@ export class HUDComponent {
     this._discoveryEl = rootElement?.querySelector("[data-hud='map-discovery']") ?? null;
     this._toastEl = rootElement?.querySelector("[data-hud='scanner-toast']") ?? null;
     this._scanBtn = rootElement?.querySelector("[data-action='scan-trace']") ?? null;
+    this._notebookBtn = rootElement?.querySelector("[data-action='toggle-notebook']") ?? null;
     this._mapBtn = rootElement?.querySelector("[data-action='toggle-map']") ?? null;
     this._muteBtn = rootElement?.querySelector("[data-action='toggle-mute']") ?? null;
     this._levelSelectBtn = rootElement?.querySelector("[data-action='open-level-select']") ?? null;
@@ -26,6 +27,11 @@ export class HUDComponent {
   bindScanAction(onScanTrace) {
     if (!this._scanBtn) return;
     this._scanBtn.onclick = () => onScanTrace();
+  }
+
+  bindNotebookAction(onToggleNotebook) {
+    if (!this._notebookBtn) return;
+    this._notebookBtn.onclick = () => onToggleNotebook();
   }
 
   bindMapAction(onToggleMap) {
@@ -85,6 +91,26 @@ export class HUDComponent {
         this._toastEl.textContent = "";
       }
     }
+  }
+
+  renderInvestigation(investigationSnapshot) {
+    if (!investigationSnapshot) return;
+    if (this._scanBtn) {
+      const prompt = investigationSnapshot.nearbyPrompt;
+      this._scanBtn.textContent = prompt ? prompt.promptText : "Inspect [E]";
+      this._scanBtn.classList.toggle("is-ready", Boolean(prompt));
+    }
+    if (this._toastEl && investigationSnapshot.latestMessage) {
+      this._toastEl.hidden = false;
+      this._toastEl.dataset.tone = investigationSnapshot.latestMessage.tone ?? "info";
+      this._toastEl.textContent = investigationSnapshot.latestMessage.text;
+    }
+  }
+
+  renderNotebookOpen(isOpen) {
+    if (!this._notebookBtn) return;
+    this._notebookBtn.setAttribute("aria-pressed", String(Boolean(isOpen)));
+    this._notebookBtn.textContent = isOpen ? "Close Notes [N]" : "Clues [N]";
   }
 
   renderDiscovery(mapSnapshot) {

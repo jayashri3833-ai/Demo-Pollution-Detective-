@@ -1,6 +1,7 @@
 import { EVENTS, GAME_CONFIG, SCREENS } from "../core/config.js";
 import { CasePanelComponent } from "./CasePanelComponent.js";
 import { EnvironmentalMapComponent } from "./EnvironmentalMapComponent.js";
+import { EvidenceNotebookComponent } from "./EvidenceNotebookComponent.js";
 import { HUDComponent } from "./HUDComponent.js";
 import { LevelSelectComponent } from "./LevelSelectComponent.js";
 import { MenuOverlayComponent } from "./MenuOverlayComponent.js";
@@ -16,6 +17,7 @@ export class UIManager {
     onLaunchLevel,
     onToggleMute,
     onScanTrace,
+    onToggleNotebook,
     onToggleMap,
     onSetWaypoint,
     onClearWaypoint,
@@ -34,13 +36,17 @@ export class UIManager {
     this.casePanel = new CasePanelComponent(doc.getElementById("case-panel"));
     this.menuOverlay = new MenuOverlayComponent(doc.getElementById("menu-overlay"));
     this.envMap = new EnvironmentalMapComponent(doc.getElementById("env-map-modal"));
+    this.notebook = new EvidenceNotebookComponent(doc.getElementById("evidence-notebook-modal"));
 
     this.hud.bindMuteAction(onToggleMute);
     this.hud.bindScanAction(() => onScanTrace?.());
+    this.hud.bindNotebookAction(() => onToggleNotebook?.());
     this.hud.bindMapAction(() => onToggleMap?.());
     this.hud.bindLevelSelectAction(() => onNavigateScreen?.(SCREENS.LEVEL_SELECT));
     this.hud.bindMenuAction(() => onNavigateScreen?.(SCREENS.MAIN_MENU));
     this.levelSelect.bindSelectAction(onSelectLevel);
+
+    this.notebook.bindClose(() => onToggleNotebook?.(false));
 
     this.envMap.bindActions({
       onClose: () => onToggleMap?.(false),
@@ -64,14 +70,26 @@ export class UIManager {
   }
 
   mount() {
+    this._latestEvidence = null;
+    this._latestInvestigation = null;
+
     this._unsubscribers.push(
       this._eventBus.on(EVENTS.LEVEL_LOADED, (snapshot) => {
+        this._latestEvidence = snapshot.evidence;
+        this._latestInvestigation = snapshot.investigation;
         this.hud.renderLevel(snapshot.currentLevel);
         this.hud.renderPollution(snapshot.pollution);
         this.hud.renderEvidence(snapshot.evidence);
         if (snapshot.trace) {
           this.hud.renderTrace(snapshot.trace);
         }
+        if (snapshot.investigation) {
+          this.hud.renderInvestigation(snapshot.investigation);
+        }
+        this.notebook.render({
+          evidence: this._latestEvidence,
+          investigation: this._latestInvestigation,
+        });
         if (snapshot.map) {
           this.hud.renderDiscovery(snapshot.map);
           this.envMap.render(snapshot.map);
@@ -82,6 +100,22 @@ export class UIManager {
           level: snapshot.currentLevel,
           phase: GAME_CONFIG.phase,
           version: GAME_CONFIG.version,
+        });
+      }),
+      this._eventBus.on(EVENTS.INVESTIGATION_MESSAGE, (investigation) => {
+        this._latestInvestigation = investigation;
+        this.hud.renderInvestigation(investigation);
+        this.notebook.render({
+          evidence: this._latestEvidence,
+          investigation: this._latestInvestigation,
+        });
+      }),
+      this._eventBus.on(EVENTS.NOTEBOOK_TOGGLED, ({ open }) => {
+        this.notebook.setOpen(open);
+        this.hud.renderNotebookOpen(open);
+        this.notebook.render({
+          evidence: this._latestEvidence,
+          investigation: this._latestInvestigation,
         });
       }),
       this._eventBus.on(EVENTS.MAP_UPDATED, (mapSnapshot) => {
@@ -118,7 +152,12 @@ export class UIManager {
         this.hud.renderTrace(trace);
       }),
       this._eventBus.on(EVENTS.EVIDENCE_COLLECTED, (evidence) => {
+        this._latestEvidence = evidence;
         this.hud.renderEvidence(evidence);
+        this.notebook.render({
+          evidence: this._latestEvidence,
+          investigation: this._latestInvestigation,
+        });
       }),
       this._eventBus.on(EVENTS.AUDIO_MUTED_CHANGED, ({ muted }) => {
         this.hud.renderMuted(muted);

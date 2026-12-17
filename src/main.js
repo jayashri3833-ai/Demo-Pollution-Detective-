@@ -113,13 +113,26 @@ export function createApplication({ doc = document, win = typeof window !== "und
 
   let currentScreen = SCREENS.MAIN_MENU;
   let isMapOpen = false;
+  let isNotebookOpen = false;
+
+  const setNotebookOpen = (open) => {
+    const nextOpen = currentScreen === SCREENS.INVESTIGATION ? Boolean(open) : false;
+    if (isNotebookOpen === nextOpen) return;
+    if (nextOpen && isMapOpen) setMapOpen(false);
+    isNotebookOpen = nextOpen;
+    if (currentScreen === SCREENS.INVESTIGATION) {
+      engine.setState(isNotebookOpen || isMapOpen ? GAME_STATES.PAUSED : GAME_STATES.INVESTIGATING);
+    }
+    eventBus.emit(EVENTS.NOTEBOOK_TOGGLED, { open: isNotebookOpen });
+  };
 
   const setMapOpen = (open) => {
     const nextOpen = currentScreen === SCREENS.INVESTIGATION ? Boolean(open) : false;
     if (isMapOpen === nextOpen) return;
+    if (nextOpen && isNotebookOpen) setNotebookOpen(false);
     isMapOpen = nextOpen;
     if (currentScreen === SCREENS.INVESTIGATION) {
-      engine.setState(isMapOpen ? GAME_STATES.PAUSED : GAME_STATES.INVESTIGATING);
+      engine.setState(isMapOpen || isNotebookOpen ? GAME_STATES.PAUSED : GAME_STATES.INVESTIGATING);
     }
     eventBus.emit(EVENTS.MAP_TOGGLED, {
       open: isMapOpen,
@@ -130,6 +143,9 @@ export function createApplication({ doc = document, win = typeof window !== "und
   const navigateToScreen = (nextScreen) => {
     if (isMapOpen && nextScreen !== SCREENS.INVESTIGATION) {
       setMapOpen(false);
+    }
+    if (isNotebookOpen && nextScreen !== SCREENS.INVESTIGATION) {
+      setNotebookOpen(false);
     }
     currentScreen = nextScreen;
     if (nextScreen === SCREENS.INVESTIGATION) {
@@ -182,8 +198,13 @@ export function createApplication({ doc = document, win = typeof window !== "und
       emitSettingsSnapshot();
     },
     onScanTrace: () => {
-      if (currentScreen !== SCREENS.INVESTIGATION || isMapOpen) return null;
+      if (currentScreen !== SCREENS.INVESTIGATION || isMapOpen || isNotebookOpen) return null;
       return levelManager.investigateNearby();
+    },
+    onToggleNotebook: (forceState) => {
+      if (currentScreen !== SCREENS.INVESTIGATION) return;
+      const target = typeof forceState === "boolean" ? forceState : !isNotebookOpen;
+      setNotebookOpen(target);
     },
     onToggleMap: (forceState) => {
       if (currentScreen !== SCREENS.INVESTIGATION) return;
@@ -230,11 +251,16 @@ export function createApplication({ doc = document, win = typeof window !== "und
       setMapOpen(!isMapOpen);
       return;
     }
+    if (event.code === "KeyN" && !event.repeat && currentScreen === SCREENS.INVESTIGATION) {
+      setNotebookOpen(!isNotebookOpen);
+      return;
+    }
     if (
       (event.code === "KeyE" || event.code === "Space") &&
       !event.repeat &&
       currentScreen === SCREENS.INVESTIGATION &&
-      !isMapOpen
+      !isMapOpen &&
+      !isNotebookOpen
     ) {
       if (typeof event.preventDefault === "function") event.preventDefault();
       levelManager.investigateNearby();
@@ -243,6 +269,10 @@ export function createApplication({ doc = document, win = typeof window !== "und
     if (event.key !== "Escape") return;
     if (isMapOpen) {
       setMapOpen(false);
+      return;
+    }
+    if (isNotebookOpen) {
+      setNotebookOpen(false);
       return;
     }
     if (currentScreen !== SCREENS.MAIN_MENU) {
@@ -299,7 +329,9 @@ export function createApplication({ doc = document, win = typeof window !== "und
     uiManager,
     getCurrentScreen: () => currentScreen,
     isMapOpen: () => isMapOpen,
+    isNotebookOpen: () => isNotebookOpen,
     setMapOpen,
+    setNotebookOpen,
     navigateToScreen,
     destroy() {
       if (win) {

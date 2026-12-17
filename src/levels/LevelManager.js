@@ -1,6 +1,7 @@
 import { EVENTS } from "../core/config.js";
 import { Camera2D } from "../engine/Camera2D.js";
 import { ExplorationSystem } from "../mechanics/ExplorationSystem.js";
+import { InvestigationSystem } from "../mechanics/InvestigationSystem.js";
 import { PollutionDetectionSystem } from "../mechanics/PollutionDetectionSystem.js";
 import { BaseLevel } from "./BaseLevel.js";
 
@@ -19,6 +20,7 @@ export class LevelManager {
     camera = new Camera2D(),
     explorationSystem = null,
     pollutionDetectionSystem = null,
+    investigationSystem = null,
   }) {
     this.registry = registry;
     this.eventBus = eventBus;
@@ -31,6 +33,14 @@ export class LevelManager {
     this.explorationSystem = explorationSystem ?? new ExplorationSystem(eventBus);
     this.pollutionDetectionSystem =
       pollutionDetectionSystem ?? new PollutionDetectionSystem({ eventBus, pollutionSystem });
+    this.investigationSystem =
+      investigationSystem ??
+      new InvestigationSystem({
+        eventBus,
+        evidenceSystem,
+        explorationSystem: this.explorationSystem,
+        pollutionDetectionSystem: this.pollutionDetectionSystem,
+      });
 
     this._currentLevel = null;
     this._reducedMotion = false;
@@ -81,6 +91,7 @@ export class LevelManager {
       camera: this.camera,
       explorationSystem: this.explorationSystem,
       pollutionDetectionSystem: this.pollutionDetectionSystem,
+      investigationSystem: this.investigationSystem,
       reducedMotion: this._reducedMotion,
     });
 
@@ -125,6 +136,7 @@ export class LevelManager {
       evidence: this.evidenceSystem.getSnapshot(),
       map: this._currentLevel ? this._currentLevel.getMapSnapshot() : null,
       trace: this._currentLevel ? this._currentLevel.getTraceSnapshot() : null,
+      investigation: this._currentLevel ? this._currentLevel.getInvestigationSnapshot() : null,
     };
   }
 
@@ -136,8 +148,12 @@ export class LevelManager {
     return this._currentLevel ? this._currentLevel.getTraceSnapshot() : null;
   }
 
+  getInvestigationSnapshot() {
+    return this._currentLevel ? this._currentLevel.getInvestigationSnapshot() : null;
+  }
+
   investigateNearby() {
-    const result = this.pollutionDetectionSystem.investigateNearby();
+    const result = this.investigationSystem.interact();
     if (this._currentLevel) {
       this.eventBus.emit(EVENTS.MAP_UPDATED, this._currentLevel.getMapSnapshot());
     }

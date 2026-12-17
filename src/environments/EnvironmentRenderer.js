@@ -21,6 +21,7 @@ export class EnvironmentRenderer {
       playerController = null,
       explorationSnapshot = null,
       traceSnapshot = null,
+      investigationSnapshot = null,
     } = {}
   ) {
     const { canvasWidth, canvasHeight } = GAME_CONFIG;
@@ -97,7 +98,11 @@ export class EnvironmentRenderer {
       reducedMotion
     );
 
-    this._renderScannerPrompt(ctx, playerController, traceSnapshot?.nearbyTarget ?? null);
+    this._renderScannerPrompt(
+      ctx,
+      playerController,
+      investigationSnapshot?.nearbyPrompt ?? null
+    );
 
     if (camera) {
       camera.restoreTransform(ctx);
@@ -285,17 +290,24 @@ export class EnvironmentRenderer {
     ctx.restore();
   }
 
-  _renderScannerPrompt(ctx, playerController, nearbyTarget) {
-    if (!playerController || !nearbyTarget) return;
+  _renderScannerPrompt(ctx, playerController, nearbyPrompt) {
+    if (!playerController || !nearbyPrompt) return;
     ctx.save();
-    const label = `[E] Scan: ${nearbyTarget.label}`;
-    const boxW = Math.max(170, label.length * 6.8 + 22);
+    const label = nearbyPrompt.promptText ?? `[E] Inspect: ${nearbyPrompt.label}`;
+    const boxW = Math.max(180, label.length * 6.9 + 24);
     const px = playerController.x + playerController.width / 2;
     const py = playerController.y - 24;
 
-    ctx.fillStyle = "rgba(9, 24, 18, 0.9)";
-    ctx.strokeStyle = BRAND_THEME.palette.mossBright;
-    ctx.lineWidth = 1.4;
+    const borderColor =
+      nearbyPrompt.kind === "clue"
+        ? BRAND_THEME.palette.brassAmber
+        : nearbyPrompt.kind === "object"
+          ? BRAND_THEME.palette.mistBlue
+          : BRAND_THEME.palette.mossBright;
+
+    ctx.fillStyle = "rgba(9, 24, 18, 0.92)";
+    ctx.strokeStyle = borderColor;
+    ctx.lineWidth = 1.5;
     ctx.beginPath();
     ctx.roundRect(px - boxW / 2, py - 14, boxW, 24, 6);
     ctx.fill();
@@ -311,19 +323,23 @@ export class EnvironmentRenderer {
   _renderInvestigationPoints(ctx, points, time) {
     ctx.save();
     for (const pt of points) {
-      const bob = Math.sin(time * 3 + pt.x * 0.02) * 3;
-      ctx.fillStyle = "rgba(9, 24, 18, 0.72)";
-      ctx.strokeStyle = BRAND_THEME.palette.mistBlue;
+      const collected = Boolean(pt.inspected);
+      const bob = collected ? 0 : Math.sin(time * 3 + pt.x * 0.02) * 3;
+      const border = collected ? BRAND_THEME.palette.mossBright : BRAND_THEME.palette.mistBlue;
+      const core = collected ? BRAND_THEME.palette.sprout : BRAND_THEME.palette.brassAmber;
+
+      ctx.fillStyle = collected ? "rgba(27, 67, 50, 0.85)" : "rgba(9, 24, 18, 0.78)";
+      ctx.strokeStyle = border;
       ctx.lineWidth = 1.8;
       ctx.beginPath();
       ctx.arc(pt.x, pt.y - 14 + bob, 11, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
 
-      ctx.fillStyle = BRAND_THEME.palette.brassAmber;
-      ctx.beginPath();
-      ctx.arc(pt.x, pt.y - 14 + bob, 4, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.fillStyle = core;
+      ctx.font = `700 11px ${BRAND_THEME.typography.mono}`;
+      ctx.textAlign = "center";
+      ctx.fillText(collected ? "✓" : "?", pt.x, pt.y - 10 + bob);
     }
     ctx.restore();
   }

@@ -805,12 +805,55 @@
   color: var(--pd-text-secondary);
 }
 
+.pd-notebook-body {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.pd-notebook-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 280px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.pd-clue-entry,
+.pd-log-entry {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 9px 11px;
+  border-radius: var(--pd-radius-sm);
+  border: 1px solid var(--pd-border-bark);
+  background: rgba(13, 33, 25, 0.85);
+  font-size: 12px;
+}
+
+.pd-clue-entry.is-collected {
+  border-color: rgba(82, 183, 136, 0.7);
+  background: rgba(24, 61, 45, 0.88);
+}
+
+.pd-log-entry strong {
+  color: var(--pd-blue-mist);
+  font-size: 12px;
+}
+
+.pd-log-entry span {
+  color: var(--pd-text-secondary);
+  line-height: 1.35;
+}
+
 @media (max-width: 820px) {
   .pd-level-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .pd-map-body {
+  .pd-map-body,
+  .pd-notebook-body {
     grid-template-columns: 1fr;
   }
 }

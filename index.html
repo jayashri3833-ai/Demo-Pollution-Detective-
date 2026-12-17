@@ -36,7 +36,15 @@
           <span class="pd-pill pd-pill--blue" data-hud="evidence-count">Evidence: 0 / 0</span>
           <span class="pd-pill" data-hud="trace-progress">Trails: 0/0</span>
           <span class="pd-pill" data-hud="map-discovery">Explored: 0%</span>
-          <button type="button" class="pd-btn" data-action="scan-trace">Scan [E]</button>
+          <button type="button" class="pd-btn" data-action="scan-trace">Inspect [E]</button>
+          <button
+            type="button"
+            class="pd-btn"
+            data-action="toggle-notebook"
+            aria-pressed="false"
+          >
+            Clues [N]
+          </button>
           <button
             type="button"
             class="pd-btn"
@@ -145,6 +153,36 @@
                   <div class="pd-card pd-map-detail" data-map="detail"></div>
                   <div class="pd-map-list" data-map="points-list" aria-label="Map Signals"></div>
                 </aside>
+              </div>
+            </div>
+          </section>
+
+          <section
+            id="evidence-notebook-modal"
+            class="pd-map-overlay"
+            aria-label="Detective Clues and Field Log"
+            aria-hidden="true"
+            hidden
+          >
+            <div class="pd-screen-card pd-panel">
+              <div class="pd-screen-header">
+                <div>
+                  <span class="pd-badge">FIELD NOTEBOOK • PRESS N</span>
+                  <h2 class="pd-screen-title">Investigation Clues &amp; Inspection Log</h2>
+                </div>
+                <button type="button" class="pd-btn pd-btn--primary" data-notebook-action="close">
+                  Close [N]
+                </button>
+              </div>
+              <div class="pd-notebook-body">
+                <div>
+                  <h3 class="pd-guide-heading">Evidence Checklist</h3>
+                  <div class="pd-notebook-list" data-notebook="clues"></div>
+                </div>
+                <div>
+                  <h3 class="pd-guide-heading">Contextual Field Messages</h3>
+                  <div class="pd-notebook-list" data-notebook="messages"></div>
+                </div>
               </div>
             </div>
           </section>
@@ -404,7 +442,7 @@
         <nav id="level-selector" aria-label="Six Investigation Levels"></nav>
         <div class="case-meta">
           <span data-case="summary">Six-level environmental investigation architecture ready.</span>
-          <span class="case-status" data-case="status">PHASE_10_POLLUTION_DETECTION</span>
+          <span class="case-status" data-case="status">PHASE_11_INVESTIGATION_SYSTEM</span>
         </div>
       </footer>
     </div>
