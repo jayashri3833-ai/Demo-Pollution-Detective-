@@ -1,11 +1,12 @@
 import { AssetLoader } from "./assets/AssetLoader.js";
 import { AudioManager } from "./audio/AudioManager.js";
-import { EVENTS, GAME_CONFIG } from "./core/config.js";
+import { EVENTS, GAME_CONFIG, GAME_STATES, SCREENS } from "./core/config.js";
 import { EventBus } from "./engine/EventBus.js";
 import { GameEngine } from "./engine/GameEngine.js";
 import { InputManager } from "./engine/InputManager.js";
 import { SceneManager } from "./engine/SceneManager.js";
 import { EnvironmentRenderer } from "./environments/EnvironmentRenderer.js";
+import { MenuBackgroundScene } from "./environments/MenuBackgroundScene.js";
 import { EvidenceSystem } from "./evidence/EvidenceSystem.js";
 import { LevelManager } from "./levels/LevelManager.js";
 import { LevelRegistry } from "./levels/LevelRegistry.js";
@@ -41,7 +42,7 @@ export function initializeShell(doc = document) {
 /**
  * Composes and boots the modular Pollution Detective application architecture.
  */
-export function createApplication({ doc = document } = {}) {
+export function createApplication({ doc = document, win = typeof window !== "undefined" ? window : null } = {}) {
   const logger = createLogger("App", true);
   const { canvas, context, config } = initializeShell(doc);
 
@@ -49,12 +50,13 @@ export function createApplication({ doc = document } = {}) {
   const assetLoader = new AssetLoader();
   const audioManager = new AudioManager(eventBus);
   const saveManager = new SaveManager({ eventBus });
-  const inputManager = new InputManager(canvas);
+  const inputManager = new InputManager(canvas, win);
   const sceneManager = new SceneManager();
 
   const pollutionSystem = new PollutionSystem(eventBus);
   const evidenceSystem = new EvidenceSystem(eventBus);
   const environmentRenderer = new EnvironmentRenderer();
+  const menuBackgroundScene = new MenuBackgroundScene();
   const interactionSystem = new InteractionSystem();
   const investigationTimer = new InvestigationTimer();
 
@@ -72,6 +74,18 @@ export function createApplication({ doc = document } = {}) {
     playerController,
   });
 
+  sceneManager.register("menu", menuBackgroundScene);
+  sceneManager.register("investigation", {
+    enter() {},
+    update(dt) {
+      levelManager.update(dt);
+    },
+    render(ctx) {
+      levelManager.render(ctx);
+    },
+    exit() {},
+  });
+
   const engine = new GameEngine({
     canvas,
     context,
@@ -81,6 +95,40 @@ export function createApplication({ doc = document } = {}) {
     sceneManager,
   });
 
+  let currentScreen = SCREENS.MAIN_MENU;
+
+  const navigateToScreen = (nextScreen) => {
+    currentScreen = nextScreen;
+    if (nextScreen === SCREENS.INVESTIGATION) {
+      sceneManager.transitionTo("investigation");
+      engine.setState(GAME_STATES.INVESTIGATING);
+    } else {
+      sceneManager.transitionTo("menu");
+      engine.setState(GAME_STATES.READY);
+    }
+
+    eventBus.emit(EVENTS.SCREEN_CHANGED, {
+      currentScreen,
+      levels: levelManager.getAllLevelSummaries(),
+    });
+  };
+
+  const launchLevel = (levelId) => {
+    eventBus.emit(EVENTS.UI_LEVEL_SELECTED, { levelId });
+    levelManager.loadLevel(levelId);
+    const progress = saveManager.load();
+    saveManager.save({ ...progress, currentLevelId: levelId });
+    navigateToScreen(SCREENS.INVESTIGATION);
+  };
+
+  const emitSettingsSnapshot = () => {
+    const progress = saveManager.load();
+    eventBus.emit(EVENTS.SETTINGS_UPDATED, {
+      muted: audioManager.isMuted(),
+      reducedMotion: Boolean(progress.reducedMotion),
+    });
+  };
+
   const uiManager = new UIManager({
     doc,
     eventBus,
@@ -88,23 +136,64 @@ export function createApplication({ doc = document } = {}) {
       eventBus.emit(EVENTS.UI_LEVEL_SELECTED, { levelId });
       levelManager.loadLevel(levelId);
     },
+    onLaunchLevel: launchLevel,
     onToggleMute: () => {
       const muted = audioManager.toggleMuted();
       const progress = saveManager.load();
       saveManager.save({ ...progress, muted });
+      emitSettingsSnapshot();
+    },
+    onToggleReducedMotion: () => {
+      const progress = saveManager.load();
+      const reducedMotion = !progress.reducedMotion;
+      saveManager.save({ ...progress, reducedMotion });
+      menuBackgroundScene.setReducedMotion(reducedMotion);
+      emitSettingsSnapshot();
+    },
+    onResetProgress: () => {
+      const resetState = saveManager.reset();
+      audioManager.setMuted(Boolean(resetState.muted));
+      menuBackgroundScene.setReducedMotion(Boolean(resetState.reducedMotion));
+      levelManager.loadLevel("level-1");
+      emitSettingsSnapshot();
+      eventBus.emit(EVENTS.SCREEN_CHANGED, {
+        currentScreen,
+        levels: levelManager.getAllLevelSummaries(),
+      });
+    },
+    onNavigateScreen: navigateToScreen,
+    onExitGame: () => {
+      if (win && win.opener && typeof win.close === "function") {
+        win.close();
+      }
+      navigateToScreen(SCREENS.EXIT_CONFIRM);
     },
   });
+
+  const handleEscapeKey = (event) => {
+    if (event.key !== "Escape") return;
+    if (currentScreen !== SCREENS.MAIN_MENU) {
+      navigateToScreen(SCREENS.MAIN_MENU);
+    }
+  };
+
+  if (win) {
+    win.addEventListener("keydown", handleEscapeKey);
+  }
 
   uiManager.mount();
 
   const savedProgress = saveManager.load();
   audioManager.setMuted(Boolean(savedProgress.muted));
+  menuBackgroundScene.setReducedMotion(Boolean(savedProgress.reducedMotion));
 
   const initialLevelId = levelRegistry.getById(savedProgress.currentLevelId)
     ? savedProgress.currentLevelId
     : "level-1";
 
   levelManager.loadLevel(initialLevelId);
+  navigateToScreen(SCREENS.MAIN_MENU);
+  emitSettingsSnapshot();
   engine.start();
 
   logger.info(
@@ -119,6 +208,7 @@ export function createApplication({ doc = document } = {}) {
     saveManager,
     inputManager,
     sceneManager,
+    menuBackgroundScene,
     pollutionSystem,
     evidenceSystem,
     interactionSystem,
@@ -129,7 +219,12 @@ export function createApplication({ doc = document } = {}) {
     levelManager,
     engine,
     uiManager,
+    getCurrentScreen: () => currentScreen,
+    navigateToScreen,
     destroy() {
+      if (win) {
+        win.removeEventListener("keydown", handleEscapeKey);
+      }
       engine.stop();
       uiManager.unmount();
       eventBus.clear();

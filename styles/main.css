@@ -32,6 +32,20 @@ body {
   padding: 12px 18px;
 }
 
+/* Hide investigation HUD and dock cleanly while browsing menu screens */
+#app-shell:not([data-screen="investigation"]) #game-hud,
+#app-shell:not([data-screen="investigation"]) #case-panel {
+  display: none;
+}
+
+#app-shell:not([data-screen="investigation"]) {
+  grid-template-rows: 1fr;
+}
+
+#app-shell:not([data-screen="investigation"]) #game-canvas {
+  max-height: calc(100vh - 40px);
+}
+
 /* Top Diegetic Field HUD Bar */
 #game-hud {
   display: flex;
@@ -145,4 +159,20 @@ body {
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--pd-accent-brass);
+}
+
+@media (max-width: 760px) {
+  #app-shell {
+    padding: 8px 10px;
+  }
+
+  #game-hud,
+  #case-panel {
+    padding: 8px 10px;
+  }
+
+  .case-meta {
+    align-items: flex-start;
+    text-align: left;
+  }
 }

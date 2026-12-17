@@ -1,13 +1,13 @@
 /**
- * Central game constants, state enums, and event channel names
+ * Central game constants, state enums, screen identifiers, and event channel names
  * for G0500: Pollution Detective.
  */
 
 export const GAME_CONFIG = Object.freeze({
   id: "G0500",
   title: "Pollution Detective",
-  version: "0.3.0-branding",
-  phase: "PHASE_03_BRANDING",
+  version: "0.4.0-main-menu",
+  phase: "PHASE_04_MAIN_MENU",
   totalLevels: 6,
   canvasWidth: 1280,
   canvasHeight: 720,
@@ -24,14 +24,26 @@ export const GAME_STATES = Object.freeze({
   CASE_REVIEW: "CASE_REVIEW",
 });
 
+export const SCREENS = Object.freeze({
+  MAIN_MENU: "main-menu",
+  LEVEL_SELECT: "level-select",
+  HOW_TO_PLAY: "how-to-play",
+  SETTINGS: "settings",
+  CREDITS: "credits",
+  EXIT_CONFIRM: "exit-confirm",
+  INVESTIGATION: "investigation",
+});
+
 export const EVENTS = Object.freeze({
   ENGINE_READY: "engine:ready",
   STATE_CHANGED: "engine:stateChanged",
+  SCREEN_CHANGED: "ui:screenChanged",
   LEVEL_LOADED: "level:loaded",
   LEVEL_EXITED: "level:exited",
   POLLUTION_UPDATED: "pollution:updated",
   EVIDENCE_COLLECTED: "evidence:collected",
   PROGRESS_SAVED: "storage:saved",
   AUDIO_MUTED_CHANGED: "audio:mutedChanged",
+  SETTINGS_UPDATED: "settings:updated",
   UI_LEVEL_SELECTED: "ui:levelSelected",
 });

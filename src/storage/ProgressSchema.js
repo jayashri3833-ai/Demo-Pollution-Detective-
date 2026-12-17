@@ -1,7 +1,7 @@
 import { GAME_CONFIG } from "../core/config.js";
 
 /**
- * Creates a clean initial save-state structure covering all planned levels.
+ * Creates a clean initial save-state structure covering all planned levels and user settings.
  */
 export function createDefaultProgress(totalLevels = GAME_CONFIG.totalLevels) {
   const levels = {};
@@ -19,6 +19,7 @@ export function createDefaultProgress(totalLevels = GAME_CONFIG.totalLevels) {
     version: 1,
     currentLevelId: "level-1",
     muted: false,
+    reducedMotion: false,
     levels,
   };
 }

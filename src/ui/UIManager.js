@@ -1,23 +1,51 @@
-import { EVENTS, GAME_CONFIG } from "../core/config.js";
+import { EVENTS, GAME_CONFIG, SCREENS } from "../core/config.js";
 import { CasePanelComponent } from "./CasePanelComponent.js";
 import { HUDComponent } from "./HUDComponent.js";
 import { LevelSelectComponent } from "./LevelSelectComponent.js";
+import { MenuOverlayComponent } from "./MenuOverlayComponent.js";
 
 /**
  * Coordinates DOM UI components strictly via EventBus events and intent callbacks.
  */
 export class UIManager {
-  constructor({ doc, eventBus, onSelectLevel, onToggleMute }) {
+  constructor({
+    doc,
+    eventBus,
+    onSelectLevel,
+    onLaunchLevel,
+    onToggleMute,
+    onToggleReducedMotion,
+    onResetProgress,
+    onNavigateScreen,
+    onExitGame,
+  }) {
     this._doc = doc;
     this._eventBus = eventBus;
     this._unsubscribers = [];
+    this._shell = doc.getElementById("app-shell");
 
     this.hud = new HUDComponent(doc.getElementById("game-hud"));
     this.levelSelect = new LevelSelectComponent(doc.getElementById("level-selector"));
     this.casePanel = new CasePanelComponent(doc.getElementById("case-panel"));
+    this.menuOverlay = new MenuOverlayComponent(doc.getElementById("menu-overlay"));
 
     this.hud.bindMuteAction(onToggleMute);
+    this.hud.bindMenuAction(() => onNavigateScreen?.(SCREENS.MAIN_MENU));
     this.levelSelect.bindSelectAction(onSelectLevel);
+
+    this.menuOverlay.bindActions({
+      onPlayGame: () => onNavigateScreen?.(SCREENS.LEVEL_SELECT),
+      onOpenLevelSelect: () => onNavigateScreen?.(SCREENS.LEVEL_SELECT),
+      onOpenHowToPlay: () => onNavigateScreen?.(SCREENS.HOW_TO_PLAY),
+      onOpenSettings: () => onNavigateScreen?.(SCREENS.SETTINGS),
+      onOpenCredits: () => onNavigateScreen?.(SCREENS.CREDITS),
+      onReturnToMenu: () => onNavigateScreen?.(SCREENS.MAIN_MENU),
+      onExitGame: () => onExitGame?.(),
+      onLaunchLevel: (levelId) => onLaunchLevel?.(levelId),
+      onToggleMute,
+      onToggleReducedMotion,
+      onResetProgress,
+    });
   }
 
   mount() {
@@ -27,11 +55,21 @@ export class UIManager {
         this.hud.renderPollution(snapshot.pollution);
         this.hud.renderEvidence(snapshot.evidence);
         this.levelSelect.render(snapshot.levels);
+        this.menuOverlay.renderLevels(snapshot.levels);
         this.casePanel.render({
           level: snapshot.currentLevel,
           phase: GAME_CONFIG.phase,
           version: GAME_CONFIG.version,
         });
+      }),
+      this._eventBus.on(EVENTS.SCREEN_CHANGED, ({ currentScreen, levels }) => {
+        if (this._shell) {
+          this._shell.dataset.screen = currentScreen;
+        }
+        this.menuOverlay.showScreen(currentScreen);
+        if (levels) {
+          this.menuOverlay.renderLevels(levels);
+        }
       }),
       this._eventBus.on(EVENTS.POLLUTION_UPDATED, (pollution) => {
         this.hud.renderPollution(pollution);
@@ -41,6 +79,10 @@ export class UIManager {
       }),
       this._eventBus.on(EVENTS.AUDIO_MUTED_CHANGED, ({ muted }) => {
         this.hud.renderMuted(muted);
+      }),
+      this._eventBus.on(EVENTS.SETTINGS_UPDATED, (settings) => {
+        this.hud.renderMuted(settings.muted);
+        this.menuOverlay.renderSettings(settings);
       })
     );
   }

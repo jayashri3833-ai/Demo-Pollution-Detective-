@@ -8,7 +8,7 @@
     <link rel="stylesheet" href="styles/main.css" />
   </head>
   <body>
-    <div id="app-shell">
+    <div id="app-shell" data-screen="main-menu">
       <header id="game-hud" class="pd-panel" aria-label="Investigation HUD">
         <div class="hud-group">
           <div class="pd-brand-lockup">
@@ -42,12 +42,252 @@
           >
             Audio: On
           </button>
+          <button type="button" class="pd-btn pd-btn--ghost" data-action="open-menu">
+            Main Menu
+          </button>
         </div>
       </header>
 
       <main id="game-root" aria-label="G0500: Pollution Detective">
         <div class="game-bezel">
           <canvas id="game-canvas" width="1280" height="720"></canvas>
+
+          <section id="menu-overlay" class="pd-menu-overlay" aria-label="Main Menu and Navigation">
+            <!-- 1. Main Menu -->
+            <div class="pd-screen pd-menu-hero is-active" data-screen-panel="main-menu">
+              <div class="pd-menu-card pd-panel">
+                <div class="pd-menu-brand">
+                  <img
+                    src="assets/ui/logo.svg"
+                    alt="G0500 Pollution Detective Emblem"
+                    class="pd-menu-logo"
+                    width="88"
+                    height="88"
+                  />
+                  <div class="pd-menu-title-group">
+                    <span class="pd-badge">G0500 • SIX-CASE INVESTIGATION</span>
+                    <h1 class="pd-menu-title">Pollution Detective</h1>
+                    <p class="pd-menu-subtitle">
+                      Inspect six threatened ecosystems, trace contamination sources, and expose
+                      environmental culprits.
+                    </p>
+                  </div>
+                </div>
+
+                <nav class="pd-menu-actions" aria-label="Main Menu Options">
+                  <button
+                    type="button"
+                    class="pd-btn pd-btn--primary pd-menu-btn pd-menu-btn--featured"
+                    data-menu-action="play"
+                  >
+                    Play Game
+                  </button>
+                  <button type="button" class="pd-btn pd-menu-btn" data-menu-action="level-select">
+                    Level Selection
+                  </button>
+                  <button type="button" class="pd-btn pd-menu-btn" data-menu-action="how-to-play">
+                    How to Play
+                  </button>
+                  <button type="button" class="pd-btn pd-menu-btn" data-menu-action="settings">
+                    Settings
+                  </button>
+                  <button type="button" class="pd-btn pd-menu-btn" data-menu-action="credits">
+                    Credits
+                  </button>
+                  <button
+                    type="button"
+                    class="pd-btn pd-btn--ghost pd-menu-btn"
+                    data-menu-action="exit"
+                  >
+                    Exit
+                  </button>
+                </nav>
+              </div>
+            </div>
+
+            <!-- 2. Level Selection Screen -->
+            <div class="pd-screen" data-screen-panel="level-select" hidden>
+              <div class="pd-screen-card pd-panel">
+                <div class="pd-screen-header">
+                  <div>
+                    <span class="pd-badge">CASE DOSSIER</span>
+                    <h2 class="pd-screen-title">Select Investigation Level</h2>
+                  </div>
+                  <button type="button" class="pd-btn pd-btn--ghost" data-nav-action="back-to-menu">
+                    Back to Main Menu
+                  </button>
+                </div>
+                <p class="pd-screen-lead">
+                  Choose any of the six environmental field sites below to enter the investigation
+                  stage.
+                </p>
+                <div class="pd-level-grid" data-menu="level-grid"></div>
+              </div>
+            </div>
+
+            <!-- 3. How to Play Screen -->
+            <div class="pd-screen" data-screen-panel="how-to-play" hidden>
+              <div class="pd-screen-card pd-panel">
+                <div class="pd-screen-header">
+                  <div>
+                    <span class="pd-badge">FIELD MANUAL</span>
+                    <h2 class="pd-screen-title">How to Play</h2>
+                  </div>
+                  <button type="button" class="pd-btn pd-btn--ghost" data-nav-action="back-to-menu">
+                    Back to Main Menu
+                  </button>
+                </div>
+                <div class="pd-guide-grid">
+                  <article class="pd-card">
+                    <span class="pd-case-card__meta">STEP 01 • EXPLORE</span>
+                    <h3 class="pd-guide-heading">Survey the Biome</h3>
+                    <p class="pd-guide-copy">
+                      Move across riverbanks, ports, rail yards, and watersheds using WASD or Arrow
+                      keys to inspect environmental hotspots.
+                    </p>
+                  </article>
+                  <article class="pd-card">
+                    <span class="pd-case-card__meta">STEP 02 • SAMPLE</span>
+                    <h3 class="pd-guide-heading">Measure Contamination</h3>
+                    <p class="pd-guide-copy">
+                      Use your field sampler near plumes, runoff pipes, and vents to log live
+                      pollutant readings.
+                    </p>
+                  </article>
+                  <article class="pd-card">
+                    <span class="pd-case-card__meta">STEP 03 • GATHER</span>
+                    <h3 class="pd-guide-heading">Collect Key Evidence</h3>
+                    <p class="pd-guide-copy">
+                      Gather physical samples, shipping manifests, and witness testimonies before
+                      contaminants disperse.
+                    </p>
+                  </article>
+                  <article class="pd-card">
+                    <span class="pd-case-card__meta">STEP 04 • SOLVE</span>
+                    <h3 class="pd-guide-heading">Close the Case</h3>
+                    <p class="pd-guide-copy">
+                      Match lab results to the responsible source to clear the site and unlock the
+                      next ecosystem case.
+                    </p>
+                  </article>
+                </div>
+              </div>
+            </div>
+
+            <!-- 4. Settings Screen -->
+            <div class="pd-screen" data-screen-panel="settings" hidden>
+              <div class="pd-screen-card pd-screen-card--compact pd-panel">
+                <div class="pd-screen-header">
+                  <div>
+                    <span class="pd-badge">PREFERENCES</span>
+                    <h2 class="pd-screen-title">Settings</h2>
+                  </div>
+                  <button type="button" class="pd-btn pd-btn--ghost" data-nav-action="back-to-menu">
+                    Back to Main Menu
+                  </button>
+                </div>
+                <div class="pd-settings-list">
+                  <div class="pd-card pd-setting-row">
+                    <div>
+                      <strong class="pd-guide-heading">Audio &amp; Ambience</strong>
+                      <p class="pd-guide-copy">Mute or enable environmental soundscapes and UI cues.</p>
+                    </div>
+                    <button
+                      type="button"
+                      class="pd-btn pd-btn--primary"
+                      data-settings-action="toggle-mute"
+                      aria-pressed="false"
+                    >
+                      Sound &amp; Ambience: Enabled
+                    </button>
+                  </div>
+
+                  <div class="pd-card pd-setting-row">
+                    <div>
+                      <strong class="pd-guide-heading">Animated Backdrop</strong>
+                      <p class="pd-guide-copy">
+                        Reduce ambient firefly and water-ripple motion in menu screens.
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      class="pd-btn"
+                      data-settings-action="toggle-motion"
+                      aria-pressed="false"
+                    >
+                      Menu Motion: Full Animation
+                    </button>
+                  </div>
+
+                  <div class="pd-card pd-setting-row">
+                    <div>
+                      <strong class="pd-guide-heading">Investigation Save Data</strong>
+                      <p class="pd-guide-copy" data-settings="reset-status">
+                        Clear saved case progress and return unlocked cases to Case 01.
+                      </p>
+                    </div>
+                    <button type="button" class="pd-btn pd-btn--ghost" data-settings-action="reset-progress">
+                      Reset Progress
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 5. Credits Screen -->
+            <div class="pd-screen" data-screen-panel="credits" hidden>
+              <div class="pd-screen-card pd-screen-card--compact pd-panel">
+                <div class="pd-screen-header">
+                  <div>
+                    <span class="pd-badge">PRODUCTION</span>
+                    <h2 class="pd-screen-title">Credits</h2>
+                  </div>
+                  <button type="button" class="pd-btn pd-btn--ghost" data-nav-action="back-to-menu">
+                    Back to Main Menu
+                  </button>
+                </div>
+                <div class="pd-guide-grid">
+                  <div class="pd-card">
+                    <span class="pd-case-card__meta">PROJECT CODE</span>
+                    <strong class="pd-guide-heading">G0500: Pollution Detective</strong>
+                    <p class="pd-guide-copy">Six-Level 2D Environmental Investigation Game</p>
+                  </div>
+                  <div class="pd-card">
+                    <span class="pd-case-card__meta">ENGINE &amp; ARCHITECTURE</span>
+                    <strong class="pd-guide-heading">HTML5 Canvas 2D &amp; ES6 Modules</strong>
+                    <p class="pd-guide-copy">Modular scene, pollution, evidence, and save systems</p>
+                  </div>
+                  <div class="pd-card">
+                    <span class="pd-case-card__meta">VISUAL DIRECTION</span>
+                    <strong class="pd-guide-heading">Nature &amp; Field Dossier Theme</strong>
+                    <p class="pd-guide-copy">Custom SVG crest, forest-green &amp; river-blue palette</p>
+                  </div>
+                  <div class="pd-card">
+                    <span class="pd-case-card__meta">LOCAL DEV STACK</span>
+                    <strong class="pd-guide-heading">Python 3.12 Static Server</strong>
+                    <p class="pd-guide-copy">Zero-dependency local launch and automated verification</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 6. Exit / Session Closed Screen -->
+            <div class="pd-screen" data-screen-panel="exit-confirm" hidden>
+              <div class="pd-screen-card pd-screen-card--compact pd-panel pd-exit-card">
+                <span class="pd-badge">SESSION PAUSED</span>
+                <h2 class="pd-screen-title">Investigation Agency Signed Out</h2>
+                <p class="pd-screen-lead">
+                  Your saved progress is preserved locally. You may close this browser tab or return
+                  to the Main Menu at any time.
+                </p>
+                <div class="pd-exit-actions">
+                  <button type="button" class="pd-btn pd-btn--primary" data-nav-action="back-to-menu">
+                    Return to Main Menu
+                  </button>
+                </div>
+              </div>
+            </div>
+          </section>
         </div>
       </main>
 
@@ -55,7 +295,7 @@
         <nav id="level-selector" aria-label="Six Investigation Levels"></nav>
         <div class="case-meta">
           <span data-case="summary">Six-level environmental investigation architecture ready.</span>
-          <span class="case-status" data-case="status">PHASE_03_BRANDING</span>
+          <span class="case-status" data-case="status">PHASE_04_MAIN_MENU</span>
         </div>
       </footer>
     </div>
