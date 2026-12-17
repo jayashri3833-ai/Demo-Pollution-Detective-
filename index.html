@@ -7,9 +7,36 @@
     <link rel="stylesheet" href="styles/main.css" />
   </head>
   <body>
-    <main id="game-root" aria-label="G0500: Pollution Detective">
-      <canvas id="game-canvas" width="1280" height="720"></canvas>
-    </main>
+    <div id="app-shell">
+      <header id="game-hud" aria-label="Investigation HUD">
+        <div class="hud-group">
+          <span class="hud-badge">G0500</span>
+          <strong data-hud="case-title">Case 01: Loading...</strong>
+          <span class="hud-divider">|</span>
+          <span data-hud="case-biome">—</span>
+        </div>
+        <div class="hud-group">
+          <span class="hud-metric" data-hud="pollution-reading">Reading: —</span>
+          <span class="hud-metric" data-hud="evidence-count">Evidence: 0 / 0</span>
+          <button type="button" class="hud-btn" data-action="toggle-mute" aria-pressed="false">
+            Audio: On
+          </button>
+        </div>
+      </header>
+
+      <main id="game-root" aria-label="G0500: Pollution Detective">
+        <canvas id="game-canvas" width="1280" height="720"></canvas>
+      </main>
+
+      <footer id="case-panel" aria-label="Case Architecture Navigation">
+        <nav id="level-selector" aria-label="Six Investigation Levels"></nav>
+        <div class="case-meta">
+          <span data-case="summary">Six-level environmental investigation architecture ready.</span>
+          <span class="case-status" data-case="status">PHASE_02_ARCHITECTURE</span>
+        </div>
+      </footer>
+    </div>
+
     <script type="module" src="src/main.js"></script>
   </body>
 </html>

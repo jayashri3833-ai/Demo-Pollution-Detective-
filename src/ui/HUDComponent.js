@@ -1,0 +1,44 @@
+/**
+ * Pure presentation component rendering active case telemetry in the DOM HUD.
+ */
+export class HUDComponent {
+  constructor(rootElement) {
+    this._root = rootElement;
+    this._titleEl = rootElement?.querySelector("[data-hud='case-title']") ?? null;
+    this._biomeEl = rootElement?.querySelector("[data-hud='case-biome']") ?? null;
+    this._pollutionEl = rootElement?.querySelector("[data-hud='pollution-reading']") ?? null;
+    this._evidenceEl = rootElement?.querySelector("[data-hud='evidence-count']") ?? null;
+    this._muteBtn = rootElement?.querySelector("[data-action='toggle-mute']") ?? null;
+  }
+
+  bindMuteAction(onToggleMute) {
+    if (!this._muteBtn) return;
+    this._muteBtn.onclick = () => onToggleMute();
+  }
+
+  renderLevel(level) {
+    if (!level) return;
+    if (this._titleEl) {
+      this._titleEl.textContent = `Case ${String(level.number).padStart(2, "0")}: ${level.title}`;
+    }
+    if (this._biomeEl) {
+      this._biomeEl.textContent = level.biome;
+    }
+  }
+
+  renderPollution(snapshot) {
+    if (!this._pollutionEl || !snapshot) return;
+    this._pollutionEl.textContent = `${snapshot.pollutantLabel}: ${snapshot.reading} ${snapshot.unit}`;
+  }
+
+  renderEvidence(snapshot) {
+    if (!this._evidenceEl || !snapshot) return;
+    this._evidenceEl.textContent = `Evidence: ${snapshot.collectedCount} / ${snapshot.targetCount}`;
+  }
+
+  renderMuted(muted) {
+    if (!this._muteBtn) return;
+    this._muteBtn.textContent = muted ? "Audio: Muted" : "Audio: On";
+    this._muteBtn.setAttribute("aria-pressed", String(Boolean(muted)));
+  }
+}

@@ -16,13 +16,91 @@ body {
   overflow: hidden;
 }
 
+#app-shell {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  width: 100%;
+  height: 100%;
+  gap: 10px;
+  padding: 12px 16px;
+}
+
+#game-hud,
+#case-panel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  background-color: #111c2d;
+  border: 1px solid #263852;
+  border-radius: 8px;
+  font-size: 13px;
+}
+
+.hud-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.hud-badge {
+  padding: 2px 8px;
+  border-radius: 4px;
+  background-color: #0284c7;
+  color: #f8fafc;
+  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+}
+
+.hud-divider {
+  color: #475569;
+}
+
+.hud-metric {
+  padding: 3px 9px;
+  border-radius: 999px;
+  background-color: #192942;
+  border: 1px solid #2b4263;
+  color: #cbd5e1;
+}
+
+.hud-btn,
+.level-chip {
+  appearance: none;
+  border: 1px solid #2d4466;
+  background-color: #16243a;
+  color: #e2e8f0;
+  padding: 5px 10px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.hud-btn:hover,
+.level-chip:hover {
+  background-color: #1f3352;
+  border-color: #38bdf8;
+}
+
+.level-chip.is-active {
+  background-color: #0369a1;
+  border-color: #38bdf8;
+  color: #f8fafc;
+  font-weight: 600;
+}
+
 #game-root {
   display: flex;
   align-items: center;
   justify-content: center;
+  min-height: 0;
   width: 100%;
   height: 100%;
-  padding: 16px;
 }
 
 #game-canvas {
@@ -32,6 +110,30 @@ body {
   aspect-ratio: 16 / 9;
   background-color: #111c2d;
   border: 1px solid #263852;
-  border-radius: 6px;
+  border-radius: 8px;
   box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+}
+
+#case-panel {
+  flex-wrap: wrap;
+}
+
+#level-selector {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.case-meta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #94a3b8;
+  font-size: 12px;
+}
+
+.case-status {
+  color: #38bdf8;
+  font-weight: 600;
 }

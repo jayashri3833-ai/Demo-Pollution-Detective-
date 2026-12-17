@@ -1,0 +1,96 @@
+import { EVENTS } from "../core/config.js";
+import { BaseLevel } from "./BaseLevel.js";
+
+/**
+ * Central level management coordinator handling loading, switching, and progression state.
+ */
+export class LevelManager {
+  constructor({
+    registry,
+    eventBus,
+    saveManager,
+    environmentRenderer,
+    pollutionSystem,
+    evidenceSystem,
+    playerController,
+  }) {
+    this.registry = registry;
+    this.eventBus = eventBus;
+    this.saveManager = saveManager;
+    this.environmentRenderer = environmentRenderer;
+    this.pollutionSystem = pollutionSystem;
+    this.evidenceSystem = evidenceSystem;
+    this.playerController = playerController;
+
+    this._currentLevel = null;
+  }
+
+  loadLevel(levelId) {
+    const definition = this.registry.getById(levelId);
+    if (!definition) {
+      throw new Error(`Unknown level id "${levelId}".`);
+    }
+
+    if (this._currentLevel) {
+      this._currentLevel.exit();
+      this.eventBus.emit(EVENTS.LEVEL_EXITED, {
+        levelId: this._currentLevel.definition.id,
+      });
+    }
+
+    const levelInstance = new BaseLevel({
+      definition,
+      environmentRenderer: this.environmentRenderer,
+      pollutionSystem: this.pollutionSystem,
+      evidenceSystem: this.evidenceSystem,
+      playerController: this.playerController,
+    });
+
+    this._currentLevel = levelInstance;
+    this._currentLevel.enter();
+
+    this.eventBus.emit(EVENTS.LEVEL_LOADED, this.getSnapshot());
+    return this._currentLevel;
+  }
+
+  getCurrentLevel() {
+    return this._currentLevel;
+  }
+
+  getAllLevelSummaries() {
+    const progress = this.saveManager.load();
+    return this.registry.getAll().map((def) => {
+      const saved = progress.levels[def.id] ?? { unlocked: def.number === 1, completed: false };
+      return {
+        id: def.id,
+        number: def.number,
+        title: def.title,
+        biome: def.biome,
+        pollutantType: def.pollutantType,
+        targetEvidenceCount: def.targetEvidenceCount,
+        summary: def.summary,
+        unlocked: Boolean(saved.unlocked),
+        completed: Boolean(saved.completed),
+        active: this._currentLevel?.definition.id === def.id,
+      };
+    });
+  }
+
+  getSnapshot() {
+    const def = this._currentLevel?.definition ?? null;
+    return {
+      currentLevel: def,
+      levels: this.getAllLevelSummaries(),
+      pollution: this.pollutionSystem.getSnapshot(),
+      evidence: this.evidenceSystem.getSnapshot(),
+    };
+  }
+
+  update(dt) {
+    this._currentLevel?.update(dt);
+  }
+
+  render(ctx) {
+    this._currentLevel?.render(ctx);
+  }
+}

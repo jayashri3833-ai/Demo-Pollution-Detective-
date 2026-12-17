@@ -4,17 +4,14 @@ A six-level 2D environmental investigation game built with **HTML5 Canvas 2D**, 
 
 ## Project Status
 
-- **Current Phase:** Phase 01 — Project Analysis and Setup
-- **Gameplay Status:** Environment and modular architecture initialized; game features are intentionally deferred to subsequent phases.
+- **Current Phase:** Phase 02 — Game Architecture and Folder Structure
+- **Gameplay Status:** Modular architecture, central config, six-level management, separated UI layer, and save/audio/utility scaffolds are wired and verified; full gameplay features are deferred to subsequent phases.
 
-## Architecture Overview
+## Architecture Principles
 
-Because the local environment provides Python 3.12 without Node.js or Pygame pre-installed, the project uses a zero-build, browser-native 2D game stack:
-
-- **Rendering & Loop:** HTML5 `<canvas>` (1280×720 base resolution) + ES6 Modules (`src/`)
-- **UI & Overlays:** Semantic HTML5 + CSS3 (`index.html`, `styles/main.css`) for HUD, evidence inspection, lab analysis, and case-file panels
-- **Local Dev Server:** Python 3.12 `http.server` wrapper (`scripts/dev_server.py`) with proper ES module MIME types and no-cache headers
-- **Verification:** Python `unittest` suite (`tests/test_setup.py`)
+- **Strict UI / Gameplay Separation:** Gameplay systems (`engine`, `player`, `environments`, `levels`, `mechanics`, `pollution`, `evidence`) never manipulate the DOM. All UI updates flow through `EventBus` snapshots into `src/ui/`, and user interactions dispatch intent callbacks.
+- **Central Configuration:** `src/core/config.js` holds `GAME_CONFIG`, `GAME_STATES`, and `EVENTS` (re-exported via `src/core/constants.js`).
+- **Central Six-Level Management:** `src/data/levelsData.js`, `LevelRegistry`, `BaseLevel`, and `LevelManager` handle all six levels without duplicating level lifecycle code.
 
 ## Directory Structure
 
@@ -30,18 +27,28 @@ Because the local environment provides Python 3.12 without Node.js or Pygame pre
 ├── scripts/
 │   └── dev_server.py   # Zero-dependency local HTTP dev server
 ├── src/
-│   ├── core/           # Global constants, config, game state container
-│   ├── data/           # Level definitions, clue schemas, pollutant data
-│   ├── engine/         # Game loop, asset loader, input, scene manager
-│   ├── entities/       # Detective, NPCs, interactive hotspots, clues
-│   ├── levels/         # Six environmental investigation case levels
-│   ├── systems/        # Evidence locker, lab analysis, deduction, audio
-│   ├── ui/             # HUD, dialogue box, notebook, case-closure screens
-│   └── main.js         # Application entry point
+│   ├── assets/         # AssetLoader and SpriteRegistry (images & sprites)
+│   ├── audio/          # AudioManager (SFX, ambient, mute state)
+│   ├── core/           # Central config.js and constants.js
+│   ├── data/           # Declarative data for all 6 levels
+│   ├── engine/         # GameEngine, EventBus, InputManager, SceneManager
+│   ├── entities/       # BaseEntity spatial base class
+│   ├── environments/   # EnvironmentZone and EnvironmentRenderer
+│   ├── evidence/       # EvidenceItem and EvidenceSystem
+│   ├── levels/         # BaseLevel, LevelRegistry, LevelManager
+│   ├── mechanics/      # InteractionSystem and InvestigationTimer
+│   ├── player/         # PlayerState and PlayerController
+│   ├── pollution/      # PollutantRegistry and PollutionSystem
+│   ├── storage/        # ProgressSchema and SaveManager
+│   ├── systems/        # Reserved for cross-cutting systems
+│   ├── ui/             # UIManager, HUDComponent, LevelSelectComponent, CasePanelComponent
+│   ├── utils/          # Reusable math, logger, and validation utilities
+│   └── main.js         # Application composition root
 ├── styles/
-│   └── main.css        # Viewport layout and base UI styling
+│   └── main.css        # Viewport layout and HUD/selector styling
 ├── tests/
-│   └── test_setup.py   # Phase 01 setup & server smoke tests
+│   ├── test_setup.py
+│   └── test_architecture.py
 ├── .editorconfig
 ├── .gitignore
 └── index.html
@@ -57,7 +64,7 @@ python scripts/dev_server.py --port 8000
 
 Then open `http://127.0.0.1:8000/` in your browser.
 
-### Run Setup Verification Tests
+### Run Verification Tests
 
 ```powershell
 python -m unittest discover -s tests -v
