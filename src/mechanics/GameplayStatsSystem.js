@@ -14,7 +14,7 @@ export function formatDuration(totalSeconds) {
 
 /**
  * Tracks dynamic investigation HUD metrics: timer, score, health,
- * environmental safety meter, evidence progress, and mission objectives.
+ * environmental safety meter, evidence progress, and mission-specific objectives.
  */
 export class GameplayStatsSystem {
   constructor({ eventBus = null, timer = new InvestigationTimer() } = {}) {
@@ -28,12 +28,23 @@ export class GameplayStatsSystem {
     this._evidenceInspected = 0;
     this._sourceConfirmed = false;
 
+    this._objectivesConfig = [];
+    this._hazardConfig = {
+      drainMultiplier: 1.0,
+      recoveryMultiplier: 1.0,
+      safetyThreshold: 40,
+    };
+
     this._lastSecond = -1;
     this._lastRoundedHealth = 100;
     this._lastRoundedSafety = 100;
   }
 
-  configureForLevel({ targetEvidenceCount = 0 } = {}) {
+  configureForLevel({
+    targetEvidenceCount = 0,
+    objectives = null,
+    hazards = null,
+  } = {}) {
     this._timer.reset();
     this._timer.start();
     this._score = 0;
@@ -43,6 +54,20 @@ export class GameplayStatsSystem {
     this._evidenceCollected = 0;
     this._evidenceInspected = 0;
     this._sourceConfirmed = false;
+
+    this._objectivesConfig = Array.isArray(objectives) && objectives.length > 0
+      ? objectives
+      : [
+          { id: "collect-evidence", label: "Collect field evidence", type: "collect" },
+          { id: "inspect-evidence", label: "Inspect samples in locker [N]", type: "inspect" },
+          { id: "confirm-source", label: "Confirm true pollution source", type: "source" },
+        ];
+
+    this._hazardConfig = {
+      drainMultiplier: hazards?.drainMultiplier ?? 1.0,
+      recoveryMultiplier: hazards?.recoveryMultiplier ?? 1.0,
+      safetyThreshold: hazards?.safetyThreshold ?? 40,
+    };
 
     this._lastSecond = 0;
     this._lastRoundedHealth = 100;
@@ -82,7 +107,6 @@ export class GameplayStatsSystem {
     const safeDt = Math.max(0, dt);
     this._timer.update(safeDt);
 
-    // Compute ambient environmental hazard near pollution zones
     let hazardIntensity = 0;
     for (const zone of pollutionZones) {
       const zoneRadius = (zone.radius ?? 96) * 1.15;
@@ -96,15 +120,20 @@ export class GameplayStatsSystem {
     }
 
     const targetSafety = clamp(100 - hazardIntensity, 10, 100);
-    const safetyRate = targetSafety < this._safety ? 3.2 : 2.2;
+    const safetyRate =
+      targetSafety < this._safety
+        ? 3.2 * this._hazardConfig.drainMultiplier
+        : 2.2 * this._hazardConfig.recoveryMultiplier;
     this._safety += (targetSafety - this._safety) * clamp(safeDt * safetyRate, 0, 1);
 
-    // Toxic exposure drains health slowly when safety falls below 40%
-    if (this._safety < 40) {
-      const drain = ((40 - this._safety) / 30) * 6 * safeDt;
+    const threshold = this._hazardConfig.safetyThreshold;
+    if (this._safety < threshold) {
+      const drain =
+        ((threshold - this._safety) / 30) * 6 * this._hazardConfig.drainMultiplier * safeDt;
       this._health = clamp(this._health - drain, 15, 100);
     } else if (this._safety >= 65 && this._health < 100) {
-      this._health = clamp(this._health + 2.5 * safeDt, 0, 100);
+      const recover = 2.5 * this._hazardConfig.recoveryMultiplier * safeDt;
+      this._health = clamp(this._health + recover, 0, 100);
     }
 
     const wholeSec = Math.floor(this._timer.getElapsedSeconds());
@@ -124,38 +153,43 @@ export class GameplayStatsSystem {
   }
 
   getObjectives() {
-    return [
-      {
-        id: "collect-evidence",
-        label: "Collect field evidence",
-        current: this._evidenceCollected,
-        target: this._targetEvidenceCount,
-        completed:
-          this._targetEvidenceCount > 0 && this._evidenceCollected >= this._targetEvidenceCount,
-      },
-      {
-        id: "inspect-evidence",
-        label: "Inspect samples in locker [N]",
-        current: this._evidenceInspected,
-        target: this._targetEvidenceCount,
-        completed:
-          this._targetEvidenceCount > 0 && this._evidenceInspected >= this._targetEvidenceCount,
-      },
-      {
-        id: "confirm-source",
-        label: "Confirm true pollution source",
+    return this._objectivesConfig.map((obj) => {
+      if (obj.type === "collect" || obj.id === "collect-evidence") {
+        return {
+          id: obj.id,
+          label: obj.label,
+          current: this._evidenceCollected,
+          target: this._targetEvidenceCount,
+          completed:
+            this._targetEvidenceCount > 0 && this._evidenceCollected >= this._targetEvidenceCount,
+        };
+      }
+      if (obj.type === "inspect" || obj.id === "inspect-evidence") {
+        return {
+          id: obj.id,
+          label: obj.label,
+          current: this._evidenceInspected,
+          target: this._targetEvidenceCount,
+          completed:
+            this._targetEvidenceCount > 0 && this._evidenceInspected >= this._targetEvidenceCount,
+        };
+      }
+      return {
+        id: obj.id,
+        label: obj.label,
         current: this._sourceConfirmed ? 1 : 0,
         target: 1,
         completed: this._sourceConfirmed,
-      },
-    ];
+      };
+    });
   }
 
   getSnapshot() {
     const elapsedSeconds = this._timer.getElapsedSeconds();
     const safety = Math.round(this._safety);
     const health = Math.round(this._health);
-    const safetyStatus = safety >= 70 ? "safe" : safety >= 40 ? "caution" : "hazard";
+    const safetyStatus =
+      safety >= 70 ? "safe" : safety >= this._hazardConfig.safetyThreshold ? "caution" : "hazard";
 
     return {
       elapsedSeconds,

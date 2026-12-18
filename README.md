@@ -4,8 +4,8 @@ A six-level 2D environmental investigation game built with **HTML5 Canvas 2D**, 
 
 ## Project Status
 
-- **Current Phase:** Phase 13 — Gameplay HUD
-- **Gameplay Status:** Dynamic Gameplay HUD (`GameplayStatsSystem`, `HUDComponent`) displaying live investigation timer (`MM:SS`), score, health bar, environmental safety meter (reacting to pollution hazard zones), evidence count, and live mission objectives checklist.
+- **Current Phase:** Phase 14 — Mission Management
+- **Gameplay Status:** Six dedicated per-level mission configuration modules (`src/data/missions/level1Mission.js`–`level6Mission.js`) defining distinct environments, objectives, pollution sources, evidence, hazards, and difficulty scaling, coordinated by `MissionManager` with rank evaluation and automatic next-level unlocking.
 
 ## Architecture Principles
 

@@ -5,6 +5,7 @@ import { EvidenceNotebookComponent } from "./EvidenceNotebookComponent.js";
 import { HUDComponent } from "./HUDComponent.js";
 import { LevelSelectComponent } from "./LevelSelectComponent.js";
 import { MenuOverlayComponent } from "./MenuOverlayComponent.js";
+import { MissionCompleteComponent } from "./MissionCompleteComponent.js";
 
 /**
  * Coordinates DOM UI components strictly via EventBus events and intent callbacks.
@@ -38,6 +39,18 @@ export class UIManager {
     this.menuOverlay = new MenuOverlayComponent(doc.getElementById("menu-overlay"));
     this.envMap = new EnvironmentalMapComponent(doc.getElementById("env-map-modal"));
     this.notebook = new EvidenceNotebookComponent(doc.getElementById("evidence-notebook-modal"));
+    this.missionComplete = new MissionCompleteComponent(doc.getElementById("mission-complete-modal"));
+
+    this.missionComplete.bindActions({
+      onNextLevel: (levelId) => {
+        this.missionComplete.setOpen(false);
+        onLaunchLevel?.(levelId);
+      },
+      onLevelSelect: () => {
+        this.missionComplete.setOpen(false);
+        onNavigateScreen?.(SCREENS.LEVEL_SELECT);
+      },
+    });
 
     this.hud.bindMuteAction(onToggleMute);
     this.hud.bindScanAction(() => onScanTrace?.());
@@ -77,6 +90,7 @@ export class UIManager {
 
     this._unsubscribers.push(
       this._eventBus.on(EVENTS.LEVEL_LOADED, (snapshot) => {
+        this.missionComplete.setOpen(false);
         this._latestEvidence = snapshot.evidence;
         this._latestInvestigation = snapshot.investigation;
         this.hud.renderLevel(snapshot.currentLevel);
@@ -117,6 +131,11 @@ export class UIManager {
       }),
       this._eventBus.on(EVENTS.HUD_UPDATED, (stats) => {
         this.hud.renderGameplayStats(stats);
+      }),
+      this._eventBus.on(EVENTS.MISSION_COMPLETED, (summary) => {
+        this.notebook.setOpen(false);
+        this.envMap.setOpen(false);
+        this.missionComplete.renderCompletion(summary);
       }),
       this._eventBus.on(EVENTS.NOTEBOOK_TOGGLED, ({ open }) => {
         this.notebook.setOpen(open);

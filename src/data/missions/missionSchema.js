@@ -1,0 +1,69 @@
+/**
+ * Shared mission configuration builder and validator for all six levels.
+ * Keeps per-level mission configs clean without duplicating boilerplate.
+ */
+
+const REQUIRED_MISSION_SECTIONS = [
+  "levelId",
+  "environment",
+  "objectives",
+  "pollutionSources",
+  "evidence",
+  "hazards",
+  "difficulty",
+];
+
+export function defineMissionConfig(baseLevel, missionSpec) {
+  const config = {
+    levelId: baseLevel.id,
+    number: baseLevel.number,
+    title: baseLevel.title,
+    environment: Object.freeze({
+      biome: baseLevel.biome,
+      mapSize: baseLevel.mapSize,
+      bounds: baseLevel.bounds,
+      spawn: baseLevel.spawn,
+      palette: baseLevel.palette,
+      obstacles: baseLevel.obstacles,
+      weatherNote: missionSpec.environment?.weatherNote ?? `${baseLevel.biome} field survey`,
+    }),
+    objectives: Object.freeze(
+      (missionSpec.objectives ?? []).map((obj) => Object.freeze({ ...obj }))
+    ),
+    pollutionSources: Object.freeze({
+      pollutantType: baseLevel.pollutantType,
+      initialReading: baseLevel.initialReading,
+      trails: baseLevel.pollutionTrails ?? [],
+      candidates: baseLevel.sourceCandidates ?? [],
+      primarySourceLabel: missionSpec.pollutionSources?.primarySourceLabel ?? "",
+    }),
+    evidence: Object.freeze({
+      targetCount: baseLevel.targetEvidenceCount,
+      items: baseLevel.investigationPoints ?? [],
+      requiredCategories: Object.freeze(
+        missionSpec.evidence?.requiredCategories ?? ["water_sample", "soil_sample", "pollution_evidence"]
+      ),
+    }),
+    hazards: Object.freeze({
+      zones: baseLevel.pollutionZones ?? [],
+      drainMultiplier: missionSpec.hazards?.drainMultiplier ?? 1.0,
+      recoveryMultiplier: missionSpec.hazards?.recoveryMultiplier ?? 1.0,
+      safetyThreshold: missionSpec.hazards?.safetyThreshold ?? 40,
+      advisory: missionSpec.hazards?.advisory ?? "Monitor exposure near active contamination plumes.",
+    }),
+    difficulty: Object.freeze({
+      label: baseLevel.difficulty,
+      tier: baseLevel.difficultyTier ?? 1,
+      targetTimeSeconds: missionSpec.difficulty?.targetTimeSeconds ?? 180,
+      passingScore: missionSpec.difficulty?.passingScore ?? 600,
+    }),
+  };
+
+  for (const section of REQUIRED_MISSION_SECTIONS) {
+    if (!config[section]) {
+      throw new Error(`Mission config for "${baseLevel.id}" missing section "${section}".`);
+    }
+  }
+
+  return Object.freeze(config);
+}

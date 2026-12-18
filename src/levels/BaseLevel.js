@@ -20,6 +20,7 @@ const DEFAULT_LEVEL_BOUNDS = Object.freeze({
 export class BaseLevel {
   constructor({
     definition,
+    missionConfig = null,
     environmentRenderer,
     pollutionSystem,
     evidenceSystem,
@@ -32,12 +33,13 @@ export class BaseLevel {
     reducedMotion = false,
   }) {
     this.definition = definition;
-    this.bounds = definition.bounds ?? DEFAULT_LEVEL_BOUNDS;
-    this.obstacles = definition.obstacles ?? [];
-    this.investigationPoints = definition.investigationPoints ?? [];
-    this.pollutionZones = definition.pollutionZones ?? [];
-    this.pollutionTrails = definition.pollutionTrails ?? [];
-    this.sourceCandidates = definition.sourceCandidates ?? [];
+    this.missionConfig = missionConfig;
+    this.bounds = missionConfig?.environment?.bounds ?? definition.bounds ?? DEFAULT_LEVEL_BOUNDS;
+    this.obstacles = missionConfig?.environment?.obstacles ?? definition.obstacles ?? [];
+    this.investigationPoints = missionConfig?.evidence?.items ?? definition.investigationPoints ?? [];
+    this.pollutionZones = missionConfig?.hazards?.zones ?? definition.pollutionZones ?? [];
+    this.pollutionTrails = missionConfig?.pollutionSources?.trails ?? definition.pollutionTrails ?? [];
+    this.sourceCandidates = missionConfig?.pollutionSources?.candidates ?? definition.sourceCandidates ?? [];
     this.camera = camera;
     this.explorationSystem = explorationSystem;
     this.pollutionDetectionSystem = pollutionDetectionSystem;
@@ -114,6 +116,8 @@ export class BaseLevel {
 
     this.gameplayStats.configureForLevel({
       targetEvidenceCount: this.definition.targetEvidenceCount,
+      objectives: this.missionConfig?.objectives ?? null,
+      hazards: this.missionConfig?.hazards ?? null,
     });
   }
 

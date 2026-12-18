@@ -5,6 +5,7 @@ import { GameplayStatsSystem } from "../mechanics/GameplayStatsSystem.js";
 import { InvestigationSystem } from "../mechanics/InvestigationSystem.js";
 import { PollutionDetectionSystem } from "../mechanics/PollutionDetectionSystem.js";
 import { BaseLevel } from "./BaseLevel.js";
+import { MissionManager } from "./MissionManager.js";
 
 /**
  * Central level management coordinator handling loading, lock checks, switching, and progression state.
@@ -23,6 +24,7 @@ export class LevelManager {
     pollutionDetectionSystem = null,
     investigationSystem = null,
     gameplayStats = null,
+    missionManager = null,
   }) {
     this.registry = registry;
     this.eventBus = eventBus;
@@ -36,6 +38,8 @@ export class LevelManager {
     this.pollutionDetectionSystem =
       pollutionDetectionSystem ?? new PollutionDetectionSystem({ eventBus, pollutionSystem });
     this.gameplayStats = gameplayStats ?? new GameplayStatsSystem({ eventBus });
+    this.missionManager =
+      missionManager ?? new MissionManager({ registry, saveManager, eventBus });
     this.investigationSystem =
       investigationSystem ??
       new InvestigationSystem({
@@ -85,8 +89,12 @@ export class LevelManager {
       });
     }
 
+    const missionConfig = this.missionManager.getConfigForLevel(levelId);
+    this.missionManager.resetRunState();
+
     const levelInstance = new BaseLevel({
       definition,
+      missionConfig,
       environmentRenderer: this.environmentRenderer,
       pollutionSystem: this.pollutionSystem,
       evidenceSystem: this.evidenceSystem,
@@ -189,6 +197,10 @@ export class LevelManager {
 
     if (this._currentLevel) {
       this.eventBus.emit(EVENTS.MAP_UPDATED, this._currentLevel.getMapSnapshot());
+      this.missionManager.evaluateAndComplete(
+        this._currentLevel.definition.id,
+        this.gameplayStats.getSnapshot()
+      );
     }
     return result;
   }
@@ -204,6 +216,12 @@ export class LevelManager {
       evidenceSnapshot: this.evidenceSystem.getSnapshot(),
       traceSnapshot: this.getTraceSnapshot(),
     });
+    if (this._currentLevel) {
+      this.missionManager.evaluateAndComplete(
+        this._currentLevel.definition.id,
+        this.gameplayStats.getSnapshot()
+      );
+    }
     return inspected;
   }
 

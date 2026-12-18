@@ -249,6 +249,13 @@ export function createApplication({ doc = document, win = typeof window !== "und
     },
   });
 
+  eventBus.on(EVENTS.MISSION_COMPLETED, () => {
+    eventBus.emit(EVENTS.SCREEN_CHANGED, {
+      currentScreen,
+      levels: levelManager.getAllLevelSummaries(),
+    });
+  });
+
   const handleKeyDown = (event) => {
     if (event.code === "KeyM" && !event.repeat && currentScreen === SCREENS.INVESTIGATION) {
       setMapOpen(!isMapOpen);
