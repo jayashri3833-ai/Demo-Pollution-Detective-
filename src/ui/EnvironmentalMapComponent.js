@@ -158,23 +158,27 @@ export class EnvironmentalMapComponent {
     ctx.fillStyle = "rgba(44, 125, 160, 0.35)";
     ctx.fillRect(0, horizonY + 18 * sy, width, 44 * sy);
 
-    if (snapshot.naturePark?.riverPoints?.length) {
+    const channelData = snapshot.naturePark ?? snapshot.industrialZone;
+    const isIndustrialMap = Boolean(snapshot.industrialZone);
+    if (channelData?.riverPoints?.length) {
       ctx.save();
-      ctx.strokeStyle = "rgba(56, 166, 201, 0.65)";
+      ctx.strokeStyle = isIndustrialMap
+        ? "rgba(124, 148, 72, 0.65)"
+        : "rgba(56, 166, 201, 0.65)";
       ctx.lineWidth = Math.max(8, 86 * sx);
       ctx.lineCap = "round";
       ctx.lineJoin = "round";
       ctx.beginPath();
-      snapshot.naturePark.riverPoints.forEach((pt, idx) => {
+      channelData.riverPoints.forEach((pt, idx) => {
         if (idx === 0) ctx.moveTo(pt.x * sx, pt.y * sy);
         else ctx.lineTo(pt.x * sx, pt.y * sy);
       });
       ctx.stroke();
 
-      const b = snapshot.naturePark.bridge;
+      const b = channelData.bridge;
       if (b) {
-        ctx.fillStyle = "#b07d4f";
-        ctx.strokeStyle = "#f2c15a";
+        ctx.fillStyle = isIndustrialMap ? "#5b6a6e" : "#b07d4f";
+        ctx.strokeStyle = isIndustrialMap ? "#d99b38" : "#f2c15a";
         ctx.lineWidth = 1.2;
         ctx.fillRect(b.x * sx, b.y * sy, Math.max(10, b.width * sx), Math.max(6, b.height * sy));
         ctx.strokeRect(b.x * sx, b.y * sy, Math.max(10, b.width * sx), Math.max(6, b.height * sy));
@@ -210,11 +214,15 @@ export class EnvironmentalMapComponent {
       ctx.fillStyle =
         obs.type === "building"
           ? "#3b6e61"
-          : obs.type === "wall"
-            ? "#4b6978"
-            : obs.type === "tree"
-              ? "#2d7354"
-              : "#8c6d3b";
+          : obs.type === "chimney"
+            ? "#8c5442"
+            : obs.type === "drain-pipe"
+              ? "#6f8f54"
+              : obs.type === "wall"
+                ? "#4b6978"
+                : obs.type === "tree"
+                  ? "#2d7354"
+                  : "#8c6d3b";
       ctx.fillRect(obs.x * sx, obs.y * sy, Math.max(4, obs.width * sx), Math.max(4, obs.height * sy));
     }
 

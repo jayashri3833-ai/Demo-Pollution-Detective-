@@ -1,5 +1,6 @@
 import { GAME_CONFIG } from "../core/config.js";
 import { BRAND_THEME } from "../core/theme.js";
+import { IndustrialRenderer } from "./IndustrialRenderer.js";
 import { NatureParkRenderer } from "./NatureParkRenderer.js";
 import { ObstacleRenderer } from "./ObstacleRenderer.js";
 
@@ -11,9 +12,11 @@ export class EnvironmentRenderer {
   constructor({
     obstacleRenderer = new ObstacleRenderer(),
     natureParkRenderer = new NatureParkRenderer(),
+    industrialRenderer = new IndustrialRenderer(),
   } = {}) {
     this.obstacleRenderer = obstacleRenderer;
     this.natureParkRenderer = natureParkRenderer;
+    this.industrialRenderer = industrialRenderer;
   }
 
   render(
@@ -56,13 +59,23 @@ export class EnvironmentRenderer {
         palette.farRidge ?? "#13353d",
         camX * 0.25
       );
-      this._renderForestTreeline(
-        ctx,
-        canvasWidth,
-        screenHorizonY,
-        palette.treeLine ?? "#163b2d",
-        camX * 0.45
-      );
+      if (levelDefinition.industrialZone) {
+        this._renderIndustrialSkyline(
+          ctx,
+          canvasWidth,
+          screenHorizonY,
+          palette.treeLine ?? "#1b282b",
+          camX * 0.45
+        );
+      } else {
+        this._renderForestTreeline(
+          ctx,
+          canvasWidth,
+          screenHorizonY,
+          palette.treeLine ?? "#163b2d",
+          camX * 0.45
+        );
+      }
     }
 
     // 2. World-space ground, river channel, grid, obstacles, and player
@@ -72,6 +85,15 @@ export class EnvironmentRenderer {
 
     if (levelDefinition.naturePark) {
       this.natureParkRenderer.renderGroundAndWater(
+        ctx,
+        levelDefinition,
+        worldHorizonY,
+        worldWidth,
+        worldHeight,
+        animTime
+      );
+    } else if (levelDefinition.industrialZone) {
+      this.industrialRenderer.renderGroundAndWater(
         ctx,
         levelDefinition,
         worldHorizonY,
@@ -494,6 +516,32 @@ export class EnvironmentRenderer {
     ctx.lineTo(width, horizonY);
     ctx.closePath();
     ctx.fill();
+    ctx.restore();
+  }
+
+  _renderIndustrialSkyline(ctx, width, horizonY, color, parallaxX = 0) {
+    ctx.save();
+    ctx.fillStyle = color;
+    const blockSpan = 160;
+    const offset = -(parallaxX % blockSpan);
+    for (let x = offset - blockSpan; x <= width + blockSpan; x += blockSpan) {
+      // Sawtooth factory hall silhouette
+      ctx.beginPath();
+      ctx.moveTo(x, horizonY);
+      ctx.lineTo(x, horizonY - 34);
+      ctx.lineTo(x + 40, horizonY - 52);
+      ctx.lineTo(x + 40, horizonY - 34);
+      ctx.lineTo(x + 82, horizonY - 52);
+      ctx.lineTo(x + 82, horizonY - 28);
+      ctx.lineTo(x + 124, horizonY - 28);
+      ctx.lineTo(x + 124, horizonY);
+      ctx.closePath();
+      ctx.fill();
+
+      // Skyline smokestack pair
+      ctx.fillRect(x + 96, horizonY - 78, 12, 50);
+      ctx.fillRect(x + 132, horizonY - 64, 10, 64);
+    }
     ctx.restore();
   }
 

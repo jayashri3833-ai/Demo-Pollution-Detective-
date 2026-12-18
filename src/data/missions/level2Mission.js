@@ -8,7 +8,7 @@ const baseLevel = LEVELS_DATA[1];
  */
 export const LEVEL_2_MISSION = defineMissionConfig(baseLevel, {
   environment: {
-    weatherNote: "Hazy twilight particulate drift across the industrial edge.",
+    weatherNote: "Hazy industrial smog, active chimneys, drainage outfalls & effluent canal.",
   },
   objectives: [
     { id: "collect-evidence", label: "Gather ash soil, runoff & venting records", type: "collect", required: true },

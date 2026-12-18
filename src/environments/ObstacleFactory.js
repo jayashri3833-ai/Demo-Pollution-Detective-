@@ -29,11 +29,18 @@ export function createBuilding(
   id,
   x,
   y,
-  { width = 180, height = 132, label = "Facility Building", roofColor = "#24473c" } = {}
+  {
+    width = 180,
+    height = 132,
+    label = "Facility Building",
+    roofColor = "#24473c",
+    variant = "standard",
+  } = {}
 ) {
   return Object.freeze({
     id,
     type: "building",
+    variant,
     label,
     roofColor,
     x,
@@ -113,12 +120,13 @@ export function createBridgeRail(
   id,
   x,
   y,
-  { width = 204, height = 16, position = "north", label = "Footbridge Railing" } = {}
+  { width = 204, height = 16, position = "north", variant = "timber", label = "Footbridge Railing" } = {}
 ) {
   return Object.freeze({
     id,
     type: "bridge-rail",
     position,
+    variant,
     label,
     x,
     y,
@@ -130,6 +138,54 @@ export function createBridgeRail(
       y: y + 6,
       width: width - 8,
       height: 14,
+    }),
+  });
+}
+
+export function createChimney(
+  id,
+  x,
+  y,
+  { width = 54, height = 148, label = "Factory Smokestack" } = {}
+) {
+  return Object.freeze({
+    id,
+    type: "chimney",
+    label,
+    x,
+    y,
+    width,
+    height,
+    solid: true,
+    collider: Object.freeze({
+      x: x + 8,
+      y: y + height - 34,
+      width: width - 16,
+      height: 32,
+    }),
+  });
+}
+
+export function createDrainPipe(
+  id,
+  x,
+  y,
+  { width = 76, height = 50, label = "Drainage Pipe" } = {}
+) {
+  return Object.freeze({
+    id,
+    type: "drain-pipe",
+    label,
+    x,
+    y,
+    width,
+    height,
+    solid: true,
+    collider: Object.freeze({
+      x: x + 4,
+      y: y + height - 26,
+      width: width - 8,
+      height: 24,
     }),
   });
 }

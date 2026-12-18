@@ -15,6 +15,12 @@ export class ObstacleRenderer {
       case "wall":
         this._renderWall(ctx, obstacle, palette);
         break;
+      case "chimney":
+        this._renderChimney(ctx, obstacle, palette);
+        break;
+      case "drain-pipe":
+        this._renderDrainPipe(ctx, obstacle, palette);
+        break;
       case "bridge-rail":
         this._renderBridgeRail(ctx, obstacle, palette);
         break;
@@ -130,14 +136,32 @@ export class ObstacleRenderer {
     ctx.fill();
     ctx.stroke();
 
-    // Pitched/overhang roof
+    // Pitched/overhang or sawtooth factory roof
     ctx.fillStyle = building.roofColor ?? "#234a40";
     ctx.strokeStyle = palette.accent;
     ctx.lineWidth = 1.6;
-    ctx.beginPath();
-    ctx.roundRect(x, y, width, roofH, 6);
-    ctx.fill();
-    ctx.stroke();
+    if (building.variant === "factory") {
+      const bayW = width / 3;
+      ctx.beginPath();
+      ctx.moveTo(x, y + roofH);
+      for (let i = 0; i < 3; i += 1) {
+        ctx.lineTo(x + i * bayW + 8, y + 6);
+        ctx.lineTo(x + (i + 1) * bayW, y + 22);
+      }
+      ctx.lineTo(x + width, y + roofH);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Factory hazard stripe over bay doors
+      ctx.fillStyle = "rgba(217, 155, 56, 0.72)";
+      ctx.fillRect(x + width / 2 - 22, y + height - 42, 44, 5);
+    } else {
+      ctx.beginPath();
+      ctx.roundRect(x, y, width, roofH, 6);
+      ctx.fill();
+      ctx.stroke();
+    }
 
     // Door & glowing observation windows
     const doorW = 24;
@@ -190,38 +214,128 @@ export class ObstacleRenderer {
     ctx.restore();
   }
 
+  _renderChimney(ctx, chimney, palette) {
+    const { x, y, width, height } = chimney;
+    const cx = x + width / 2;
+    const baseY = y + height;
+
+    ctx.save();
+    ctx.fillStyle = "rgba(4, 10, 10, 0.48)";
+    ctx.beginPath();
+    ctx.ellipse(cx, baseY - 2, width * 0.52, 9, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Concrete foundation collar
+    ctx.fillStyle = "#364042";
+    ctx.strokeStyle = "#1c2426";
+    ctx.lineWidth = 1.5;
+    ctx.fillRect(x + 8, baseY - 30, width - 16, 28);
+    ctx.strokeRect(x + 8, baseY - 30, width - 16, 28);
+
+    // Tapered brick-and-steel smokestack tower
+    ctx.fillStyle = "#4f3730";
+    ctx.strokeStyle = palette.accent;
+    ctx.lineWidth = 1.3;
+    ctx.beginPath();
+    ctx.moveTo(x + 12, baseY - 28);
+    ctx.lineTo(x + 17, y + 18);
+    ctx.lineTo(x + width - 17, y + 18);
+    ctx.lineTo(x + width - 12, baseY - 28);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Industrial hazard warning rings near top rim
+    ctx.fillStyle = "#d99b38";
+    ctx.fillRect(x + 16, y + 26, width - 32, 7);
+    ctx.fillStyle = "#2b3234";
+    ctx.fillRect(x + 15, y + 14, width - 30, 8);
+
+    // Soot & exhaust smoke puffs rising from chimney top
+    const puffs = [
+      { dx: -4, dy: -6, r: 12, a: 0.34 },
+      { dx: 10, dy: -20, r: 16, a: 0.25 },
+      { dx: 24, dy: -34, r: 20, a: 0.16 },
+    ];
+    for (const puff of puffs) {
+      ctx.fillStyle = `rgba(148, 156, 154, ${puff.a})`;
+      ctx.beginPath();
+      ctx.arc(cx + puff.dx, y + puff.dy, puff.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  _renderDrainPipe(ctx, pipe, palette) {
+    const { x, y, width, height } = pipe;
+    ctx.save();
+    ctx.fillStyle = "rgba(4, 12, 10, 0.45)";
+    ctx.beginPath();
+    ctx.ellipse(x + width / 2, y + height - 2, width * 0.48, 7, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Concrete culvert headwall
+    ctx.fillStyle = "#3a4748";
+    ctx.strokeStyle = "#20292a";
+    ctx.lineWidth = 1.5;
+    ctx.fillRect(x + 4, y + 4, 24, height - 8);
+    ctx.strokeRect(x + 4, y + 4, 24, height - 8);
+
+    // Riveted horizontal cast-iron pipe barrel
+    ctx.fillStyle = "#526366";
+    ctx.strokeStyle = palette.accent;
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.roundRect(x + 20, y + 10, width - 26, height - 20, 4);
+    ctx.fill();
+    ctx.stroke();
+
+    // Dark pipe mouth + toxic green-amber runoff puddle below
+    ctx.fillStyle = "#162120";
+    ctx.beginPath();
+    ctx.ellipse(x + width - 8, y + height / 2, 5, (height - 22) / 2, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = "rgba(130, 168, 72, 0.48)";
+    ctx.beginPath();
+    ctx.ellipse(x + width - 4, y + height - 5, 16, 6, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
   _renderBridgeRail(ctx, rail) {
-    const { x, y, width, height } = rail;
+    const { x, y, width, height, variant } = rail;
+    const isSteel = variant === "steel";
     ctx.save();
     ctx.fillStyle = "rgba(4, 12, 9, 0.35)";
     ctx.fillRect(x + 2, y + height - 3, width - 4, 5);
 
-    // Timber posts along the rail
+    // Posts along the rail
     const postPositions = [x + 6, x + width * 0.34, x + width * 0.66, x + width - 14];
     for (const px of postPositions) {
-      ctx.fillStyle = "#5c3e26";
-      ctx.strokeStyle = "#362214";
+      ctx.fillStyle = isSteel ? "#2f3d42" : "#5c3e26";
+      ctx.strokeStyle = isSteel ? "#161d1f" : "#362214";
       ctx.lineWidth = 1.2;
       ctx.fillRect(px, y, 8, height);
       ctx.strokeRect(px, y, 8, height);
     }
 
-    // Main horizontal cedar top rail
-    ctx.fillStyle = "#8a5f3b";
-    ctx.strokeStyle = "#3d2616";
+    // Horizontal rail bar
+    ctx.fillStyle = isSteel ? "#d99b38" : "#8a5f3b";
+    ctx.strokeStyle = isSteel ? "#282e30" : "#3d2616";
     ctx.lineWidth = 1.4;
     ctx.beginPath();
     ctx.roundRect(x, y + 3, width, 7, 3);
     ctx.fill();
     ctx.stroke();
 
-    // Warm lantern caps at both ends of the footbridge
+    // End beacon / lantern caps
     for (const lx of [x + 10, x + width - 10]) {
-      ctx.fillStyle = "#f2c15a";
+      ctx.fillStyle = isSteel ? "#ffae42" : "#f2c15a";
       ctx.beginPath();
       ctx.arc(lx, y + 1, 4, 0, Math.PI * 2);
       ctx.fill();
-      ctx.fillStyle = "rgba(242, 193, 90, 0.25)";
+      ctx.fillStyle = isSteel ? "rgba(255, 174, 66, 0.25)" : "rgba(242, 193, 90, 0.25)";
       ctx.beginPath();
       ctx.arc(lx, y + 1, 11, 0, Math.PI * 2);
       ctx.fill();

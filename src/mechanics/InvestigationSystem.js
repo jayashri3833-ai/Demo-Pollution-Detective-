@@ -8,8 +8,12 @@ const OBJECT_INSPECTION_TEMPLATES = Object.freeze({
     `Structure (${obj.label}): Service doors locked; exterior drainage channels lead toward the main sector.`,
   wall: (obj) =>
     `Barrier (${obj.label}): Staining along the base indicates prior runoff accumulation along this wall.`,
+  chimney: (obj) =>
+    `Smokestack (${obj.label}): Heavy soot ring along the brickwork; thermal exhaust carries particulates downwind.`,
+  "drain-pipe": (obj) =>
+    `Drainage Culvert (${obj.label}): Riveted industrial discharge pipe leaking murky effluent into the canal.`,
   "bridge-rail": (obj) =>
-    `Footbridge (${obj.label}): Timber crossing spanning Whispering River — notice dyed creek water swirling downstream.`,
+    `Crossing (${obj.label}): Walkway guardrail spanning the waterway — observe contaminated streaks below.`,
   obstacle: (obj) => {
     if (obj.variant === "drums") {
       return `Containers (${obj.label}): Weathered industrial drums — check nearby ground for chemical seepage.`;
