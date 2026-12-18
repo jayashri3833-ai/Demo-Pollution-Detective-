@@ -34,6 +34,7 @@ class DevRequestHandler(http.server.SimpleHTTPRequestHandler):
 class ReusableTCPServer(socketserver.ThreadingMixIn, http.server.HTTPServer):
     allow_reuse_address = True
     daemon_threads = True
+    request_queue_size = 128
 
 
 def create_server(host: str = "127.0.0.1", port: int = 8000, directory: Path = PROJECT_ROOT) -> ReusableTCPServer:

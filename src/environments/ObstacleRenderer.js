@@ -159,6 +159,26 @@ export class ObstacleRenderer {
       // Factory hazard stripe over bay doors
       ctx.fillStyle = "rgba(217, 155, 56, 0.72)";
       ctx.fillRect(x + width / 2 - 22, y + height - 42, 44, 5);
+    } else if (building.variant === "barn") {
+      // Classic pitched gambrel barn roof
+      ctx.beginPath();
+      ctx.moveTo(x - 4, y + roofH);
+      ctx.lineTo(x + width * 0.18, y + 10);
+      ctx.lineTo(x + width / 2, y);
+      ctx.lineTo(x + width * 0.82, y + 10);
+      ctx.lineTo(x + width + 4, y + roofH);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // White timber barn fascia & ridge cap
+      ctx.strokeStyle = "#e8f1e8";
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(x + width * 0.18, y + 12);
+      ctx.lineTo(x + width / 2, y + 2);
+      ctx.lineTo(x + width * 0.82, y + 12);
+      ctx.stroke();
     } else {
       ctx.beginPath();
       ctx.roundRect(x, y, width, roofH, 6);
@@ -167,10 +187,26 @@ export class ObstacleRenderer {
     }
 
     // Door & glowing observation windows
-    const doorW = 24;
-    const doorH = 34;
-    ctx.fillStyle = "#0e211a";
+    const doorW = building.variant === "barn" ? 38 : 24;
+    const doorH = building.variant === "barn" ? 38 : 34;
+    ctx.fillStyle = building.variant === "barn" ? "#5c251d" : "#0e211a";
     ctx.fillRect(x + width / 2 - doorW / 2, y + height - doorH - 2, doorW, doorH);
+    if (building.variant === "barn") {
+      // Cross-braced white barn doors
+      ctx.strokeStyle = "#e8f1e8";
+      ctx.lineWidth = 1.4;
+      const dx = x + width / 2 - doorW / 2;
+      const dy = y + height - doorH - 2;
+      ctx.strokeRect(dx, dy, doorW, doorH);
+      ctx.beginPath();
+      ctx.moveTo(dx, dy);
+      ctx.lineTo(dx + doorW, dy + doorH);
+      ctx.moveTo(dx + doorW, dy);
+      ctx.lineTo(dx, dy + doorH);
+      ctx.moveTo(x + width / 2, dy);
+      ctx.lineTo(x + width / 2, dy + doorH);
+      ctx.stroke();
+    }
 
     ctx.fillStyle = "#89c2d9";
     ctx.globalAlpha = 0.72;
@@ -185,6 +221,15 @@ export class ObstacleRenderer {
       ctx.globalAlpha = 1;
       ctx.fillStyle = "#2b5968";
       ctx.fillRect(x + 12, wallY + wallH - 38, width - 24, 7);
+    } else if (building.variant === "pump-shed") {
+      // Agricultural pump manifold & valve gauge windows
+      ctx.fillStyle = "#a3d9a5";
+      ctx.fillRect(x + 18, wallY + 16, 22, 18);
+      ctx.fillRect(x + width - 40, wallY + 16, 22, 18);
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = "#7a8c89";
+      ctx.fillRect(x + 12, y + height - 22, 20, 8);
+      ctx.fillRect(x + width - 32, y + height - 22, 20, 8);
     } else {
       ctx.fillRect(x + 20, wallY + 18, 28, 20);
       ctx.fillRect(x + width - 48, wallY + 18, 28, 20);
@@ -468,6 +513,37 @@ export class ObstacleRenderer {
       ctx.stroke();
       ctx.fillStyle = "#a3d9a5";
       ctx.fillRect(x + 12, y + 8, width - 24, 14);
+    } else if (variant === "haybale") {
+      // Golden cylindrical & stacked straw haybales
+      ctx.fillStyle = "#b58b38";
+      ctx.strokeStyle = "#5c4218";
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.roundRect(x + 4, y + 10, width - 8, height - 12, 8);
+      ctx.fill();
+      ctx.stroke();
+      ctx.strokeStyle = "#d9b45a";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(x + 14, y + 13);
+      ctx.lineTo(x + 14, y + height - 4);
+      ctx.moveTo(x + width - 14, y + 13);
+      ctx.lineTo(x + width - 14, y + height - 4);
+      ctx.stroke();
+    } else if (variant === "tank") {
+      // Cylindrical liquid agricultural fertilizer tank on cradle legs
+      ctx.fillStyle = "#2b3836";
+      ctx.fillRect(x + 10, y + height - 14, 7, 12);
+      ctx.fillRect(x + width - 17, y + height - 14, 7, 12);
+      ctx.fillStyle = "#c9d4d2";
+      ctx.strokeStyle = palette.accent;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.roundRect(x + 6, y + 6, width - 12, height - 16, 10);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = "#52b788";
+      ctx.fillRect(x + 10, y + Math.round(height * 0.42), width - 20, 5);
     } else if (variant === "park-bench") {
       ctx.fillStyle = "#3b4744";
       ctx.fillRect(x + 8, y + height - 12, 6, 10);

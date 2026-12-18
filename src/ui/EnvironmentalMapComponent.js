@@ -158,16 +158,46 @@ export class EnvironmentalMapComponent {
     ctx.fillStyle = "rgba(44, 125, 160, 0.35)";
     ctx.fillRect(0, horizonY + 18 * sy, width, 44 * sy);
 
-    const channelData = snapshot.naturePark ?? snapshot.industrialZone ?? snapshot.urbanZone;
+    if (snapshot.agriculturalZone) {
+      ctx.save();
+      for (const plot of snapshot.agriculturalZone.cropPlots ?? []) {
+        ctx.fillStyle = plot.crop === "wheat" ? "rgba(180, 152, 68, 0.34)" : "rgba(62, 134, 74, 0.36)";
+        ctx.strokeStyle = "rgba(116, 198, 157, 0.32)";
+        ctx.lineWidth = 1;
+        ctx.fillRect(plot.x * sx, plot.y * sy, plot.w * sx, plot.h * sy);
+        ctx.strokeRect(plot.x * sx, plot.y * sy, plot.w * sx, plot.h * sy);
+      }
+      for (const ch of snapshot.agriculturalZone.irrigationChannels ?? []) {
+        if (!ch.points?.length) continue;
+        ctx.strokeStyle = ch.contaminated !== false ? "rgba(128, 208, 96, 0.72)" : "rgba(86, 194, 214, 0.65)";
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ch.points.forEach((pt, idx) => {
+          if (idx === 0) ctx.moveTo(pt.x * sx, pt.y * sy);
+          else ctx.lineTo(pt.x * sx, pt.y * sy);
+        });
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    const channelData =
+      snapshot.naturePark ??
+      snapshot.industrialZone ??
+      snapshot.urbanZone ??
+      snapshot.agriculturalZone;
     const isIndustrialMap = Boolean(snapshot.industrialZone);
     const isUrbanMap = Boolean(snapshot.urbanZone);
+    const isFarmMap = Boolean(snapshot.agriculturalZone);
     if (channelData?.riverPoints?.length) {
       ctx.save();
       ctx.strokeStyle = isIndustrialMap
         ? "rgba(124, 148, 72, 0.65)"
         : isUrbanMap
           ? "rgba(43, 140, 145, 0.65)"
-          : "rgba(56, 166, 201, 0.65)";
+          : isFarmMap
+            ? "rgba(56, 158, 132, 0.68)"
+            : "rgba(56, 166, 201, 0.65)";
       ctx.lineWidth = Math.max(8, 86 * sx);
       ctx.lineCap = "round";
       ctx.lineJoin = "round";

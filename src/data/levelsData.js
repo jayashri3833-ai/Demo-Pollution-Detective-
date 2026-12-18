@@ -693,15 +693,139 @@ export const LEVELS_DATA = Object.freeze([
       waterTint: "#2d7a6e",
       accent: "#74c69d",
     },
+    agriculturalZone: Object.freeze({
+      riverPoints: Object.freeze([
+        { x: 1465, y: 430 },
+        { x: 1482, y: 575 },
+        { x: 1490, y: 680 },
+        { x: 1498, y: 810 },
+        { x: 1510, y: 970 },
+      ]),
+      bridge: Object.freeze({
+        x: 1384,
+        y: 632,
+        width: 204,
+        height: 96,
+      }),
+      pastures: Object.freeze([
+        { x: 340, y: 640, radius: 260 },
+        { x: 980, y: 660, radius: 280 },
+        { x: 1940, y: 680, radius: 280 },
+      ]),
+      farmPaths: Object.freeze([
+        Object.freeze({
+          width: 54,
+          points: Object.freeze([
+            { x: 120, y: 560 },
+            { x: 480, y: 565 },
+            { x: 885, y: 615 },
+            { x: 1384, y: 676 },
+            { x: 1588, y: 676 },
+            { x: 1940, y: 680 },
+            { x: 2260, y: 710 },
+          ]),
+        }),
+        Object.freeze({
+          width: 42,
+          points: Object.freeze([
+            { x: 885, y: 575 },
+            { x: 885, y: 615 },
+            { x: 1120, y: 745 },
+          ]),
+        }),
+      ]),
+      cropPlots: Object.freeze([
+        Object.freeze({ x: 110, y: 680, w: 340, h: 125, crop: "corn" }),
+        Object.freeze({ x: 465, y: 700, w: 385, h: 115, crop: "greens" }),
+        Object.freeze({ x: 1645, y: 710, w: 410, h: 140, crop: "wheat" }),
+        Object.freeze({ x: 1835, y: 470, w: 195, h: 120, crop: "wheat" }),
+      ]),
+      irrigationChannels: Object.freeze([
+        Object.freeze({
+          contaminated: true,
+          width: 20,
+          points: Object.freeze([
+            { x: 260, y: 575 },
+            { x: 560, y: 575 },
+            { x: 890, y: 585 },
+            { x: 1210, y: 665 },
+            { x: 1440, y: 665 },
+          ]),
+        }),
+        Object.freeze({
+          contaminated: true,
+          width: 20,
+          points: Object.freeze([
+            { x: 1525, y: 645 },
+            { x: 1710, y: 645 },
+            { x: 1950, y: 695 },
+            { x: 2180, y: 735 },
+          ]),
+        }),
+        Object.freeze({
+          contaminated: false,
+          width: 16,
+          points: Object.freeze([
+            { x: 180, y: 830 },
+            { x: 440, y: 848 },
+            { x: 720, y: 848 },
+          ]),
+        }),
+      ]),
+    }),
     obstacles: [
       createTree("l4-tree-1", 340, 425, { label: "Orchard Pine" }),
       createWall("l4-wall-1", 510, 610, { width: 200, label: "Irrigation Culvert" }),
-      createBuilding("l4-bldg-1", 790, 435, { width: 200, label: "Fertilizer Barn" }),
+      createBuilding("l4-bldg-1", 790, 435, {
+        width: 205,
+        height: 138,
+        variant: "barn",
+        roofColor: "#7c3329",
+        label: "Fertilizer Barn",
+      }),
+      createObstacle("l4-obs-3", 1008, 495, { variant: "tank", label: "Liquid Fertilizer Tank" }),
       createObstacle("l4-obs-1", 1090, 680, { variant: "crates", label: "Pesticide Pallets" }),
-      createTree("l4-tree-2", 1320, 440, { label: "Meadow Grove" }),
-      createBuilding("l4-bldg-2", 1620, 465, { label: "Pump Shed" }),
+      createTree("l4-tree-2", 1305, 440, { variant: "oak", label: "Meadow Grove" }),
+      createWaterBarrier("l4-river-n", 1436, 474, {
+        width: 92,
+        height: 158,
+        label: "Greenfield River North",
+      }),
+      createWaterBarrier("l4-river-s", 1450, 734, {
+        width: 96,
+        height: 222,
+        label: "Greenfield River South",
+      }),
+      createBridgeRail("l4-bridge-n", 1384, 626, {
+        width: 204,
+        position: "north",
+        variant: "timber",
+        label: "North Farm Bridge Rail",
+      }),
+      createBridgeRail("l4-bridge-s", 1384, 718, {
+        width: 204,
+        position: "south",
+        variant: "timber",
+        label: "South Farm Bridge Rail",
+      }),
+      createBuilding("l4-bldg-2", 1620, 465, {
+        width: 185,
+        height: 130,
+        variant: "pump-shed",
+        roofColor: "#335c4d",
+        label: "Pump Shed",
+      }),
       createObstacle("l4-obs-2", 1920, 620, { variant: "boulder", label: "Field Boulder" }),
-      createTree("l4-tree-3", 2220, 480, { label: "Valley Edge" }),
+      createBuilding("l4-bldg-3", 2055, 445, {
+        width: 175,
+        height: 136,
+        variant: "barn",
+        roofColor: "#63462c",
+        label: "Grain Silo & Co-op",
+      }),
+      createTree("l4-tree-3", 2245, 480, { label: "Valley Edge" }),
+      createTree("l4-tree-4", 195, 765, { variant: "oak", label: "South Orchard Tree" }),
+      createObstacle("l4-obs-4", 610, 815, { variant: "haybale", label: "Straw Haybales" }),
     ],
     investigationPoints: [
       createInvestigationPoint("l4-pt-1", 280, 610, {

@@ -196,6 +196,7 @@ export class ExplorationSystem {
       naturePark: (level ?? this._levelMeta)?.naturePark ?? null,
       industrialZone: (level ?? this._levelMeta)?.industrialZone ?? null,
       urbanZone: (level ?? this._levelMeta)?.urbanZone ?? null,
+      agriculturalZone: (level ?? this._levelMeta)?.agriculturalZone ?? null,
       drainageNetwork: drainageNetwork ?? this._lastDrainage ?? null,
     };
   }

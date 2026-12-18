@@ -1,5 +1,6 @@
 import { GAME_CONFIG } from "../core/config.js";
 import { BRAND_THEME } from "../core/theme.js";
+import { AgriculturalRenderer } from "./AgriculturalRenderer.js";
 import { IndustrialRenderer } from "./IndustrialRenderer.js";
 import { NatureParkRenderer } from "./NatureParkRenderer.js";
 import { ObstacleRenderer } from "./ObstacleRenderer.js";
@@ -15,11 +16,13 @@ export class EnvironmentRenderer {
     natureParkRenderer = new NatureParkRenderer(),
     industrialRenderer = new IndustrialRenderer(),
     urbanRenderer = new UrbanRenderer(),
+    agriculturalRenderer = new AgriculturalRenderer(),
   } = {}) {
     this.obstacleRenderer = obstacleRenderer;
     this.natureParkRenderer = natureParkRenderer;
     this.industrialRenderer = industrialRenderer;
     this.urbanRenderer = urbanRenderer;
+    this.agriculturalRenderer = agriculturalRenderer;
   }
 
   render(
@@ -78,6 +81,14 @@ export class EnvironmentRenderer {
           palette.treeLine ?? "#17323c",
           camX * 0.45
         );
+      } else if (levelDefinition.agriculturalZone) {
+        this._renderValleyHorizon(
+          ctx,
+          canvasWidth,
+          screenHorizonY,
+          palette.treeLine ?? "#1b4a33",
+          camX * 0.4
+        );
       } else {
         this._renderForestTreeline(
           ctx,
@@ -122,6 +133,15 @@ export class EnvironmentRenderer {
         worldHeight,
         animTime,
         explorationSnapshot?.drainageNetwork ?? null
+      );
+    } else if (levelDefinition.agriculturalZone) {
+      this.agriculturalRenderer.renderGroundAndWater(
+        ctx,
+        levelDefinition,
+        worldHorizonY,
+        worldWidth,
+        worldHeight,
+        animTime
       );
     } else {
       const groundGradient = ctx.createLinearGradient(0, worldHorizonY, 0, worldHeight);
@@ -588,6 +608,39 @@ export class EnvironmentRenderer {
           }
         }
       }
+    }
+    ctx.restore();
+  }
+
+  _renderValleyHorizon(ctx, width, horizonY, color, parallaxX = 0) {
+    ctx.save();
+    const span = 280;
+    const offset = -(parallaxX % span);
+    for (let ox = offset - span; ox <= width + span; ox += span) {
+      // Rolling orchard hills
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.moveTo(ox, horizonY);
+      ctx.quadraticCurveTo(ox + span * 0.5, horizonY - 46, ox + span, horizonY);
+      ctx.closePath();
+      ctx.fill();
+
+      // Distant farm silo & barn ridge silhouette
+      ctx.fillStyle = "rgba(18, 52, 34, 0.9)";
+      ctx.fillRect(ox + 92, horizonY - 44, 14, 44);
+      ctx.beginPath();
+      ctx.arc(ox + 99, horizonY - 44, 7, Math.PI, 0);
+      ctx.fill();
+      ctx.fillRect(ox + 110, horizonY - 26, 32, 26);
+
+      // Distant farm windmill tower
+      ctx.strokeStyle = "rgba(149, 213, 178, 0.25)";
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(ox + 216, horizonY);
+      ctx.lineTo(ox + 224, horizonY - 42);
+      ctx.lineTo(ox + 232, horizonY);
+      ctx.stroke();
     }
     ctx.restore();
   }
