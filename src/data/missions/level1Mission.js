@@ -8,7 +8,7 @@ const baseLevel = LEVELS_DATA[0];
  */
 export const LEVEL_1_MISSION = defineMissionConfig(baseLevel, {
   environment: {
-    weatherNote: "Calm morning mist along the Whispering Creek riverbank.",
+    weatherNote: "Sunlit morning mist across Whispering Creek Nature Park, stone trails & timber footbridge.",
   },
   objectives: [
     { id: "collect-evidence", label: "Collect creek samples & valve logs", type: "collect", required: true },

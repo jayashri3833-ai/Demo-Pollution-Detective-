@@ -1,7 +1,7 @@
 import { BRAND_THEME } from "../core/theme.js";
 
 /**
- * Pure Canvas 2D renderer for trees, buildings, walls, and environmental obstacles.
+ * Pure Canvas 2D renderer for trees, buildings, walls, bridge rails, rocks, and park props.
  */
 export class ObstacleRenderer {
   render(ctx, obstacle, palette) {
@@ -15,6 +15,11 @@ export class ObstacleRenderer {
       case "wall":
         this._renderWall(ctx, obstacle, palette);
         break;
+      case "bridge-rail":
+        this._renderBridgeRail(ctx, obstacle, palette);
+        break;
+      case "water-barrier":
+        break;
       default:
         this._renderPropObstacle(ctx, obstacle, palette);
         break;
@@ -24,23 +29,71 @@ export class ObstacleRenderer {
   _renderTree(ctx, tree, palette) {
     const cx = tree.x + tree.width / 2;
     const baseY = tree.y + tree.height;
+    const scale = tree.width / 76;
 
     ctx.save();
-    // Shadow
-    ctx.fillStyle = "rgba(4, 12, 9, 0.42)";
+    // Soft canopy cast shadow
+    ctx.fillStyle = "rgba(4, 14, 10, 0.4)";
     ctx.beginPath();
-    ctx.ellipse(cx, baseY - 2, 26, 9, 0, 0, Math.PI * 2);
+    ctx.ellipse(cx, baseY - 2, 28 * scale, 10 * scale, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // Trunk
-    ctx.fillStyle = "#4b3627";
-    ctx.fillRect(cx - 7, baseY - 36, 14, 34);
+    // Trunk & root flare
+    ctx.fillStyle = "#4d3524";
+    ctx.fillRect(cx - 7 * scale, baseY - 38 * scale, 14 * scale, 36 * scale);
+    ctx.fillStyle = "#694932";
+    ctx.fillRect(cx - 4 * scale, baseY - 36 * scale, 4 * scale, 32 * scale);
 
-    // Layered pine/canopy tiers
+    if (tree.variant === "oak") {
+      const lobes = [
+        { dx: -16 * scale, dy: -66 * scale, rx: 22 * scale, ry: 20 * scale, color: "#1c573c" },
+        { dx: 16 * scale, dy: -64 * scale, rx: 21 * scale, ry: 19 * scale, color: "#1b5239" },
+        { dx: 0, dy: -82 * scale, rx: 25 * scale, ry: 22 * scale, color: "#287350" },
+        { dx: -6 * scale, dy: -87 * scale, rx: 14 * scale, ry: 12 * scale, color: "#449b6c" },
+      ];
+      for (const lobe of lobes) {
+        ctx.fillStyle = lobe.color;
+        ctx.strokeStyle = "rgba(149, 213, 178, 0.32)";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.ellipse(cx + lobe.dx, baseY + lobe.dy, lobe.rx, lobe.ry, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      }
+      ctx.restore();
+      return;
+    }
+
+    if (tree.variant === "willow") {
+      ctx.fillStyle = "#266850";
+      ctx.beginPath();
+      ctx.ellipse(cx, baseY - 76 * scale, 30 * scale, 22 * scale, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Cascading willow fronds
+      ctx.strokeStyle = "#52a881";
+      ctx.lineWidth = 2.4 * scale;
+      for (let i = -3; i <= 3; i += 1) {
+        const fx = cx + i * 7.5 * scale;
+        const drop = (32 + (2 - Math.abs(i)) * 6) * scale;
+        ctx.beginPath();
+        ctx.moveTo(fx, baseY - 82 * scale);
+        ctx.quadraticCurveTo(fx + i * 2, baseY - 58 * scale, fx + i * 1.4, baseY - 78 * scale + drop);
+        ctx.stroke();
+      }
+      ctx.fillStyle = "#6bc497";
+      ctx.beginPath();
+      ctx.ellipse(cx - 5 * scale, baseY - 86 * scale, 15 * scale, 10 * scale, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+      return;
+    }
+
+    // Pine conifer tiers
     const tiers = [
-      { topY: tree.y + 34, halfW: 34, h: 46, color: "#174231" },
-      { topY: tree.y + 16, halfW: 27, h: 40, color: "#1f5941" },
-      { topY: tree.y, halfW: 20, h: 34, color: "#2d7354" },
+      { topY: tree.y + 34 * scale, halfW: 34 * scale, h: 46 * scale, color: "#174634" },
+      { topY: tree.y + 16 * scale, halfW: 27 * scale, h: 40 * scale, color: "#1f5c43" },
+      { topY: tree.y, halfW: 20 * scale, h: 34 * scale, color: "#2d7a59" },
     ];
     for (const tier of tiers) {
       ctx.fillStyle = tier.color;
@@ -137,10 +190,49 @@ export class ObstacleRenderer {
     ctx.restore();
   }
 
+  _renderBridgeRail(ctx, rail) {
+    const { x, y, width, height } = rail;
+    ctx.save();
+    ctx.fillStyle = "rgba(4, 12, 9, 0.35)";
+    ctx.fillRect(x + 2, y + height - 3, width - 4, 5);
+
+    // Timber posts along the rail
+    const postPositions = [x + 6, x + width * 0.34, x + width * 0.66, x + width - 14];
+    for (const px of postPositions) {
+      ctx.fillStyle = "#5c3e26";
+      ctx.strokeStyle = "#362214";
+      ctx.lineWidth = 1.2;
+      ctx.fillRect(px, y, 8, height);
+      ctx.strokeRect(px, y, 8, height);
+    }
+
+    // Main horizontal cedar top rail
+    ctx.fillStyle = "#8a5f3b";
+    ctx.strokeStyle = "#3d2616";
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.roundRect(x, y + 3, width, 7, 3);
+    ctx.fill();
+    ctx.stroke();
+
+    // Warm lantern caps at both ends of the footbridge
+    for (const lx of [x + 10, x + width - 10]) {
+      ctx.fillStyle = "#f2c15a";
+      ctx.beginPath();
+      ctx.arc(lx, y + 1, 4, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "rgba(242, 193, 90, 0.25)";
+      ctx.beginPath();
+      ctx.arc(lx, y + 1, 11, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
   _renderPropObstacle(ctx, obs, palette) {
     const { x, y, width, height, variant } = obs;
     ctx.save();
-    ctx.fillStyle = "rgba(4, 12, 9, 0.42)";
+    ctx.fillStyle = "rgba(4, 12, 9, 0.4)";
     ctx.beginPath();
     ctx.ellipse(x + width / 2, y + height - 2, width * 0.48, 7, 0, 0, Math.PI * 2);
     ctx.fill();
@@ -156,13 +248,70 @@ export class ObstacleRenderer {
         ctx.roundRect(dx, y + 4, drumW, height - 6, 5);
         ctx.fill();
         ctx.stroke();
+        ctx.fillStyle = "rgba(232, 93, 74, 0.72)";
+        ctx.fillRect(dx + 3, y + Math.round(height * 0.42), drumW - 6, 5);
       }
-    } else if (variant === "boulder") {
-      ctx.fillStyle = "#2b423a";
-      ctx.strokeStyle = palette.accent;
+    } else if (variant === "boulder" || variant === "mossy-rock" || variant === "rock-cluster") {
+      // Faceted granite boulder base
+      const cx = x + width / 2;
+      const cy = y + height / 2;
+      ctx.fillStyle = "#485956";
+      ctx.strokeStyle = "#263330";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(x + 4, y + height - 5);
+      ctx.lineTo(x + 9, y + height * 0.36);
+      ctx.lineTo(cx - 6, y + 4);
+      ctx.lineTo(x + width - 10, y + height * 0.25);
+      ctx.lineTo(x + width - 3, y + height - 6);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Sunlit upper facet
+      ctx.fillStyle = "#6c827d";
+      ctx.beginPath();
+      ctx.moveTo(x + 11, y + height * 0.38);
+      ctx.lineTo(cx - 5, y + 6);
+      ctx.lineTo(x + width - 12, y + height * 0.28);
+      ctx.lineTo(cx + 4, y + height * 0.56);
+      ctx.closePath();
+      ctx.fill();
+
+      if (variant === "mossy-rock" || variant === "rock-cluster") {
+        ctx.fillStyle = "#3f8c58";
+        ctx.beginPath();
+        ctx.ellipse(cx - 4, y + height * 0.26, width * 0.26, height * 0.14, -0.18, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      if (variant === "rock-cluster") {
+        ctx.fillStyle = "#546763";
+        ctx.beginPath();
+        ctx.ellipse(x + width - 10, y + height - 7, 11, 7, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    } else if (variant === "signpost") {
+      ctx.fillStyle = "#593b25";
+      ctx.fillRect(x + width / 2 - 4, y + 18, 8, height - 20);
+      ctx.fillStyle = "#7a5333";
+      ctx.strokeStyle = "#382313";
       ctx.lineWidth = 1.4;
       ctx.beginPath();
-      ctx.ellipse(x + width / 2, y + height / 2, width / 2 - 2, height / 2 - 3, 0, 0, Math.PI * 2);
+      ctx.roundRect(x + 6, y + 2, width - 12, 26, 4);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = "#a3d9a5";
+      ctx.fillRect(x + 12, y + 8, width - 24, 14);
+    } else if (variant === "park-bench") {
+      ctx.fillStyle = "#3b4744";
+      ctx.fillRect(x + 8, y + height - 12, 6, 10);
+      ctx.fillRect(x + width - 14, y + height - 12, 6, 10);
+      ctx.fillStyle = "#8c613b";
+      ctx.strokeStyle = "#422a16";
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.roundRect(x + 4, y + 10, width - 8, 12, 3);
+      ctx.roundRect(x + 2, y + 24, width - 4, 10, 3);
       ctx.fill();
       ctx.stroke();
     } else {

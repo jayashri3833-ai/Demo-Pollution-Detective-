@@ -1,11 +1,11 @@
 /**
- * Declarative factory helpers for world obstacles (trees, buildings, walls, props).
+ * Declarative factory helpers for world obstacles (trees, buildings, walls, bridges, rocks, props).
  * Computes consistent 2.5D ground-foot colliders without duplicating geometry math.
  */
 
-export function createTree(id, x, y, { variant = "pine", label = "Forest Tree" } = {}) {
-  const width = 76;
-  const height = 112;
+export function createTree(id, x, y, { variant = "pine", label = "Forest Tree", scale = 1 } = {}) {
+  const width = Math.round(76 * scale);
+  const height = Math.round(112 * scale);
   return Object.freeze({
     id,
     type: "tree",
@@ -17,10 +17,10 @@ export function createTree(id, x, y, { variant = "pine", label = "Forest Tree" }
     height,
     solid: true,
     collider: Object.freeze({
-      x: x + 22,
-      y: y + height - 26,
-      width: 32,
-      height: 24,
+      x: x + Math.round(22 * scale),
+      y: y + height - Math.round(26 * scale),
+      width: Math.max(20, Math.round(32 * scale)),
+      height: Math.max(16, Math.round(24 * scale)),
     }),
   });
 }
@@ -96,6 +96,64 @@ export function createObstacle(
       y: y + height - 24,
       width: width - 8,
       height: 22,
+    }),
+  });
+}
+
+export function createRock(
+  id,
+  x,
+  y,
+  { width = 68, height = 46, variant = "mossy-rock", label = "Park Rock" } = {}
+) {
+  return createObstacle(id, x, y, { width, height, variant, label });
+}
+
+export function createBridgeRail(
+  id,
+  x,
+  y,
+  { width = 204, height = 16, position = "north", label = "Footbridge Railing" } = {}
+) {
+  return Object.freeze({
+    id,
+    type: "bridge-rail",
+    position,
+    label,
+    x,
+    y,
+    width,
+    height,
+    solid: true,
+    collider: Object.freeze({
+      x: x + 4,
+      y: y + 6,
+      width: width - 8,
+      height: 14,
+    }),
+  });
+}
+
+export function createWaterBarrier(
+  id,
+  x,
+  y,
+  { width = 96, height = 140, label = "Deep Creek Channel" } = {}
+) {
+  return Object.freeze({
+    id,
+    type: "water-barrier",
+    label,
+    x,
+    y,
+    width,
+    height,
+    solid: true,
+    collider: Object.freeze({
+      x,
+      y,
+      width,
+      height,
     }),
   });
 }

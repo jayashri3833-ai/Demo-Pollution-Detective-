@@ -158,6 +158,30 @@ export class EnvironmentalMapComponent {
     ctx.fillStyle = "rgba(44, 125, 160, 0.35)";
     ctx.fillRect(0, horizonY + 18 * sy, width, 44 * sy);
 
+    if (snapshot.naturePark?.riverPoints?.length) {
+      ctx.save();
+      ctx.strokeStyle = "rgba(56, 166, 201, 0.65)";
+      ctx.lineWidth = Math.max(8, 86 * sx);
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      ctx.beginPath();
+      snapshot.naturePark.riverPoints.forEach((pt, idx) => {
+        if (idx === 0) ctx.moveTo(pt.x * sx, pt.y * sy);
+        else ctx.lineTo(pt.x * sx, pt.y * sy);
+      });
+      ctx.stroke();
+
+      const b = snapshot.naturePark.bridge;
+      if (b) {
+        ctx.fillStyle = "#b07d4f";
+        ctx.strokeStyle = "#f2c15a";
+        ctx.lineWidth = 1.2;
+        ctx.fillRect(b.x * sx, b.y * sy, Math.max(10, b.width * sx), Math.max(6, b.height * sy));
+        ctx.strokeRect(b.x * sx, b.y * sy, Math.max(10, b.width * sx), Math.max(6, b.height * sy));
+      }
+      ctx.restore();
+    }
+
     // Discovered vs undiscovered sector grid
     const cellW = snapshot.cellSize * sx;
     const cellH = snapshot.cellSize * sy;
@@ -179,8 +203,9 @@ export class EnvironmentalMapComponent {
       }
     }
 
-    // Discovered obstacles (trees, buildings, walls, props)
+    // Discovered obstacles (trees, buildings, walls, rocks, props)
     for (const obs of snapshot.obstacles) {
+      if (obs.type === "water-barrier" || obs.type === "bridge-rail") continue;
       if (this._filters.fog && !obs.discovered) continue;
       ctx.fillStyle =
         obs.type === "building"

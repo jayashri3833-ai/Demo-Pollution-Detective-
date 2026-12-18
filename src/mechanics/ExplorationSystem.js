@@ -191,6 +191,7 @@ export class ExplorationSystem {
       levelTitle: (level ?? this._levelMeta)?.title ?? "",
       levelNumber: (level ?? this._levelMeta)?.number ?? 1,
       accentColor: (level ?? this._levelMeta)?.palette?.accent ?? "#61a5c2",
+      naturePark: (level ?? this._levelMeta)?.naturePark ?? null,
     };
   }
 

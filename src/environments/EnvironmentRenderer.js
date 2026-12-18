@@ -1,5 +1,6 @@
 import { GAME_CONFIG } from "../core/config.js";
 import { BRAND_THEME } from "../core/theme.js";
+import { NatureParkRenderer } from "./NatureParkRenderer.js";
 import { ObstacleRenderer } from "./ObstacleRenderer.js";
 
 /**
@@ -7,8 +8,12 @@ import { ObstacleRenderer } from "./ObstacleRenderer.js";
  * parallax scenery, Y-sorted obstacles, and fixed screen-space dossier plaques.
  */
 export class EnvironmentRenderer {
-  constructor({ obstacleRenderer = new ObstacleRenderer() } = {}) {
+  constructor({
+    obstacleRenderer = new ObstacleRenderer(),
+    natureParkRenderer = new NatureParkRenderer(),
+  } = {}) {
     this.obstacleRenderer = obstacleRenderer;
+    this.natureParkRenderer = natureParkRenderer;
   }
 
   render(
@@ -65,13 +70,25 @@ export class EnvironmentRenderer {
       camera.applyTransform(ctx);
     }
 
-    const groundGradient = ctx.createLinearGradient(0, worldHorizonY, 0, worldHeight);
-    groundGradient.addColorStop(0, palette.ground);
-    groundGradient.addColorStop(1, BRAND_THEME.palette.canopyBlack);
-    ctx.fillStyle = groundGradient;
-    ctx.fillRect(0, worldHorizonY, worldWidth, worldHeight - worldHorizonY);
+    if (levelDefinition.naturePark) {
+      this.natureParkRenderer.renderGroundAndWater(
+        ctx,
+        levelDefinition,
+        worldHorizonY,
+        worldWidth,
+        worldHeight,
+        animTime
+      );
+    } else {
+      const groundGradient = ctx.createLinearGradient(0, worldHorizonY, 0, worldHeight);
+      groundGradient.addColorStop(0, palette.ground);
+      groundGradient.addColorStop(1, BRAND_THEME.palette.canopyBlack);
+      ctx.fillStyle = groundGradient;
+      ctx.fillRect(0, worldHorizonY, worldWidth, worldHeight - worldHorizonY);
 
-    this._renderWaterChannel(ctx, worldWidth, worldHorizonY, palette, animTime);
+      this._renderWaterChannel(ctx, worldWidth, worldHorizonY, palette, animTime);
+      this._renderSurveyGrid(ctx, worldWidth, worldHeight);
+    }
 
     ctx.strokeStyle = palette.accent;
     ctx.lineWidth = 2;
@@ -80,7 +97,6 @@ export class EnvironmentRenderer {
     ctx.lineTo(worldWidth, worldHorizonY);
     ctx.stroke();
 
-    this._renderSurveyGrid(ctx, worldWidth, worldHeight);
     this._renderWorldBoundaryMarkers(ctx, levelDefinition.bounds, palette);
     this._renderPollutionZones(ctx, explorationSnapshot?.pollutionZones ?? levelDefinition.pollutionZones ?? [], animTime);
     this._renderPollutionTrails(ctx, traceSnapshot?.trails ?? levelDefinition.pollutionTrails ?? [], animTime);
