@@ -190,6 +190,30 @@ export function createDrainPipe(
   });
 }
 
+export function createManhole(
+  id,
+  x,
+  y,
+  { width = 36, height = 22, label = "Storm Sewer Manhole" } = {}
+) {
+  return Object.freeze({
+    id,
+    type: "manhole",
+    label,
+    x,
+    y,
+    width,
+    height,
+    solid: false,
+    collider: Object.freeze({
+      x,
+      y,
+      width,
+      height,
+    }),
+  });
+}
+
 export function createWaterBarrier(
   id,
   x,

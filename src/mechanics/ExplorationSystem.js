@@ -193,6 +193,7 @@ export class ExplorationSystem {
       accentColor: (level ?? this._levelMeta)?.palette?.accent ?? "#61a5c2",
       naturePark: (level ?? this._levelMeta)?.naturePark ?? null,
       industrialZone: (level ?? this._levelMeta)?.industrialZone ?? null,
+      urbanZone: (level ?? this._levelMeta)?.urbanZone ?? null,
     };
   }
 

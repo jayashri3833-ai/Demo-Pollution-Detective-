@@ -158,13 +158,16 @@ export class EnvironmentalMapComponent {
     ctx.fillStyle = "rgba(44, 125, 160, 0.35)";
     ctx.fillRect(0, horizonY + 18 * sy, width, 44 * sy);
 
-    const channelData = snapshot.naturePark ?? snapshot.industrialZone;
+    const channelData = snapshot.naturePark ?? snapshot.industrialZone ?? snapshot.urbanZone;
     const isIndustrialMap = Boolean(snapshot.industrialZone);
+    const isUrbanMap = Boolean(snapshot.urbanZone);
     if (channelData?.riverPoints?.length) {
       ctx.save();
       ctx.strokeStyle = isIndustrialMap
         ? "rgba(124, 148, 72, 0.65)"
-        : "rgba(56, 166, 201, 0.65)";
+        : isUrbanMap
+          ? "rgba(43, 140, 145, 0.65)"
+          : "rgba(56, 166, 201, 0.65)";
       ctx.lineWidth = Math.max(8, 86 * sx);
       ctx.lineCap = "round";
       ctx.lineJoin = "round";
@@ -177,8 +180,8 @@ export class EnvironmentalMapComponent {
 
       const b = channelData.bridge;
       if (b) {
-        ctx.fillStyle = isIndustrialMap ? "#5b6a6e" : "#b07d4f";
-        ctx.strokeStyle = isIndustrialMap ? "#d99b38" : "#f2c15a";
+        ctx.fillStyle = isIndustrialMap ? "#5b6a6e" : isUrbanMap ? "#3f535e" : "#b07d4f";
+        ctx.strokeStyle = isIndustrialMap ? "#d99b38" : isUrbanMap ? "#52b788" : "#f2c15a";
         ctx.lineWidth = 1.2;
         ctx.fillRect(b.x * sx, b.y * sy, Math.max(10, b.width * sx), Math.max(6, b.height * sy));
         ctx.strokeRect(b.x * sx, b.y * sy, Math.max(10, b.width * sx), Math.max(6, b.height * sy));
@@ -218,7 +221,9 @@ export class EnvironmentalMapComponent {
             ? "#8c5442"
             : obs.type === "drain-pipe"
               ? "#6f8f54"
-              : obs.type === "wall"
+              : obs.type === "manhole"
+                ? "#52b788"
+                : obs.type === "wall"
                 ? "#4b6978"
                 : obs.type === "tree"
                   ? "#2d7354"

@@ -21,6 +21,9 @@ export class ObstacleRenderer {
       case "drain-pipe":
         this._renderDrainPipe(ctx, obstacle, palette);
         break;
+      case "manhole":
+        this._renderManhole(ctx, obstacle);
+        break;
       case "bridge-rail":
         this._renderBridgeRail(ctx, obstacle, palette);
         break;
@@ -171,9 +174,22 @@ export class ObstacleRenderer {
 
     ctx.fillStyle = "#89c2d9";
     ctx.globalAlpha = 0.72;
-    ctx.fillRect(x + 20, wallY + 18, 28, 20);
-    ctx.fillRect(x + width - 48, wallY + 18, 28, 20);
-    ctx.globalAlpha = 1;
+    if (building.variant === "urban") {
+      // Multi-story lit city facade window grid & storefront awning
+      for (let row = 0; row < 2; row += 1) {
+        for (let col = 0; col < 4; col += 1) {
+          ctx.fillStyle = (row + col) % 2 === 0 ? "#89c2d9" : "#f2c15a";
+          ctx.fillRect(x + 20 + col * ((width - 46) / 3), wallY + 12 + row * 20, 22, 13);
+        }
+      }
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = "#2b5968";
+      ctx.fillRect(x + 12, wallY + wallH - 38, width - 24, 7);
+    } else {
+      ctx.fillRect(x + 20, wallY + 18, 28, 20);
+      ctx.fillRect(x + width - 48, wallY + 18, 28, 20);
+      ctx.globalAlpha = 1;
+    }
 
     // Building label sign
     ctx.fillStyle = "rgba(9, 24, 18, 0.85)";
@@ -321,8 +337,9 @@ export class ObstacleRenderer {
     }
 
     // Horizontal rail bar
-    ctx.fillStyle = isSteel ? "#d99b38" : "#8a5f3b";
-    ctx.strokeStyle = isSteel ? "#282e30" : "#3d2616";
+    const isUrban = variant === "urban";
+    ctx.fillStyle = isSteel ? "#d99b38" : isUrban ? "#4a7c8c" : "#8a5f3b";
+    ctx.strokeStyle = isSteel ? "#282e30" : isUrban ? "#1c2d33" : "#3d2616";
     ctx.lineWidth = 1.4;
     ctx.beginPath();
     ctx.roundRect(x, y + 3, width, 7, 3);
@@ -331,15 +348,50 @@ export class ObstacleRenderer {
 
     // End beacon / lantern caps
     for (const lx of [x + 10, x + width - 10]) {
-      ctx.fillStyle = isSteel ? "#ffae42" : "#f2c15a";
+      ctx.fillStyle = isSteel ? "#ffae42" : isUrban ? "#80e5d1" : "#f2c15a";
       ctx.beginPath();
       ctx.arc(lx, y + 1, 4, 0, Math.PI * 2);
       ctx.fill();
-      ctx.fillStyle = isSteel ? "rgba(255, 174, 66, 0.25)" : "rgba(242, 193, 90, 0.25)";
+      ctx.fillStyle = isSteel
+        ? "rgba(255, 174, 66, 0.25)"
+        : isUrban
+          ? "rgba(128, 229, 209, 0.25)"
+          : "rgba(242, 193, 90, 0.25)";
       ctx.beginPath();
       ctx.arc(lx, y + 1, 11, 0, Math.PI * 2);
       ctx.fill();
     }
+    ctx.restore();
+  }
+
+  _renderManhole(ctx, hole) {
+    const cx = hole.x + hole.width / 2;
+    const cy = hole.y + hole.height / 2;
+    ctx.save();
+    // Outer stone collar & steel ring
+    ctx.fillStyle = "#263338";
+    ctx.strokeStyle = "#5b7982";
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.ellipse(cx, cy, hole.width / 2, hole.height / 2, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Cast-iron bolted hatch lid
+    ctx.fillStyle = "#3c4b52";
+    ctx.beginPath();
+    ctx.ellipse(cx, cy, hole.width * 0.38, hole.height * 0.38, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Cross vents leaking faint vapor glow
+    ctx.strokeStyle = "rgba(82, 183, 136, 0.72)";
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(cx - 6, cy);
+    ctx.lineTo(cx + 6, cy);
+    ctx.moveTo(cx, cy - 3.5);
+    ctx.lineTo(cx, cy + 3.5);
+    ctx.stroke();
     ctx.restore();
   }
 

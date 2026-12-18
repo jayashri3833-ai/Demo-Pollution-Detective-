@@ -12,6 +12,8 @@ const OBJECT_INSPECTION_TEMPLATES = Object.freeze({
     `Smokestack (${obj.label}): Heavy soot ring along the brickwork; thermal exhaust carries particulates downwind.`,
   "drain-pipe": (obj) =>
     `Drainage Culvert (${obj.label}): Riveted industrial discharge pipe leaking murky effluent into the canal.`,
+  manhole: (obj) =>
+    `Storm Manhole (${obj.label}): Bolted cast-iron street lid — hydrocarbon fumes are rising from the urban sewer main below.`,
   "bridge-rail": (obj) =>
     `Crossing (${obj.label}): Walkway guardrail spanning the waterway — observe contaminated streaks below.`,
   obstacle: (obj) => {

@@ -8,7 +8,7 @@ const baseLevel = LEVELS_DATA[2];
  */
 export const LEVEL_3_MISSION = defineMissionConfig(baseLevel, {
   environment: {
-    weatherNote: "Brisk coastal breeze sweeping across Slip 9 cargo piers.",
+    weatherNote: "Coastal evening haze across city boulevards, storm drains, manholes & harbor canals.",
   },
   objectives: [
     { id: "collect-evidence", label: "Collect oil slick, nurdle & dock manifests", type: "collect", required: true },

@@ -3,6 +3,7 @@ import { BRAND_THEME } from "../core/theme.js";
 import { IndustrialRenderer } from "./IndustrialRenderer.js";
 import { NatureParkRenderer } from "./NatureParkRenderer.js";
 import { ObstacleRenderer } from "./ObstacleRenderer.js";
+import { UrbanRenderer } from "./UrbanRenderer.js";
 
 /**
  * Pure Canvas 2D environment renderer supporting large scrollable maps,
@@ -13,10 +14,12 @@ export class EnvironmentRenderer {
     obstacleRenderer = new ObstacleRenderer(),
     natureParkRenderer = new NatureParkRenderer(),
     industrialRenderer = new IndustrialRenderer(),
+    urbanRenderer = new UrbanRenderer(),
   } = {}) {
     this.obstacleRenderer = obstacleRenderer;
     this.natureParkRenderer = natureParkRenderer;
     this.industrialRenderer = industrialRenderer;
+    this.urbanRenderer = urbanRenderer;
   }
 
   render(
@@ -67,6 +70,14 @@ export class EnvironmentRenderer {
           palette.treeLine ?? "#1b282b",
           camX * 0.45
         );
+      } else if (levelDefinition.urbanZone) {
+        this._renderCitySkyline(
+          ctx,
+          canvasWidth,
+          screenHorizonY,
+          palette.treeLine ?? "#17323c",
+          camX * 0.45
+        );
       } else {
         this._renderForestTreeline(
           ctx,
@@ -101,6 +112,15 @@ export class EnvironmentRenderer {
         worldHeight,
         animTime,
         explorationSnapshot?.dynamicHazards ?? []
+      );
+    } else if (levelDefinition.urbanZone) {
+      this.urbanRenderer.renderGroundAndWater(
+        ctx,
+        levelDefinition,
+        worldHorizonY,
+        worldWidth,
+        worldHeight,
+        animTime
       );
     } else {
       const groundGradient = ctx.createLinearGradient(0, worldHorizonY, 0, worldHeight);
@@ -170,7 +190,7 @@ export class EnvironmentRenderer {
 
     for (const obs of obstacles) {
       drawList.push({
-        baselineY: obs.y + obs.height,
+        baselineY: obs.type === "manhole" ? -1000 : obs.y + obs.height,
         draw: () => this.obstacleRenderer.render(ctx, obs, palette),
       });
     }
@@ -542,6 +562,31 @@ export class EnvironmentRenderer {
       // Skyline smokestack pair
       ctx.fillRect(x + 96, horizonY - 78, 12, 50);
       ctx.fillRect(x + 132, horizonY - 64, 10, 64);
+    }
+    ctx.restore();
+  }
+
+  _renderCitySkyline(ctx, width, horizonY, color, parallaxX = 0) {
+    ctx.save();
+    const span = 240;
+    const offset = -(parallaxX % span);
+    const towers = [
+      { dx: 4, w: 42, h: 74 },
+      { dx: 52, w: 54, h: 108 },
+      { dx: 112, w: 38, h: 64 },
+      { dx: 156, w: 62, h: 94 },
+    ];
+    for (let ox = offset - span; ox <= width + span; ox += span) {
+      for (const t of towers) {
+        ctx.fillStyle = color;
+        ctx.fillRect(ox + t.dx, horizonY - t.h, t.w, t.h);
+        ctx.fillStyle = "rgba(137, 214, 224, 0.22)";
+        for (let wy = horizonY - t.h + 10; wy < horizonY - 12; wy += 12) {
+          for (let wx = ox + t.dx + 6; wx < ox + t.dx + t.w - 8; wx += 11) {
+            ctx.fillRect(wx, wy, 5, 6);
+          }
+        }
+      }
     }
     ctx.restore();
   }
