@@ -298,16 +298,18 @@
           <section
             id="mission-complete-modal"
             class="pd-map-overlay"
-            aria-label="Mission Complete Summary"
+            aria-label="Mission Summary"
             aria-hidden="true"
             hidden
           >
-            <div class="pd-screen-card pd-screen-card--compact pd-panel pd-exit-card">
+            <div class="pd-screen-card pd-screen-card--compact pd-panel pd-exit-card pd-mission-card">
               <span class="pd-badge" data-mission="rank">RANK S</span>
               <h2 class="pd-screen-title" data-mission="title">Case Solved</h2>
               <p class="pd-screen-lead" data-mission="stats">
                 Investigation completed and environmental culprit confirmed.
               </p>
+              <ul class="pd-mission-checklist" data-mission="checklist"></ul>
+              <p class="pd-mission-unlock" data-mission="unlock-note" hidden></p>
               <div class="pd-exit-actions">
                 <button
                   type="button"
@@ -315,6 +317,13 @@
                   data-mission-action="next-level"
                 >
                   Next Case ->
+                </button>
+                <button
+                  type="button"
+                  class="pd-btn pd-btn--primary"
+                  data-mission-action="retry-level"
+                >
+                  Retry Case
                 </button>
                 <button type="button" class="pd-btn" data-mission-action="level-select">
                   Level Selection
@@ -581,7 +590,7 @@
         <nav id="level-selector" aria-label="Six Investigation Levels"></nav>
         <div class="case-meta">
           <span data-case="summary">Six-level environmental investigation architecture ready.</span>
-          <span class="case-status" data-case="status">PHASE_15_LEVEL1_NATURE_ENVIRONMENT</span>
+          <span class="case-status" data-case="status">PHASE_17_LEVEL1_MISSION_COMPLETION</span>
         </div>
       </footer>
     </div>

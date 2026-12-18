@@ -29,6 +29,7 @@ export class GameplayStatsSystem {
     this._sourceConfirmed = false;
 
     this._objectivesConfig = [];
+    this._timeLimitSeconds = 0;
     this._hazardConfig = {
       drainMultiplier: 1.0,
       recoveryMultiplier: 1.0,
@@ -44,6 +45,7 @@ export class GameplayStatsSystem {
     targetEvidenceCount = 0,
     objectives = null,
     hazards = null,
+    timeLimitSeconds = 0,
   } = {}) {
     this._timer.reset();
     this._timer.start();
@@ -54,6 +56,7 @@ export class GameplayStatsSystem {
     this._evidenceCollected = 0;
     this._evidenceInspected = 0;
     this._sourceConfirmed = false;
+    this._timeLimitSeconds = Math.max(0, Number(timeLimitSeconds) || 0);
 
     this._objectivesConfig = Array.isArray(objectives) && objectives.length > 0
       ? objectives
@@ -130,7 +133,7 @@ export class GameplayStatsSystem {
     if (this._safety < threshold) {
       const drain =
         ((threshold - this._safety) / 30) * 6 * this._hazardConfig.drainMultiplier * safeDt;
-      this._health = clamp(this._health - drain, 15, 100);
+      this._health = clamp(this._health - drain, 0, 100);
     } else if (this._safety >= 65 && this._health < 100) {
       const recover = 2.5 * this._hazardConfig.recoveryMultiplier * safeDt;
       this._health = clamp(this._health + recover, 0, 100);
@@ -190,10 +193,21 @@ export class GameplayStatsSystem {
     const health = Math.round(this._health);
     const safetyStatus =
       safety >= 70 ? "safe" : safety >= this._hazardConfig.safetyThreshold ? "caution" : "hazard";
+    const timeLimitSeconds = this._timeLimitSeconds;
+    const remainingSeconds =
+      timeLimitSeconds > 0 ? Math.max(0, timeLimitSeconds - elapsedSeconds) : null;
+    const isTimeExpired = timeLimitSeconds > 0 && elapsedSeconds >= timeLimitSeconds;
+    const isHealthDepleted = health <= 0;
 
     return {
       elapsedSeconds,
       formattedTime: formatDuration(elapsedSeconds),
+      timeLimitSeconds,
+      formattedTimeLimit: timeLimitSeconds > 0 ? formatDuration(timeLimitSeconds) : null,
+      remainingSeconds,
+      formattedRemainingTime: remainingSeconds !== null ? formatDuration(remainingSeconds) : null,
+      isTimeExpired,
+      isHealthDepleted,
       score: this._score,
       health,
       maxHealth: 100,
@@ -203,6 +217,7 @@ export class GameplayStatsSystem {
       evidenceCollected: this._evidenceCollected,
       evidenceInspected: this._evidenceInspected,
       targetEvidenceCount: this._targetEvidenceCount,
+      sourceConfirmed: this._sourceConfirmed,
       objectives: this.getObjectives(),
     };
   }

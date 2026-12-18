@@ -55,6 +55,9 @@ export function defineMissionConfig(baseLevel, missionSpec) {
       label: baseLevel.difficulty,
       tier: baseLevel.difficultyTier ?? 1,
       targetTimeSeconds: missionSpec.difficulty?.targetTimeSeconds ?? 180,
+      timeLimitSeconds:
+        missionSpec.difficulty?.timeLimitSeconds ??
+        Math.round((missionSpec.difficulty?.targetTimeSeconds ?? 180) * 1.5),
       passingScore: missionSpec.difficulty?.passingScore ?? 600,
     }),
   };

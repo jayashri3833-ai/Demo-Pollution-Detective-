@@ -24,6 +24,8 @@ export class UIManager {
     onToggleMap,
     onSetWaypoint,
     onClearWaypoint,
+    onRetryLevel,
+    onCloseOutcome,
     onDismissTutorial,
     onReopenTutorial,
     onToggleReducedMotion,
@@ -42,7 +44,7 @@ export class UIManager {
     this.menuOverlay = new MenuOverlayComponent(doc.getElementById("menu-overlay"));
     this.envMap = new EnvironmentalMapComponent(doc.getElementById("env-map-modal"));
     this.notebook = new EvidenceNotebookComponent(doc.getElementById("evidence-notebook-modal"));
-    this.missionComplete = new MissionCompleteComponent(doc.getElementById("mission-complete-modal"));
+    this.missionComplete = new MissionCompleteComponent(doc.getElementById("mission-complete-modal"), doc);
     this.tutorial = new TutorialComponent(doc.getElementById("tutorial-guide"), doc);
 
     this.tutorial.bindDismiss(() => onDismissTutorial?.());
@@ -53,9 +55,16 @@ export class UIManager {
         this.missionComplete.setOpen(false);
         onLaunchLevel?.(levelId);
       },
+      onRetryLevel: (levelId) => {
+        this.missionComplete.setOpen(false);
+        (onRetryLevel ?? onLaunchLevel)?.(levelId);
+      },
       onLevelSelect: () => {
         this.missionComplete.setOpen(false);
         onNavigateScreen?.(SCREENS.LEVEL_SELECT);
+      },
+      onClose: () => {
+        onCloseOutcome?.();
       },
     });
 
@@ -151,6 +160,11 @@ export class UIManager {
         this.notebook.setOpen(false);
         this.envMap.setOpen(false);
         this.missionComplete.renderCompletion(summary);
+      }),
+      this._eventBus.on(EVENTS.MISSION_FAILED, (summary) => {
+        this.notebook.setOpen(false);
+        this.envMap.setOpen(false);
+        this.missionComplete.renderFailure(summary);
       }),
       this._eventBus.on(EVENTS.NOTEBOOK_TOGGLED, ({ open }) => {
         this.notebook.setOpen(open);

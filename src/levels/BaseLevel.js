@@ -118,6 +118,7 @@ export class BaseLevel {
       targetEvidenceCount: this.definition.targetEvidenceCount,
       objectives: this.missionConfig?.objectives ?? null,
       hazards: this.missionConfig?.hazards ?? null,
+      timeLimitSeconds: this.missionConfig?.difficulty?.timeLimitSeconds ?? 0,
     });
   }
 

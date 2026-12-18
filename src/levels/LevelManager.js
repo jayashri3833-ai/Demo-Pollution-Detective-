@@ -265,6 +265,10 @@ export class LevelManager {
       this.playerController.x - prevX,
       this.playerController.y - prevY
     );
+    this.missionManager.evaluateFailure(
+      this._currentLevel.definition.id,
+      this.gameplayStats.getSnapshot()
+    );
   }
 
   render(ctx) {

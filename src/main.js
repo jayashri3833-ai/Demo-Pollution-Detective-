@@ -220,6 +220,14 @@ export function createApplication({ doc = document, win = typeof window !== "und
     onClearWaypoint: () => {
       levelManager.explorationSystem.clearWaypoint();
     },
+    onRetryLevel: (levelId) => {
+      launchLevel(levelId);
+    },
+    onCloseOutcome: () => {
+      if (currentScreen === SCREENS.INVESTIGATION) {
+        engine.setState(GAME_STATES.INVESTIGATING);
+      }
+    },
     onDismissTutorial: () => {
       levelManager.dismissTutorial();
     },
@@ -256,10 +264,19 @@ export function createApplication({ doc = document, win = typeof window !== "und
   });
 
   eventBus.on(EVENTS.MISSION_COMPLETED, () => {
+    if (currentScreen === SCREENS.INVESTIGATION) {
+      engine.setState(GAME_STATES.CASE_REVIEW);
+    }
     eventBus.emit(EVENTS.SCREEN_CHANGED, {
       currentScreen,
       levels: levelManager.getAllLevelSummaries(),
     });
+  });
+
+  eventBus.on(EVENTS.MISSION_FAILED, () => {
+    if (currentScreen === SCREENS.INVESTIGATION) {
+      engine.setState(GAME_STATES.CASE_REVIEW);
+    }
   });
 
   const handleKeyDown = (event) => {
