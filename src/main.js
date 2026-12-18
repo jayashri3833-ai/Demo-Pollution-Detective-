@@ -220,6 +220,12 @@ export function createApplication({ doc = document, win = typeof window !== "und
     onClearWaypoint: () => {
       levelManager.explorationSystem.clearWaypoint();
     },
+    onDismissTutorial: () => {
+      levelManager.dismissTutorial();
+    },
+    onReopenTutorial: () => {
+      levelManager.reopenTutorial();
+    },
     onToggleReducedMotion: () => {
       const progress = saveManager.load();
       const reducedMotion = !progress.reducedMotion;

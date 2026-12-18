@@ -83,6 +83,14 @@
           >
             Audio: On
           </button>
+          <button
+            type="button"
+            class="pd-btn pd-btn--ghost"
+            data-action="open-tutorial"
+            hidden
+          >
+            Guide
+          </button>
           <button type="button" class="pd-btn pd-btn--ghost" data-action="open-level-select">
             Level Select
           </button>
@@ -113,6 +121,30 @@
               <span class="pd-objectives-hud__count" data-hud="objectives-summary">0 / 3</span>
             </div>
             <ul class="pd-objectives-list" data-hud="objectives-list"></ul>
+          </aside>
+
+          <aside
+            id="tutorial-guide"
+            class="pd-tutorial-card pd-panel"
+            aria-label="Level 1 Field Tutorial"
+            aria-hidden="true"
+            hidden
+          >
+            <div class="pd-tutorial-card__head">
+              <div class="pd-tutorial-card__meta">
+                <span class="pd-badge pd-badge--blue">FIELD TUTORIAL</span>
+                <span class="pd-tutorial-card__progress" data-tutorial="progress">0 / 5</span>
+              </div>
+              <button type="button" class="pd-btn pd-btn--ghost pd-tutorial-card__skip" data-tutorial-action="dismiss">
+                Skip
+              </button>
+            </div>
+            <div class="pd-tutorial-steps" data-tutorial="steps"></div>
+            <h3 class="pd-tutorial-card__title" data-tutorial="title">Step 1: Field Movement</h3>
+            <p class="pd-tutorial-card__prompt" data-tutorial="prompt">
+              Use WASD or Arrow keys to patrol the Whispering Creek trailhead.
+            </p>
+            <span class="pd-tutorial-card__hint" data-tutorial="hint">WASD / ARROWS</span>
           </aside>
 
           <section

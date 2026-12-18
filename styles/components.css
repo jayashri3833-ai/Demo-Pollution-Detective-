@@ -41,6 +41,10 @@
     background var(--pd-transition-fast), box-shadow var(--pd-transition-fast);
 }
 
+.pd-btn[hidden] {
+  display: none;
+}
+
 .pd-btn::after {
   content: "";
   position: absolute;
@@ -1014,6 +1018,111 @@
 
 .pd-objective-item.is-completed .pd-objective-item__progress {
   color: var(--pd-green-sprout);
+}
+
+.pd-tutorial-card {
+  position: absolute;
+  bottom: 18px;
+  left: 18px;
+  width: min(440px, calc(100% - 36px));
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  z-index: 9;
+  border-color: rgba(111, 208, 178, 0.42);
+  box-shadow: 0 12px 30px rgba(3, 10, 7, 0.55);
+}
+
+.pd-tutorial-card[hidden],
+#app-shell:not([data-screen="investigation"]) .pd-tutorial-card {
+  display: none;
+}
+
+.pd-tutorial-card.is-complete {
+  border-color: rgba(116, 198, 157, 0.72);
+}
+
+.pd-tutorial-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.pd-tutorial-card__meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pd-tutorial-card__progress {
+  font-family: var(--pd-font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--pd-green-sprout);
+}
+
+.pd-tutorial-card__skip {
+  padding: 4px 10px;
+  font-size: 11px;
+  min-height: 26px;
+}
+
+.pd-tutorial-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.pd-tutorial-step {
+  font-family: var(--pd-font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  padding: 3px 7px;
+  border-radius: 999px;
+  background: rgba(10, 26, 20, 0.72);
+  border: 1px solid rgba(137, 194, 217, 0.2);
+  color: var(--pd-text-muted);
+}
+
+.pd-tutorial-step.is-current {
+  border-color: var(--pd-amber-brass);
+  color: var(--pd-text-cream);
+  background: rgba(217, 155, 56, 0.16);
+}
+
+.pd-tutorial-step.is-done {
+  border-color: rgba(116, 198, 157, 0.55);
+  color: var(--pd-green-sprout);
+  background: rgba(45, 106, 79, 0.28);
+}
+
+.pd-tutorial-card__title {
+  margin: 0;
+  font-family: var(--pd-font-display);
+  font-size: 15px;
+  color: var(--pd-text-cream);
+}
+
+.pd-tutorial-card__prompt {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--pd-text-secondary);
+}
+
+.pd-tutorial-card__hint {
+  align-self: flex-start;
+  font-family: var(--pd-font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  padding: 3px 8px;
+  border-radius: 5px;
+  background: rgba(15, 42, 34, 0.9);
+  border: 1px solid rgba(137, 194, 217, 0.32);
+  color: var(--pd-blue-mist);
 }
 
 @media (max-width: 820px) {

@@ -8,9 +8,17 @@ const OBJECT_INSPECTION_TEMPLATES = Object.freeze({
     `Structure (${obj.label}): Service doors locked; exterior drainage channels lead toward the main sector.`,
   wall: (obj) =>
     `Barrier (${obj.label}): Staining along the base indicates prior runoff accumulation along this wall.`,
+  "bridge-rail": (obj) =>
+    `Footbridge (${obj.label}): Timber crossing spanning Whispering River — notice dyed creek water swirling downstream.`,
   obstacle: (obj) => {
     if (obj.variant === "drums") {
       return `Containers (${obj.label}): Weathered industrial drums — check nearby ground for chemical seepage.`;
+    }
+    if (obj.variant === "signpost") {
+      return `Park Guide (${obj.label}): Trail map marks Whispering Creek West Meadow, the Timber Footbridge, and East Mill Reserve.`;
+    }
+    if (obj.variant === "park-bench") {
+      return `Overlook (${obj.label}): Cedar visitor bench overlooking Whispering River and the bridge crossing.`;
     }
     if (obj.variant === "crates") {
       return `Cargo (${obj.label}): Stacked supply crates with weathered shipping stencils.`;
@@ -221,6 +229,7 @@ export class InvestigationSystem {
     let bestDist = Infinity;
 
     for (const obs of this._obstacles) {
+      if (obs.type === "water-barrier") continue;
       const box = obs.collider ?? obs;
       const closestX = Math.max(box.x, Math.min(px, box.x + box.width));
       const closestY = Math.max(box.y, Math.min(py, box.y + box.height));

@@ -6,6 +6,7 @@ import { HUDComponent } from "./HUDComponent.js";
 import { LevelSelectComponent } from "./LevelSelectComponent.js";
 import { MenuOverlayComponent } from "./MenuOverlayComponent.js";
 import { MissionCompleteComponent } from "./MissionCompleteComponent.js";
+import { TutorialComponent } from "./TutorialComponent.js";
 
 /**
  * Coordinates DOM UI components strictly via EventBus events and intent callbacks.
@@ -23,6 +24,8 @@ export class UIManager {
     onToggleMap,
     onSetWaypoint,
     onClearWaypoint,
+    onDismissTutorial,
+    onReopenTutorial,
     onToggleReducedMotion,
     onResetProgress,
     onNavigateScreen,
@@ -40,6 +43,10 @@ export class UIManager {
     this.envMap = new EnvironmentalMapComponent(doc.getElementById("env-map-modal"));
     this.notebook = new EvidenceNotebookComponent(doc.getElementById("evidence-notebook-modal"));
     this.missionComplete = new MissionCompleteComponent(doc.getElementById("mission-complete-modal"));
+    this.tutorial = new TutorialComponent(doc.getElementById("tutorial-guide"), doc);
+
+    this.tutorial.bindDismiss(() => onDismissTutorial?.());
+    this.hud.bindTutorialAction(() => onReopenTutorial?.());
 
     this.missionComplete.bindActions({
       onNextLevel: (levelId) => {
@@ -105,6 +112,10 @@ export class UIManager {
         if (snapshot.hud) {
           this.hud.renderGameplayStats(snapshot.hud);
         }
+        if (snapshot.tutorial) {
+          this.tutorial.render(snapshot.tutorial);
+          this.hud.renderTutorialButton(snapshot.tutorial);
+        }
         this.notebook.render({
           evidence: this._latestEvidence,
           investigation: this._latestInvestigation,
@@ -131,6 +142,10 @@ export class UIManager {
       }),
       this._eventBus.on(EVENTS.HUD_UPDATED, (stats) => {
         this.hud.renderGameplayStats(stats);
+      }),
+      this._eventBus.on(EVENTS.TUTORIAL_UPDATED, (tutorialSnapshot) => {
+        this.tutorial.render(tutorialSnapshot);
+        this.hud.renderTutorialButton(tutorialSnapshot);
       }),
       this._eventBus.on(EVENTS.MISSION_COMPLETED, (summary) => {
         this.notebook.setOpen(false);
