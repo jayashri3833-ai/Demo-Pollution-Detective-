@@ -169,14 +169,24 @@ export class EnvironmentalMapComponent {
       }
       for (const ch of snapshot.agriculturalZone.irrigationChannels ?? []) {
         if (!ch.points?.length) continue;
-        ctx.strokeStyle = ch.contaminated !== false ? "rgba(128, 208, 96, 0.72)" : "rgba(86, 194, 214, 0.65)";
-        ctx.lineWidth = 2.2;
+        const surge = snapshot.weather?.enabled ? (snapshot.weather.rainIntensity ?? 0) * 1.4 : 0;
+        ctx.strokeStyle = ch.contaminated !== false ? "rgba(128, 208, 96, 0.78)" : "rgba(86, 194, 214, 0.68)";
+        ctx.lineWidth = 2.2 + surge;
         ctx.beginPath();
         ch.points.forEach((pt, idx) => {
           if (idx === 0) ctx.moveTo(pt.x * sx, pt.y * sy);
           else ctx.lineTo(pt.x * sx, pt.y * sy);
         });
         ctx.stroke();
+      }
+      for (const rz of snapshot.weather?.activeRunoffZones ?? []) {
+        ctx.fillStyle =
+          rz.runoffKind === "pesticide"
+            ? "rgba(232, 148, 64, 0.28)"
+            : "rgba(142, 224, 92, 0.26)";
+        ctx.beginPath();
+        ctx.arc(rz.x * sx, rz.y * sy, Math.max(5, rz.radius * sx), 0, Math.PI * 2);
+        ctx.fill();
       }
       ctx.restore();
     }

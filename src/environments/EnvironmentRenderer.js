@@ -141,7 +141,8 @@ export class EnvironmentRenderer {
         worldHorizonY,
         worldWidth,
         worldHeight,
-        animTime
+        animTime,
+        explorationSnapshot?.weather ?? null
       );
     } else {
       const groundGradient = ctx.createLinearGradient(0, worldHorizonY, 0, worldHeight);
@@ -187,6 +188,15 @@ export class EnvironmentRenderer {
     if (camera) {
       camera.restoreTransform(ctx);
     }
+
+    this._renderRainfallOverlay(
+      ctx,
+      canvasWidth,
+      canvasHeight,
+      explorationSnapshot?.weather ?? null,
+      animTime,
+      reducedMotion
+    );
 
     // 3. Soft screen vignette + fixed screen-space dossier UI
     const vignette = ctx.createRadialGradient(
@@ -607,6 +617,50 @@ export class EnvironmentRenderer {
             ctx.fillRect(wx, wy, 5, 6);
           }
         }
+      }
+    }
+    ctx.restore();
+  }
+
+  _renderRainfallOverlay(ctx, canvasWidth, canvasHeight, weather, animTime, reducedMotion) {
+    const intensity = weather?.enabled ? weather.rainIntensity ?? 0 : 0;
+    if (intensity <= 0.02) return;
+
+    ctx.save();
+    // Subtle rainstorm overcast wash
+    ctx.fillStyle = `rgba(12, 28, 34, ${0.06 + intensity * 0.14})`;
+    ctx.fillRect(0, 0, canvasWidth, canvasHeight);
+
+    const dropCount = reducedMotion ? Math.round(45 * intensity) : Math.round(135 * intensity);
+    const fallOffset = reducedMotion ? 0 : animTime * (480 + intensity * 260);
+    const driftOffset = reducedMotion ? 0 : animTime * 115;
+
+    ctx.strokeStyle = `rgba(176, 224, 240, ${0.22 + intensity * 0.28})`;
+    ctx.lineWidth = 1.25;
+    ctx.beginPath();
+    for (let i = 0; i < dropCount; i += 1) {
+      const seedX = (i * 97 + (i % 7) * 53) % canvasWidth;
+      const seedY = (i * 151 + (i % 11) * 41) % canvasHeight;
+      const x = (seedX - (driftOffset % canvasWidth) + canvasWidth) % canvasWidth;
+      const y = (seedY + (fallOffset % canvasHeight)) % canvasHeight;
+      const len = 12 + (i % 4) * 4 + intensity * 8;
+      ctx.moveTo(x, y);
+      ctx.lineTo(x - len * 0.22, y + len);
+    }
+    ctx.stroke();
+
+    // Subtle puddle splash rings in the lower half of viewport
+    if (!reducedMotion && intensity >= 0.45) {
+      const splashCount = Math.round(18 * intensity);
+      ctx.strokeStyle = `rgba(168, 228, 232, ${0.18 * intensity})`;
+      ctx.lineWidth = 1;
+      for (let i = 0; i < splashCount; i += 1) {
+        const phase = (animTime * 2.2 + i * 0.37) % 1;
+        const sx = 60 + ((i * 183) % (canvasWidth - 120));
+        const sy = Math.round(canvasHeight * 0.62) + ((i * 71) % Math.round(canvasHeight * 0.34));
+        ctx.beginPath();
+        ctx.ellipse(sx, sy, 3 + phase * 10, 1.5 + phase * 4, 0, 0, Math.PI * 2);
+        ctx.stroke();
       }
     }
     ctx.restore();

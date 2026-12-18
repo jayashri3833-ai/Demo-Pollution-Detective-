@@ -6,6 +6,7 @@ import { GameplayStatsSystem } from "../mechanics/GameplayStatsSystem.js";
 import { DrainageNetworkSystem } from "../mechanics/DrainageNetworkSystem.js";
 import { InvestigationSystem } from "../mechanics/InvestigationSystem.js";
 import { PollutionDetectionSystem } from "../mechanics/PollutionDetectionSystem.js";
+import { WeatherRunoffSystem } from "../mechanics/WeatherRunoffSystem.js";
 
 const DEFAULT_LEVEL_BOUNDS = Object.freeze({
   minX: 24,
@@ -32,6 +33,7 @@ export class BaseLevel {
     investigationSystem = null,
     gameplayStats = new GameplayStatsSystem(),
     drainageNetworkSystem = new DrainageNetworkSystem(),
+    weatherRunoffSystem = new WeatherRunoffSystem({ pollutionSystem }),
     reducedMotion = false,
   }) {
     this.definition = definition;
@@ -48,6 +50,7 @@ export class BaseLevel {
     this.pollutionDetectionSystem = pollutionDetectionSystem;
     this.gameplayStats = gameplayStats;
     this.drainageNetworkSystem = drainageNetworkSystem;
+    this.weatherRunoffSystem = weatherRunoffSystem;
     this.investigationSystem =
       investigationSystem ??
       new InvestigationSystem({
@@ -104,6 +107,9 @@ export class BaseLevel {
     this.drainageNetworkSystem.configureForLevel(
       this.missionConfig?.environment?.drainageNetwork ?? null
     );
+    this.weatherRunoffSystem.configureForLevel(
+      this.missionConfig?.environment?.weatherRunoff ?? null
+    );
 
     this.explorationSystem.configureForLevel({
       worldWidth,
@@ -147,6 +153,8 @@ export class BaseLevel {
 
     this.investigationSystem.updateProximity(centerX, centerY);
     this.drainageNetworkSystem.updateProximity(centerX, centerY);
+    this.weatherRunoffSystem.update(dt);
+    const effectiveZones = this.weatherRunoffSystem.getEffectivePollutionZones(this.pollutionZones);
 
     const discoveredNew = this.explorationSystem.revealAround(centerX, centerY, {
       player: {
@@ -165,12 +173,14 @@ export class BaseLevel {
     this.gameplayStats.update(dt, {
       playerCenterX: centerX,
       playerCenterY: centerY,
-      pollutionZones: this.pollutionZones,
+      pollutionZones: effectiveZones,
       dynamicHazards: this.dynamicHazards,
     });
   }
 
   render(ctx) {
+    const effectiveZones = this.weatherRunoffSystem.getEffectivePollutionZones(this.pollutionZones);
+    const weatherSnapshot = this.weatherRunoffSystem.getSnapshot();
     this.environmentRenderer.render(ctx, this.definition, {
       time: this.elapsedTime,
       reducedMotion: this.reducedMotion,
@@ -178,9 +188,10 @@ export class BaseLevel {
       playerController: this.playerController,
       explorationSnapshot: {
         ...this.getMapSnapshot(),
-        pollutionZones: this.pollutionZones,
+        pollutionZones: effectiveZones,
         dynamicHazards: this.dynamicHazards,
         drainageNetwork: this.drainageNetworkSystem.getSnapshot(),
+        weather: weatherSnapshot,
       },
       traceSnapshot: this.getTraceSnapshot(),
       investigationSnapshot: this.getInvestigationSnapshot(),
@@ -214,6 +225,7 @@ export class BaseLevel {
       trails: trace.trails,
       sources: trace.sources,
       drainageNetwork: this.drainageNetworkSystem.getSnapshot(),
+      weather: this.weatherRunoffSystem.getSnapshot(),
     });
   }
 

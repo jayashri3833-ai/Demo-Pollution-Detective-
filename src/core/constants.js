@@ -6,8 +6,8 @@
 export const GAME_CONFIG = Object.freeze({
   id: "G0500",
   title: "Pollution Detective",
-  version: "0.24.0-level4-agricultural",
-  phase: "PHASE_24_LEVEL4_AGRICULTURAL",
+  version: "0.25.0-level4-rainfall",
+  phase: "PHASE_25_LEVEL4_RAINFALL",
   totalLevels: 6,
   canvasWidth: 1280,
   canvasHeight: 720,
@@ -48,6 +48,7 @@ export const EVENTS = Object.freeze({
   POLLUTION_TRACE_UPDATED: "pollution:traceUpdated",
   POLLUTION_SOURCE_TRACED: "pollution:sourceTraced",
   DRAINAGE_UPDATED: "drainage:updated",
+  WEATHER_UPDATED: "weather:updated",
   INVESTIGATION_MESSAGE: "investigation:message",
   HUD_UPDATED: "hud:updated",
   TUTORIAL_UPDATED: "tutorial:updated",

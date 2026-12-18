@@ -4,14 +4,26 @@
  * interconnected irrigation channels & culverts, algae-tinted valley river, and rural timber bridge.
  */
 export class AgriculturalRenderer {
-  renderGroundAndWater(ctx, levelDefinition, worldHorizonY, worldWidth, worldHeight, animTime) {
+  renderGroundAndWater(
+    ctx,
+    levelDefinition,
+    worldHorizonY,
+    worldWidth,
+    worldHeight,
+    animTime,
+    weather = null
+  ) {
     const farm = levelDefinition.agriculturalZone;
     if (!farm) return;
 
+    const flowPhase = weather?.enabled ? weather.flowPhase : animTime;
+    const flowMultiplier = weather?.enabled ? weather.flowMultiplier ?? 1 : 1;
+
     this._renderPastureAndRoads(ctx, worldHorizonY, worldWidth, worldHeight, farm);
     this._renderCropFields(ctx, farm.cropPlots ?? [], animTime);
-    this._renderIrrigationChannels(ctx, farm.irrigationChannels ?? [], animTime);
-    this._renderValleyRiver(ctx, farm, worldHorizonY, worldWidth, worldHeight, animTime);
+    this._renderIrrigationChannels(ctx, farm.irrigationChannels ?? [], flowPhase, flowMultiplier, weather);
+    this._renderRunoffStreams(ctx, weather);
+    this._renderValleyRiver(ctx, farm, worldHorizonY, worldWidth, worldHeight, flowPhase, flowMultiplier);
     this._renderFarmBridgeDeck(ctx, farm.bridge);
   }
 
@@ -137,10 +149,11 @@ export class AgriculturalRenderer {
     ctx.restore();
   }
 
-  _renderIrrigationChannels(ctx, channels, animTime) {
+  _renderIrrigationChannels(ctx, channels, flowPhase, flowMultiplier = 1, weather = null) {
     ctx.save();
     ctx.lineCap = "round";
     ctx.lineJoin = "round";
+    const surgeSwell = weather?.enabled ? (weather.rainIntensity ?? 0) * 5 : 0;
 
     for (const ch of channels) {
       if (!ch.points || ch.points.length < 2) continue;
@@ -152,17 +165,17 @@ export class AgriculturalRenderer {
       this._tracePolyline(ctx, ch.points);
       ctx.stroke();
 
-      // Irrigation water channel bed
+      // Irrigation water channel bed (swells during heavy rain)
       ctx.strokeStyle = polluted ? "#2b6e52" : "#226878";
-      ctx.lineWidth = ch.width ?? 22;
+      ctx.lineWidth = (ch.width ?? 22) + surgeSwell;
       this._tracePolyline(ctx, ch.points);
       ctx.stroke();
 
-      // Animated current / nitrate algal stream dashes
-      ctx.strokeStyle = polluted ? "rgba(148, 224, 96, 0.78)" : "rgba(116, 212, 232, 0.65)";
-      ctx.lineWidth = 3;
+      // Animated current / nitrate algal stream dashes scaled by weather flow speed
+      ctx.strokeStyle = polluted ? "rgba(148, 224, 96, 0.82)" : "rgba(116, 212, 232, 0.68)";
+      ctx.lineWidth = 2.6 + Math.min(2, (flowMultiplier - 1) * 1.1);
       ctx.setLineDash([12, 16]);
-      ctx.lineDashOffset = -animTime * 42;
+      ctx.lineDashOffset = -flowPhase * 42;
       this._tracePolyline(ctx, ch.points);
       ctx.stroke();
       ctx.setLineDash([]);
@@ -181,7 +194,45 @@ export class AgriculturalRenderer {
     ctx.restore();
   }
 
-  _renderValleyRiver(ctx, farm, worldHorizonY, worldWidth, worldHeight, animTime) {
+  _renderRunoffStreams(ctx, weather) {
+    if (!weather?.enabled || !weather.runoffStreams?.length) return;
+    ctx.save();
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+
+    for (const stream of weather.runoffStreams) {
+      if (!stream.points || stream.points.length < 2) continue;
+      const rate =
+        stream.kind === "pesticide"
+          ? weather.pesticideRunoffRate ?? 0
+          : weather.fertilizerRunoffRate ?? 0;
+      if (rate < 0.15) continue;
+
+      const isPesticide = stream.kind === "pesticide";
+      const glowColor = isPesticide
+        ? `rgba(222, 142, 62, ${0.22 + rate * 0.35})`
+        : `rgba(132, 224, 88, ${0.22 + rate * 0.35})`;
+      const coreColor = isPesticide
+        ? `rgba(240, 174, 84, ${0.42 + rate * 0.45})`
+        : `rgba(166, 245, 112, ${0.42 + rate * 0.45})`;
+
+      ctx.strokeStyle = glowColor;
+      ctx.lineWidth = 10 + rate * 10;
+      this._tracePolyline(ctx, stream.points);
+      ctx.stroke();
+
+      ctx.strokeStyle = coreColor;
+      ctx.lineWidth = 2.6 + rate * 2;
+      ctx.setLineDash([10, 12]);
+      ctx.lineDashOffset = -(weather.flowPhase ?? 0) * 52;
+      this._tracePolyline(ctx, stream.points);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+    ctx.restore();
+  }
+
+  _renderValleyRiver(ctx, farm, worldHorizonY, worldWidth, worldHeight, flowPhase, flowMultiplier = 1) {
     const pts = farm.riverPoints ?? [];
     if (pts.length < 2) return;
 
@@ -202,21 +253,21 @@ export class AgriculturalRenderer {
     ctx.stroke();
 
     ctx.strokeStyle = "#2a7568";
-    ctx.lineWidth = 66;
+    ctx.lineWidth = 66 + (flowMultiplier - 1) * 8;
     this._tracePolyline(ctx, pts);
     ctx.stroke();
 
     // Flowing algal/nitrate bloom ribbons
-    ctx.strokeStyle = "rgba(126, 204, 114, 0.42)";
+    ctx.strokeStyle = "rgba(126, 204, 114, 0.48)";
     ctx.lineWidth = 8;
     ctx.setLineDash([28, 36]);
-    ctx.lineDashOffset = -animTime * 46;
+    ctx.lineDashOffset = -flowPhase * 46;
     this._tracePolyline(ctx, pts);
     ctx.stroke();
     ctx.setLineDash([]);
 
     for (let i = 0; i < 6; i += 1) {
-      const yBase = worldHorizonY + 48 + ((i * 86 + animTime * 22) % (worldHeight - worldHorizonY - 76));
+      const yBase = worldHorizonY + 48 + ((i * 86 + flowPhase * 22) % (worldHeight - worldHorizonY - 76));
       const rx = (farm.bridge?.x ?? 1380) + 96 + Math.sin(i * 1.4) * 16;
       ctx.fillStyle = "rgba(138, 214, 96, 0.28)";
       ctx.beginPath();

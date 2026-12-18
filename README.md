@@ -4,7 +4,7 @@ A six-level 2D environmental investigation game built with **HTML5 Canvas 2D**, 
 
 ## Project Status
 
-- **Current Phase:** Phase 24 — Level 4: Agricultural Environment (Farmland Crops, Farm Buildings, Irrigation Channels, River & Agricultural Investigation Points)
+- **Current Phase:** Phase 25 — Level 4: Rainfall Mechanics (Dynamic Weather Cycle, Fertilizer Runoff, Pesticide Runoff & Flow Scaling)
 - **Gameplay Status:** Six dedicated per-level mission configuration modules (`src/data/missions/level1Mission.js`–`level6Mission.js`) defining distinct environments, objectives, pollution sources, evidence, hazards, and difficulty scaling, coordinated by `MissionManager` with rank evaluation and automatic next-level unlocking.
 
 ## Architecture Principles

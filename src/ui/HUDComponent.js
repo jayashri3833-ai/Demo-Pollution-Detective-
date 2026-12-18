@@ -14,6 +14,7 @@ export class HUDComponent {
     this._safetyValueEl = rootElement?.querySelector("[data-hud='safety-value']") ?? null;
     this._safetyBarEl = rootElement?.querySelector("[data-hud='safety-bar']") ?? null;
     this._pollutionEl = rootElement?.querySelector("[data-hud='pollution-reading']") ?? null;
+    this._weatherEl = rootElement?.querySelector("[data-hud='weather-status']") ?? null;
     this._evidenceEl = rootElement?.querySelector("[data-hud='evidence-count']") ?? null;
     this._traceEl = rootElement?.querySelector("[data-hud='trace-progress']") ?? null;
     this._discoveryEl = rootElement?.querySelector("[data-hud='map-discovery']") ?? null;
@@ -132,6 +133,16 @@ export class HUDComponent {
   renderPollution(snapshot) {
     if (!this._pollutionEl || !snapshot) return;
     this._pollutionEl.textContent = `${snapshot.pollutantLabel}: ${snapshot.reading} ${snapshot.unit}`;
+  }
+
+  renderWeather(weatherSnapshot) {
+    if (!this._weatherEl) return;
+    if (!weatherSnapshot?.enabled) {
+      this._weatherEl.hidden = true;
+      return;
+    }
+    this._weatherEl.hidden = false;
+    this._weatherEl.textContent = `${weatherSnapshot.label} • Flow ${weatherSnapshot.flowMultiplier.toFixed(1)}x`;
   }
 
   renderEvidence(snapshot) {

@@ -6,6 +6,7 @@ import { GameplayStatsSystem } from "../mechanics/GameplayStatsSystem.js";
 import { InvestigationSystem } from "../mechanics/InvestigationSystem.js";
 import { PollutionDetectionSystem } from "../mechanics/PollutionDetectionSystem.js";
 import { TutorialSystem } from "../mechanics/TutorialSystem.js";
+import { WeatherRunoffSystem } from "../mechanics/WeatherRunoffSystem.js";
 import { BaseLevel } from "./BaseLevel.js";
 import { MissionManager } from "./MissionManager.js";
 
@@ -29,6 +30,7 @@ export class LevelManager {
     missionManager = null,
     tutorialSystem = null,
     drainageNetworkSystem = null,
+    weatherRunoffSystem = null,
   }) {
     this.registry = registry;
     this.eventBus = eventBus;
@@ -46,6 +48,8 @@ export class LevelManager {
       missionManager ?? new MissionManager({ registry, saveManager, eventBus });
     this.tutorialSystem = tutorialSystem ?? new TutorialSystem(eventBus);
     this.drainageNetworkSystem = drainageNetworkSystem ?? new DrainageNetworkSystem(eventBus);
+    this.weatherRunoffSystem =
+      weatherRunoffSystem ?? new WeatherRunoffSystem({ eventBus, pollutionSystem });
     this.investigationSystem =
       investigationSystem ??
       new InvestigationSystem({
@@ -117,6 +121,7 @@ export class LevelManager {
       investigationSystem: this.investigationSystem,
       gameplayStats: this.gameplayStats,
       drainageNetworkSystem: this.drainageNetworkSystem,
+      weatherRunoffSystem: this.weatherRunoffSystem,
       reducedMotion: this._reducedMotion,
     });
 
@@ -165,6 +170,7 @@ export class LevelManager {
       investigation: this._currentLevel ? this._currentLevel.getInvestigationSnapshot() : null,
       hud: this._currentLevel ? this._currentLevel.getHudSnapshot() : null,
       tutorial: this.tutorialSystem.getSnapshot(),
+      weather: this.weatherRunoffSystem.getSnapshot(),
     };
   }
 
