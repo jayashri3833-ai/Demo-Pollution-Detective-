@@ -15,9 +15,11 @@ export class PollutionDetectionSystem {
     this._lastVerdict = null;
     this._sourceConfirmed = false;
     this._scanRadius = 92;
+    this._minEvidenceToConfirm = 0;
+    this._collectedEvidenceCount = 0;
   }
 
-  configureForLevel({ trails = [], sources = [] }) {
+  configureForLevel({ trails = [], sources = [], minEvidenceToConfirm = 0 }) {
     this._trails = trails.map((trail) => ({
       ...trail,
       nodes: trail.nodes.map((node) => ({
@@ -38,7 +40,13 @@ export class PollutionDetectionSystem {
     this._nearbyTarget = null;
     this._lastVerdict = null;
     this._sourceConfirmed = false;
+    this._minEvidenceToConfirm = Math.max(0, Number(minEvidenceToConfirm) || 0);
+    this._collectedEvidenceCount = 0;
     this._emitUpdate();
+  }
+
+  setCollectedEvidenceCount(count) {
+    this._collectedEvidenceCount = Math.max(0, Number(count) || 0);
   }
 
   updateProximity(playerCenterX, playerCenterY) {
@@ -112,6 +120,28 @@ export class PollutionDetectionSystem {
 
     // Source candidate inspection
     const source = this._nearbyTarget.item;
+    const collectedEvidenceCount = this._collectedEvidenceCount;
+
+    if (
+      source.isTrueSource &&
+      this._minEvidenceToConfirm > 0 &&
+      collectedEvidenceCount < this._minEvidenceToConfirm
+    ) {
+      this._lastVerdict = {
+        tone: "info",
+        message: `Lab Proof Required: Collect at least ${this._minEvidenceToConfirm} samples before locking ${source.title} (${collectedEvidenceCount}/${this._minEvidenceToConfirm}).`,
+      };
+      this._emitUpdate();
+      return {
+        ok: false,
+        kind: "source",
+        locked: true,
+        requiredEvidence: this._minEvidenceToConfirm,
+        collectedEvidenceCount,
+        source,
+      };
+    }
+
     source.inspected = true;
 
     if (source.isTrueSource) {

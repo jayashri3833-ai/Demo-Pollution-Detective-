@@ -33,19 +33,22 @@ export function defineMissionConfig(baseLevel, missionSpec) {
     pollutionSources: Object.freeze({
       pollutantType: baseLevel.pollutantType,
       initialReading: baseLevel.initialReading,
-      trails: baseLevel.pollutionTrails ?? [],
-      candidates: baseLevel.sourceCandidates ?? [],
+      trails: missionSpec.pollutionSources?.trails ?? baseLevel.pollutionTrails ?? [],
+      candidates: missionSpec.pollutionSources?.candidates ?? baseLevel.sourceCandidates ?? [],
       primarySourceLabel: missionSpec.pollutionSources?.primarySourceLabel ?? "",
+      minEvidenceToConfirm: missionSpec.pollutionSources?.minEvidenceToConfirm ?? 0,
+      falseLeadScoreDelta: missionSpec.pollutionSources?.falseLeadScoreDelta ?? 40,
     }),
     evidence: Object.freeze({
       targetCount: baseLevel.targetEvidenceCount,
-      items: baseLevel.investigationPoints ?? [],
+      items: missionSpec.evidence?.items ?? baseLevel.investigationPoints ?? [],
       requiredCategories: Object.freeze(
         missionSpec.evidence?.requiredCategories ?? ["water_sample", "soil_sample", "pollution_evidence"]
       ),
     }),
     hazards: Object.freeze({
-      zones: baseLevel.pollutionZones ?? [],
+      zones: missionSpec.hazards?.zones ?? baseLevel.pollutionZones ?? [],
+      dynamicHazards: Object.freeze(missionSpec.hazards?.dynamicHazards ?? []),
       drainMultiplier: missionSpec.hazards?.drainMultiplier ?? 1.0,
       recoveryMultiplier: missionSpec.hazards?.recoveryMultiplier ?? 1.0,
       safetyThreshold: missionSpec.hazards?.safetyThreshold ?? 40,

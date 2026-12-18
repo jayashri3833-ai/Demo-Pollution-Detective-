@@ -106,9 +106,13 @@ export class GameplayStatsSystem {
     }
   }
 
-  update(dt, { playerCenterX = 0, playerCenterY = 0, pollutionZones = [] } = {}) {
+  update(
+    dt,
+    { playerCenterX = 0, playerCenterY = 0, pollutionZones = [], dynamicHazards = [] } = {}
+  ) {
     const safeDt = Math.max(0, dt);
     this._timer.update(safeDt);
+    const elapsed = this._timer.getElapsedSeconds();
 
     let hazardIntensity = 0;
     for (const zone of pollutionZones) {
@@ -119,6 +123,20 @@ export class GameplayStatsSystem {
         const severityWeight =
           zone.severity === "high" ? 78 : zone.severity === "elevated" ? 56 : 36;
         hazardIntensity = Math.max(hazardIntensity, severityWeight * (0.45 + 0.55 * proximity));
+      }
+    }
+
+    for (const vent of dynamicHazards) {
+      const period = vent.cycleSeconds ?? 5.5;
+      const activeDuration = vent.activeSeconds ?? 2.6;
+      const phase = ((elapsed + (vent.phaseOffset ?? 0)) % period + period) % period;
+      const isActive = phase >= period - activeDuration;
+      if (!isActive) continue;
+      const ventRadius = vent.radius ?? 86;
+      const dist = distance(playerCenterX, playerCenterY, vent.x, vent.y);
+      if (dist < ventRadius) {
+        const proximity = 1 - dist / ventRadius;
+        hazardIntensity = Math.max(hazardIntensity, 84 * (0.5 + 0.5 * proximity));
       }
     }
 

@@ -176,15 +176,20 @@ export class InvestigationSystem {
     }
 
     if (this._nearbyPrompt.kind === "trail-node" || this._nearbyPrompt.kind === "source") {
+      this._pollutionDetectionSystem?.setCollectedEvidenceCount?.(
+        this._evidenceSystem?.getCollectedCount() ?? 0
+      );
       const res = this._pollutionDetectionSystem?.investigateNearby();
       if (res && this._pollutionDetectionSystem) {
         const snap = this._pollutionDetectionSystem.getSnapshot();
         if (snap.lastVerdict) {
           return this._emitMessage({
             tone: snap.lastVerdict.tone,
-            title: res.confirmed ? "Source Confirmed" : "Scanner Reading",
+            title: res.confirmed ? "Source Confirmed" : res.locked ? "Proof Needed" : "Scanner Reading",
             text: snap.lastVerdict.message,
             kind: this._nearbyPrompt.kind,
+            locked: Boolean(res.locked),
+            confirmed: Boolean(res.confirmed),
           });
         }
       }

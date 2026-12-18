@@ -38,6 +38,7 @@ export class BaseLevel {
     this.obstacles = missionConfig?.environment?.obstacles ?? definition.obstacles ?? [];
     this.investigationPoints = missionConfig?.evidence?.items ?? definition.investigationPoints ?? [];
     this.pollutionZones = missionConfig?.hazards?.zones ?? definition.pollutionZones ?? [];
+    this.dynamicHazards = missionConfig?.hazards?.dynamicHazards ?? [];
     this.pollutionTrails = missionConfig?.pollutionSources?.trails ?? definition.pollutionTrails ?? [];
     this.sourceCandidates = missionConfig?.pollutionSources?.candidates ?? definition.sourceCandidates ?? [];
     this.camera = camera;
@@ -95,6 +96,7 @@ export class BaseLevel {
     this.pollutionDetectionSystem.configureForLevel({
       trails: this.pollutionTrails,
       sources: this.sourceCandidates,
+      minEvidenceToConfirm: this.missionConfig?.pollutionSources?.minEvidenceToConfirm ?? 0,
     });
 
     this.explorationSystem.configureForLevel({
@@ -155,6 +157,7 @@ export class BaseLevel {
       playerCenterX: centerX,
       playerCenterY: centerY,
       pollutionZones: this.pollutionZones,
+      dynamicHazards: this.dynamicHazards,
     });
   }
 
@@ -164,7 +167,11 @@ export class BaseLevel {
       reducedMotion: this.reducedMotion,
       camera: this.camera,
       playerController: this.playerController,
-      explorationSnapshot: this.getMapSnapshot(),
+      explorationSnapshot: {
+        ...this.getMapSnapshot(),
+        pollutionZones: this.pollutionZones,
+        dynamicHazards: this.dynamicHazards,
+      },
       traceSnapshot: this.getTraceSnapshot(),
       investigationSnapshot: this.getInvestigationSnapshot(),
     });

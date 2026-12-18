@@ -195,8 +195,9 @@ export class LevelManager {
       this.gameplayStats.addScore(300);
     } else if (result?.kind === "trail-node") {
       this.gameplayStats.addScore(result.tone === "alert" ? 50 : 15);
-    } else if (result?.kind === "source") {
-      this.gameplayStats.addScore(40);
+    } else if (result?.kind === "source" && !result.locked) {
+      const delta = this._currentLevel?.missionConfig?.pollutionSources?.falseLeadScoreDelta ?? 40;
+      this.gameplayStats.addScore(delta);
     } else if (result?.kind === "object") {
       this.gameplayStats.addScore(10);
     }

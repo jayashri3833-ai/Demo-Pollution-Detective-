@@ -4,7 +4,15 @@
  * polluted effluent rivers/canals, and steel grating catwalk bridge.
  */
 export class IndustrialRenderer {
-  renderGroundAndWater(ctx, levelDefinition, worldHorizonY, worldWidth, worldHeight, animTime) {
+  renderGroundAndWater(
+    ctx,
+    levelDefinition,
+    worldHorizonY,
+    worldWidth,
+    worldHeight,
+    animTime,
+    dynamicHazards = []
+  ) {
     const zone = levelDefinition.industrialZone;
     if (!zone) return;
 
@@ -12,6 +20,7 @@ export class IndustrialRenderer {
     this._renderAsphaltLanes(ctx, zone.roads ?? []);
     this._renderPollutedCanalAndDrains(ctx, zone, worldHorizonY, worldWidth, worldHeight, animTime);
     this._renderSteelCatwalkDeck(ctx, zone.bridge);
+    this._renderSteamVents(ctx, dynamicHazards, animTime);
   }
 
   _renderIndustrialApron(ctx, worldHorizonY, worldWidth, worldHeight, zone) {
@@ -201,6 +210,56 @@ export class IndustrialRenderer {
       ctx.moveTo(px, y + 14);
       ctx.lineTo(px, y + height - 14);
       ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  _renderSteamVents(ctx, dynamicHazards, animTime) {
+    if (!dynamicHazards.length) return;
+    ctx.save();
+    for (const vent of dynamicHazards) {
+      const period = vent.cycleSeconds ?? 5.5;
+      const activeDuration = vent.activeSeconds ?? 2.5;
+      const phase = ((animTime + (vent.phaseOffset ?? 0)) % period + period) % period;
+      const isActive = phase >= period - activeDuration;
+      const warning = !isActive && phase >= period - activeDuration - 1.0;
+
+      // Industrial steel vent grate collar
+      ctx.fillStyle = "#2b3638";
+      ctx.strokeStyle = isActive ? "#e85d4a" : warning ? "#f2c15a" : "#6b7c80";
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.ellipse(vent.x, vent.y, 18, 9, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      if (warning) {
+        const pulse = 22 + Math.sin(animTime * 14) * 4;
+        ctx.strokeStyle = "rgba(242, 193, 90, 0.72)";
+        ctx.setLineDash([5, 5]);
+        ctx.beginPath();
+        ctx.ellipse(vent.x, vent.y, pulse, pulse * 0.45, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      if (isActive) {
+        const r = vent.radius ?? 82;
+        const grad = ctx.createRadialGradient(vent.x, vent.y - 6, 8, vent.x, vent.y, r);
+        grad.addColorStop(0, "rgba(232, 93, 74, 0.45)");
+        grad.addColorStop(0.55, "rgba(217, 155, 56, 0.28)");
+        grad.addColorStop(1, "rgba(0, 0, 0, 0)");
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.ellipse(vent.x, vent.y, r, r * 0.48, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = "rgba(232, 93, 74, 0.75)";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.ellipse(vent.x, vent.y, r * 0.78, r * 0.36, 0, 0, Math.PI * 2);
+        ctx.stroke();
+      }
     }
     ctx.restore();
   }
