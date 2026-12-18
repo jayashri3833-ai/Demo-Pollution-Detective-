@@ -160,6 +160,10 @@ export class LevelManager {
     return result;
   }
 
+  inspectEvidence(itemId) {
+    return this.evidenceSystem.inspect(itemId);
+  }
+
   update(dt) {
     this._currentLevel?.update(dt);
   }

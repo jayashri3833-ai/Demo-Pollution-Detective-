@@ -820,8 +820,38 @@
   padding-right: 4px;
 }
 
+.pd-notebook-list--compact {
+  max-height: 120px;
+}
+
+.pd-notebook-right {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.pd-evidence-inspector {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.pd-inspector-findings {
+  margin: 2px 0;
+  padding: 8px 10px;
+  border-radius: var(--pd-radius-sm);
+  border: 1px solid rgba(82, 183, 136, 0.45);
+  background: rgba(15, 37, 28, 0.85);
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--pd-green-sprout);
+}
+
 .pd-clue-entry,
 .pd-log-entry {
+  appearance: none;
+  width: 100%;
+  text-align: left;
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -829,12 +859,27 @@
   border-radius: var(--pd-radius-sm);
   border: 1px solid var(--pd-border-bark);
   background: rgba(13, 33, 25, 0.85);
+  color: var(--pd-text-primary);
   font-size: 12px;
+}
+
+.pd-clue-entry {
+  cursor: pointer;
+  transition: border-color var(--pd-transition-fast), background var(--pd-transition-fast);
+}
+
+.pd-clue-entry:hover,
+.pd-clue-entry.is-selected {
+  border-color: var(--pd-blue-mist);
 }
 
 .pd-clue-entry.is-collected {
   border-color: rgba(82, 183, 136, 0.7);
   background: rgba(24, 61, 45, 0.88);
+}
+
+.pd-clue-entry.is-inspected {
+  border-color: var(--pd-accent-brass);
 }
 
 .pd-log-entry strong {

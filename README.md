@@ -4,8 +4,8 @@ A six-level 2D environmental investigation game built with **HTML5 Canvas 2D**, 
 
 ## Project Status
 
-- **Current Phase:** Phase 11 — Investigation System
-- **Gameplay Status:** Unified `E`-key interaction system (`InvestigationSystem`) for environmental object inspection (trees, buildings, walls, obstacles), investigation clue collection (`EvidenceSystem`), contextual field messages, and toggleable Clues & Inspection Log notebook (`[N]`).
+- **Current Phase:** Phase 12 — Evidence Collection & Inspection
+- **Gameplay Status:** Categorized Evidence Inventory (`EvidenceTypes`, `EvidenceSystem`, `EvidenceNotebookComponent`) tracking Water Samples, Soil Samples, and Pollution Evidence across all six cases, with category filters and interactive specimen forensic inspection.
 
 ## Architecture Principles
 

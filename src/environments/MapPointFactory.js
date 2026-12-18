@@ -7,14 +7,25 @@ export function createInvestigationPoint(
   id,
   x,
   y,
-  { title, category = "sample", sector = "Field Sector", description = "" }
+  {
+    title,
+    evidenceType = null,
+    category = "pollution_evidence",
+    sector = "Field Sector",
+    description = "",
+    contaminant = "Trace Pollutant",
+    labFindings = "",
+  }
 ) {
   return Object.freeze({
     id,
     title,
+    evidenceType: evidenceType ?? category,
     category,
     sector,
     description,
+    contaminant,
+    labFindings,
     x,
     y,
     radius: 68,

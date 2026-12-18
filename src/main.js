@@ -201,6 +201,9 @@ export function createApplication({ doc = document, win = typeof window !== "und
       if (currentScreen !== SCREENS.INVESTIGATION || isMapOpen || isNotebookOpen) return null;
       return levelManager.investigateNearby();
     },
+    onInspectEvidence: (itemId) => {
+      return levelManager.inspectEvidence(itemId);
+    },
     onToggleNotebook: (forceState) => {
       if (currentScreen !== SCREENS.INVESTIGATION) return;
       const target = typeof forceState === "boolean" ? forceState : !isNotebookOpen;

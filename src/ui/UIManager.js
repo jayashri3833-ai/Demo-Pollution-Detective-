@@ -17,6 +17,7 @@ export class UIManager {
     onLaunchLevel,
     onToggleMute,
     onScanTrace,
+    onInspectEvidence,
     onToggleNotebook,
     onToggleMap,
     onSetWaypoint,
@@ -47,6 +48,7 @@ export class UIManager {
     this.levelSelect.bindSelectAction(onSelectLevel);
 
     this.notebook.bindClose(() => onToggleNotebook?.(false));
+    this.notebook.bindInspect((itemId) => onInspectEvidence?.(itemId));
 
     this.envMap.bindActions({
       onClose: () => onToggleMap?.(false),
@@ -154,6 +156,14 @@ export class UIManager {
       this._eventBus.on(EVENTS.EVIDENCE_COLLECTED, (evidence) => {
         this._latestEvidence = evidence;
         this.hud.renderEvidence(evidence);
+        this.notebook.render({
+          evidence: this._latestEvidence,
+          investigation: this._latestInvestigation,
+        });
+      }),
+      this._eventBus.on(EVENTS.EVIDENCE_INSPECTED, ({ inventory }) => {
+        this._latestEvidence = inventory;
+        this.hud.renderEvidence(inventory);
         this.notebook.render({
           evidence: this._latestEvidence,
           investigation: this._latestInvestigation,

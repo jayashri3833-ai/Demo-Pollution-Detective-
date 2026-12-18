@@ -156,8 +156,8 @@ export class InvestigationSystem {
 
       return this._emitMessage({
         tone: "success",
-        title: `Clue Collected: ${clue.title}`,
-        text: `${clue.title} (${clue.sector}) — ${clue.description}`,
+        title: `Collected ${clue.title}`,
+        text: `${clue.title} (${clue.sector}) added to Evidence Inventory — press [N] to inspect.`,
         kind: "clue",
         itemId: clue.id,
       });

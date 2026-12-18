@@ -6,8 +6,8 @@
 export const GAME_CONFIG = Object.freeze({
   id: "G0500",
   title: "Pollution Detective",
-  version: "0.11.0-investigation",
-  phase: "PHASE_11_INVESTIGATION_SYSTEM",
+  version: "0.12.0-evidence-collection",
+  phase: "PHASE_12_EVIDENCE_COLLECTION",
   totalLevels: 6,
   canvasWidth: 1280,
   canvasHeight: 720,
@@ -51,6 +51,7 @@ export const EVENTS = Object.freeze({
   NOTEBOOK_TOGGLED: "ui:notebookToggled",
   POLLUTION_UPDATED: "pollution:updated",
   EVIDENCE_COLLECTED: "evidence:collected",
+  EVIDENCE_INSPECTED: "evidence:inspected",
   PROGRESS_SAVED: "storage:saved",
   AUDIO_MUTED_CHANGED: "audio:mutedChanged",
   SETTINGS_UPDATED: "settings:updated",

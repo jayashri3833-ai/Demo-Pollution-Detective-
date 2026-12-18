@@ -1,8 +1,9 @@
 import { EVENTS } from "../core/config.js";
 import { EvidenceItem } from "./EvidenceItem.js";
+import { EVIDENCE_TYPES } from "./EvidenceTypes.js";
 
 /**
- * Central evidence inventory and verification tracker per level.
+ * Central evidence inventory and forensic inspection tracker per level.
  */
 export class EvidenceSystem {
   constructor(eventBus) {
@@ -29,6 +30,23 @@ export class EvidenceSystem {
     return true;
   }
 
+  inspect(itemId) {
+    const item = this._items.get(itemId);
+    if (!item || !item.collected) return null;
+    const firstAnalysis = !item.analyzed;
+    item.analyzed = true;
+    const snapshot = item.toSnapshot();
+    this._eventBus?.emit(EVENTS.EVIDENCE_INSPECTED, {
+      item: snapshot,
+      firstAnalysis,
+      inventory: this.getSnapshot(),
+    });
+    if (firstAnalysis) {
+      this._emitUpdate(item);
+    }
+    return snapshot;
+  }
+
   getCollectedCount() {
     let count = 0;
     for (const item of this._items.values()) {
@@ -37,10 +55,37 @@ export class EvidenceSystem {
     return count;
   }
 
+  getInspectedCount() {
+    let count = 0;
+    for (const item of this._items.values()) {
+      if (item.collected && item.analyzed) count += 1;
+    }
+    return count;
+  }
+
+  getCategoryCounts() {
+    const counts = {
+      [EVIDENCE_TYPES.WATER_SAMPLE.id]: { collected: 0, total: 0 },
+      [EVIDENCE_TYPES.SOIL_SAMPLE.id]: { collected: 0, total: 0 },
+      [EVIDENCE_TYPES.POLLUTION_EVIDENCE.id]: { collected: 0, total: 0 },
+    };
+
+    for (const item of this._items.values()) {
+      const bucket = counts[item.evidenceType];
+      if (!bucket) continue;
+      bucket.total += 1;
+      if (item.collected) bucket.collected += 1;
+    }
+
+    return counts;
+  }
+
   getSnapshot() {
     return {
       collectedCount: this.getCollectedCount(),
+      inspectedCount: this.getInspectedCount(),
       targetCount: this._targetCount,
+      categoryCounts: this.getCategoryCounts(),
       items: Array.from(this._items.values(), (item) => item.toSnapshot()),
     };
   }

@@ -160,28 +160,70 @@
           <section
             id="evidence-notebook-modal"
             class="pd-map-overlay"
-            aria-label="Detective Clues and Field Log"
+            aria-label="Evidence Inventory and Specimen Inspector"
             aria-hidden="true"
             hidden
           >
-            <div class="pd-screen-card pd-panel">
+            <div class="pd-map-card pd-panel">
               <div class="pd-screen-header">
                 <div>
-                  <span class="pd-badge">FIELD NOTEBOOK • PRESS N</span>
-                  <h2 class="pd-screen-title">Investigation Clues &amp; Inspection Log</h2>
+                  <span class="pd-badge">EVIDENCE INVENTORY • PRESS N</span>
+                  <h2 class="pd-screen-title">Evidence Locker &amp; Specimen Inspector</h2>
                 </div>
-                <button type="button" class="pd-btn pd-btn--primary" data-notebook-action="close">
-                  Close [N]
+                <div class="pd-screen-header-actions">
+                  <span class="pd-pill pd-pill--blue" data-evidence="summary">
+                    Water: 0/0 • Soil: 0/0 • Evidence: 0/0
+                  </span>
+                  <button type="button" class="pd-btn pd-btn--primary" data-notebook-action="close">
+                    Close [N]
+                  </button>
+                </div>
+              </div>
+
+              <div class="pd-map-filters" role="group" aria-label="Evidence Categories">
+                <button
+                  type="button"
+                  class="pd-btn pd-map-filter is-active"
+                  data-evidence-filter="all"
+                  aria-pressed="true"
+                >
+                  All Items
+                </button>
+                <button
+                  type="button"
+                  class="pd-btn pd-map-filter"
+                  data-evidence-filter="water_sample"
+                  aria-pressed="false"
+                >
+                  Water Samples
+                </button>
+                <button
+                  type="button"
+                  class="pd-btn pd-map-filter"
+                  data-evidence-filter="soil_sample"
+                  aria-pressed="false"
+                >
+                  Soil Samples
+                </button>
+                <button
+                  type="button"
+                  class="pd-btn pd-map-filter"
+                  data-evidence-filter="pollution_evidence"
+                  aria-pressed="false"
+                >
+                  Pollution Evidence
                 </button>
               </div>
+
               <div class="pd-notebook-body">
                 <div>
-                  <h3 class="pd-guide-heading">Evidence Checklist</h3>
+                  <h3 class="pd-guide-heading">Collected &amp; Field Signals</h3>
                   <div class="pd-notebook-list" data-notebook="clues"></div>
                 </div>
-                <div>
+                <div class="pd-notebook-right">
+                  <div class="pd-card pd-evidence-inspector" data-evidence="inspector"></div>
                   <h3 class="pd-guide-heading">Contextual Field Messages</h3>
-                  <div class="pd-notebook-list" data-notebook="messages"></div>
+                  <div class="pd-notebook-list pd-notebook-list--compact" data-notebook="messages"></div>
                 </div>
               </div>
             </div>
@@ -442,7 +484,7 @@
         <nav id="level-selector" aria-label="Six Investigation Levels"></nav>
         <div class="case-meta">
           <span data-case="summary">Six-level environmental investigation architecture ready.</span>
-          <span class="case-status" data-case="status">PHASE_11_INVESTIGATION_SYSTEM</span>
+          <span class="case-status" data-case="status">PHASE_12_EVIDENCE_COLLECTION</span>
         </div>
       </footer>
     </div>
