@@ -26,6 +26,7 @@ export class GameplayStatsSystem {
     this._targetEvidenceCount = 0;
     this._evidenceCollected = 0;
     this._evidenceInspected = 0;
+    this._categoryCounts = {};
     this._sourceConfirmed = false;
 
     this._objectivesConfig = [];
@@ -55,6 +56,7 @@ export class GameplayStatsSystem {
     this._targetEvidenceCount = targetEvidenceCount;
     this._evidenceCollected = 0;
     this._evidenceInspected = 0;
+    this._categoryCounts = {};
     this._sourceConfirmed = false;
     this._timeLimitSeconds = Math.max(0, Number(timeLimitSeconds) || 0);
 
@@ -94,7 +96,10 @@ export class GameplayStatsSystem {
         this._evidenceCollected = evidenceSnapshot.collectedCount;
         this._evidenceInspected = evidenceSnapshot.inspectedCount ?? 0;
         this._targetEvidenceCount = evidenceSnapshot.targetCount ?? this._targetEvidenceCount;
+        this._categoryCounts = evidenceSnapshot.categoryCounts ?? this._categoryCounts;
         changed = true;
+      } else if (evidenceSnapshot.categoryCounts) {
+        this._categoryCounts = evidenceSnapshot.categoryCounts;
       }
     }
     if (traceSnapshot && this._sourceConfirmed !== Boolean(traceSnapshot.sourceConfirmed)) {
@@ -235,6 +240,7 @@ export class GameplayStatsSystem {
       evidenceCollected: this._evidenceCollected,
       evidenceInspected: this._evidenceInspected,
       targetEvidenceCount: this._targetEvidenceCount,
+      categoryCounts: this._categoryCounts,
       sourceConfirmed: this._sourceConfirmed,
       objectives: this.getObjectives(),
     };

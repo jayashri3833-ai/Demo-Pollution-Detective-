@@ -78,7 +78,9 @@ export class MissionCompleteComponent {
       },
       {
         done: (summary.evidenceCollected ?? 0) >= (summary.targetEvidenceCount ?? 1),
-        label: `Evidence Collected & Analyzed: ${summary.evidenceCollected ?? 0} / ${summary.targetEvidenceCount ?? 0}`,
+        label: summary.categorySummary
+          ? `Evidence Collected & Analyzed (${summary.evidenceCollected ?? 0}/${summary.targetEvidenceCount ?? 0}): ${summary.categorySummary}`
+          : `Evidence Collected & Analyzed: ${summary.evidenceCollected ?? 0} / ${summary.targetEvidenceCount ?? 0}`,
       },
       {
         done: (summary.finalScore ?? 0) >= (summary.passingScore ?? 0),
@@ -154,7 +156,11 @@ export class MissionCompleteComponent {
 
     if (this._unlockEl) {
       this._unlockEl.hidden = false;
-      this._unlockEl.textContent = "Retry the investigation to confirm the true source and unlock Case 02.";
+      const nextCaseNum = String((summary.levelNumber ?? 1) + 1).padStart(2, "0");
+      this._unlockEl.textContent =
+        summary.levelNumber < 6
+          ? `Retry the investigation to confirm the true source and unlock Case ${nextCaseNum}.`
+          : "Retry the final investigation to close Case 06.";
     }
 
     if (this._nextBtn) {

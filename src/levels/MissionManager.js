@@ -43,6 +43,21 @@ export class MissionManager {
     const finalScore = baseScore + timeBonus + safetyBonus;
     const passingScore = mission.difficulty?.passingScore ?? 600;
 
+    const requiredCategories = mission.evidence?.requiredCategories ?? [];
+    const categorySummary = this._formatCategorySummary(hudSnapshot.categoryCounts, requiredCategories);
+    const categoriesSatisfied = this._hasRequiredCategories(hudSnapshot.categoryCounts, requiredCategories);
+
+    if (!categoriesSatisfied) {
+      return this._triggerFailure(
+        "missing-categories",
+        levelId,
+        mission,
+        levelDef,
+        hudSnapshot,
+        finalScore
+      );
+    }
+
     if (finalScore < passingScore) {
       return this._triggerFailure(
         "insufficient-score",
@@ -82,6 +97,8 @@ export class MissionManager {
       evidenceCollected: hudSnapshot.evidenceCollected ?? 0,
       evidenceInspected: hudSnapshot.evidenceInspected ?? 0,
       targetEvidenceCount: hudSnapshot.targetEvidenceCount ?? mission.evidence?.targetCount ?? 0,
+      categorySummary,
+      categoriesSatisfied,
       sourceConfirmed: Boolean(hudSnapshot.sourceConfirmed),
       formattedTime: hudSnapshot.formattedTime,
       formattedTimeLimit: hudSnapshot.formattedTimeLimit ?? null,
@@ -122,20 +139,27 @@ export class MissionManager {
 
   _triggerFailure(reason, levelId, mission, levelDef, hudSnapshot, totalScore) {
     this._endedCurrentRun = true;
+    const requiredCategories = mission.evidence?.requiredCategories ?? [];
+    const categorySummary = this._formatCategorySummary(hudSnapshot.categoryCounts, requiredCategories);
+    const categoriesSatisfied = this._hasRequiredCategories(hudSnapshot.categoryCounts, requiredCategories);
 
     const failureHeading =
       reason === "health-depleted"
         ? "Detective Incapacitated"
         : reason === "time-expired"
           ? "Investigation Window Expired"
-          : "Passing Score Not Reached";
+          : reason === "missing-categories"
+            ? "Incomplete Forensic Categories"
+            : "Passing Score Not Reached";
 
     const failureDetail =
       reason === "health-depleted"
         ? "Prolonged toxic exposure depleted field health to 0%. Retreat from severe plumes sooner to recover safety."
         : reason === "time-expired"
           ? `Allowed field window (${hudSnapshot.formattedTimeLimit ?? "limit"}) elapsed before closing the case.`
-          : `Final score (${totalScore}) fell below the ${mission.difficulty?.passingScore ?? 600} passing requirement.`;
+          : reason === "missing-categories"
+            ? "Required water, soil, and facility evidence categories were not all secured."
+            : `Final score (${totalScore}) fell below the ${mission.difficulty?.passingScore ?? 600} passing requirement.`;
 
     const summary = {
       outcome: "failure",
@@ -149,6 +173,8 @@ export class MissionManager {
       evidenceCollected: hudSnapshot.evidenceCollected ?? 0,
       evidenceInspected: hudSnapshot.evidenceInspected ?? 0,
       targetEvidenceCount: hudSnapshot.targetEvidenceCount ?? mission.evidence?.targetCount ?? 0,
+      categorySummary,
+      categoriesSatisfied,
       sourceConfirmed: Boolean(hudSnapshot.sourceConfirmed),
       formattedTime: hudSnapshot.formattedTime ?? "00:00",
       formattedTimeLimit: hudSnapshot.formattedTimeLimit ?? null,
@@ -160,5 +186,18 @@ export class MissionManager {
 
     this.eventBus?.emit(EVENTS.MISSION_FAILED, summary);
     return summary;
+  }
+
+  _hasRequiredCategories(categoryCounts, requiredCategories) {
+    if (!categoryCounts || !requiredCategories?.length) return true;
+    return requiredCategories.every((cat) => (categoryCounts[cat]?.collected ?? 0) > 0);
+  }
+
+  _formatCategorySummary(categoryCounts) {
+    if (!categoryCounts) return null;
+    const soil = categoryCounts.soil_sample?.collected ?? 0;
+    const water = categoryCounts.water_sample?.collected ?? 0;
+    const logs = categoryCounts.pollution_evidence?.collected ?? 0;
+    return `Soil ${soil} • Water ${water} • Records ${logs}`;
   }
 }
