@@ -4,7 +4,7 @@ A six-level 2D environmental investigation game built with **HTML5 Canvas 2D**, 
 
 ## Project Status
 
-- **Current Phase:** Phase 22 — Level 3: Drainage Network (Junctions, Interconnected Flow & Multi-Path Contamination)
+- **Current Phase:** Phase 23 — Level 3: Mission Completion (Water & Harbor Samples, Drainage Tracking, Source Confirmation, Scoring, Victory/Failure & Level 4 Unlock)
 - **Gameplay Status:** Six dedicated per-level mission configuration modules (`src/data/missions/level1Mission.js`–`level6Mission.js`) defining distinct environments, objectives, pollution sources, evidence, hazards, and difficulty scaling, coordinated by `MissionManager` with rank evaluation and automatic next-level unlocking.
 
 ## Architecture Principles

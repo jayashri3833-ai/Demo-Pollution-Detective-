@@ -40,16 +40,34 @@ export class MissionManager {
     const baseScore = hudSnapshot.score ?? 0;
     const timeBonus = Math.max(0, Math.round((targetTime - elapsed) * 2));
     const safetyBonus = Math.round(((hudSnapshot.health ?? 100) + (hudSnapshot.safety ?? 100)) * 1.5);
-    const finalScore = baseScore + timeBonus + safetyBonus;
+    const drainageTraced = hudSnapshot.drainageTraced ?? 0;
+    const drainageTotal = hudSnapshot.drainageTotal ?? 0;
+    const minDrainage = mission.environment?.minDrainageJunctions ?? 0;
+    const drainageBonus = drainageTotal > 0 ? drainageTraced * 30 : 0;
+    const finalScore = baseScore + timeBonus + safetyBonus + drainageBonus;
     const passingScore = mission.difficulty?.passingScore ?? 600;
 
     const requiredCategories = mission.evidence?.requiredCategories ?? [];
     const categorySummary = this._formatCategorySummary(hudSnapshot.categoryCounts, requiredCategories);
     const categoriesSatisfied = this._hasRequiredCategories(hudSnapshot.categoryCounts, requiredCategories);
+    const drainageSatisfied = minDrainage <= 0 || drainageTraced >= minDrainage;
+    const drainageSummary =
+      drainageTotal > 0 ? `${drainageTraced}/${drainageTotal} junctions traced` : null;
 
     if (!categoriesSatisfied) {
       return this._triggerFailure(
         "missing-categories",
+        levelId,
+        mission,
+        levelDef,
+        hudSnapshot,
+        finalScore
+      );
+    }
+
+    if (!drainageSatisfied) {
+      return this._triggerFailure(
+        "insufficient-drainage",
         levelId,
         mission,
         levelDef,
@@ -100,6 +118,12 @@ export class MissionManager {
       categorySummary,
       categoriesSatisfied,
       sourceConfirmed: Boolean(hudSnapshot.sourceConfirmed),
+      drainageTraced,
+      drainageTotal,
+      minDrainage,
+      drainageSatisfied,
+      drainageSummary,
+      drainageBonus,
       formattedTime: hudSnapshot.formattedTime,
       formattedTimeLimit: hudSnapshot.formattedTimeLimit ?? null,
       baseScore,
@@ -150,7 +174,13 @@ export class MissionManager {
           ? "Investigation Window Expired"
           : reason === "missing-categories"
             ? "Incomplete Forensic Categories"
-            : "Passing Score Not Reached";
+            : reason === "insufficient-drainage"
+              ? "Incomplete Drainage Tracking"
+              : "Passing Score Not Reached";
+
+    const minDrainage = mission.environment?.minDrainageJunctions ?? 0;
+    const drainageTraced = hudSnapshot.drainageTraced ?? 0;
+    const drainageTotal = hudSnapshot.drainageTotal ?? 0;
 
     const failureDetail =
       reason === "health-depleted"
@@ -159,7 +189,9 @@ export class MissionManager {
           ? `Allowed field window (${hudSnapshot.formattedTimeLimit ?? "limit"}) elapsed before closing the case.`
           : reason === "missing-categories"
             ? "Required water, soil, and facility evidence categories were not all secured."
-            : `Final score (${totalScore}) fell below the ${mission.difficulty?.passingScore ?? 600} passing requirement.`;
+            : reason === "insufficient-drainage"
+              ? `Only ${drainageTraced}/${minDrainage} required storm sewer junctions were traced.`
+              : `Final score (${totalScore}) fell below the ${mission.difficulty?.passingScore ?? 600} passing requirement.`;
 
     const summary = {
       outcome: "failure",
@@ -175,6 +207,11 @@ export class MissionManager {
       targetEvidenceCount: hudSnapshot.targetEvidenceCount ?? mission.evidence?.targetCount ?? 0,
       categorySummary,
       categoriesSatisfied,
+      drainageTraced,
+      drainageTotal,
+      minDrainage,
+      drainageSummary:
+        drainageTotal > 0 ? `${drainageTraced}/${drainageTotal} junctions traced` : null,
       sourceConfirmed: Boolean(hudSnapshot.sourceConfirmed),
       formattedTime: hudSnapshot.formattedTime ?? "00:00",
       formattedTimeLimit: hudSnapshot.formattedTimeLimit ?? null,

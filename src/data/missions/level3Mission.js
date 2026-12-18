@@ -90,10 +90,12 @@ export const LEVEL_3_MISSION = defineMissionConfig(baseLevel, {
   environment: {
     weatherNote: "Coastal evening haze across interconnected storm sewers, junctions & harbor canals.",
     drainageNetwork: DRAINAGE_NETWORK,
+    minDrainageJunctions: 3,
   },
   objectives: [
     { id: "collect-evidence", label: "Collect 5 oil slick, nurdle & dock samples", type: "collect", required: true },
     { id: "inspect-evidence", label: "Analyze all 5 harbor samples in Locker [N]", type: "inspect", required: true },
+    { id: "trace-drainage", label: "Trace 3 sewer drainage junctions [E]", type: "drainage", target: 3, required: true },
     { id: "confirm-source", label: "Confirm Bilge Manifold (after 3+ samples)", type: "source", required: true },
   ],
   pollutionSources: {

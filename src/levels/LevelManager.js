@@ -214,6 +214,7 @@ export class LevelManager {
     this.gameplayStats.syncProgress({
       evidenceSnapshot: this.evidenceSystem.getSnapshot(),
       traceSnapshot: traceSnap,
+      drainageSnapshot: this._currentLevel?.drainageNetworkSystem?.getSnapshot() ?? null,
     });
 
     if (result) {
@@ -243,6 +244,7 @@ export class LevelManager {
     this.gameplayStats.syncProgress({
       evidenceSnapshot: this.evidenceSystem.getSnapshot(),
       traceSnapshot: this.getTraceSnapshot(),
+      drainageSnapshot: this._currentLevel?.drainageNetworkSystem?.getSnapshot() ?? null,
     });
 
     if (this._currentLevel) {

@@ -127,6 +127,8 @@ export class BaseLevel {
       objectives: this.missionConfig?.objectives ?? null,
       hazards: this.missionConfig?.hazards ?? null,
       timeLimitSeconds: this.missionConfig?.difficulty?.timeLimitSeconds ?? 0,
+      targetDrainageCount: this.missionConfig?.environment?.minDrainageJunctions ?? 0,
+      totalDrainageJunctions: this.missionConfig?.environment?.drainageNetwork?.junctions?.length ?? 0,
     });
   }
 

@@ -28,6 +28,9 @@ export class GameplayStatsSystem {
     this._evidenceInspected = 0;
     this._categoryCounts = {};
     this._sourceConfirmed = false;
+    this._drainageTraced = 0;
+    this._drainageTotal = 0;
+    this._targetDrainageCount = 0;
 
     this._objectivesConfig = [];
     this._timeLimitSeconds = 0;
@@ -47,6 +50,8 @@ export class GameplayStatsSystem {
     objectives = null,
     hazards = null,
     timeLimitSeconds = 0,
+    targetDrainageCount = 0,
+    totalDrainageJunctions = 0,
   } = {}) {
     this._timer.reset();
     this._timer.start();
@@ -58,6 +63,9 @@ export class GameplayStatsSystem {
     this._evidenceInspected = 0;
     this._categoryCounts = {};
     this._sourceConfirmed = false;
+    this._drainageTraced = 0;
+    this._drainageTotal = Math.max(0, Number(totalDrainageJunctions) || 0);
+    this._targetDrainageCount = Math.max(0, Number(targetDrainageCount) || 0);
     this._timeLimitSeconds = Math.max(0, Number(timeLimitSeconds) || 0);
 
     this._objectivesConfig = Array.isArray(objectives) && objectives.length > 0
@@ -86,7 +94,7 @@ export class GameplayStatsSystem {
     this._emit();
   }
 
-  syncProgress({ evidenceSnapshot = null, traceSnapshot = null } = {}) {
+  syncProgress({ evidenceSnapshot = null, traceSnapshot = null, drainageSnapshot = null } = {}) {
     let changed = false;
     if (evidenceSnapshot) {
       if (
@@ -105,6 +113,15 @@ export class GameplayStatsSystem {
     if (traceSnapshot && this._sourceConfirmed !== Boolean(traceSnapshot.sourceConfirmed)) {
       this._sourceConfirmed = Boolean(traceSnapshot.sourceConfirmed);
       changed = true;
+    }
+    if (drainageSnapshot) {
+      const nextTraced = drainageSnapshot.tracedJunctions ?? 0;
+      const nextTotal = drainageSnapshot.totalJunctions ?? this._drainageTotal;
+      if (this._drainageTraced !== nextTraced || this._drainageTotal !== nextTotal) {
+        this._drainageTraced = nextTraced;
+        this._drainageTotal = nextTotal;
+        changed = true;
+      }
     }
     if (changed) {
       this._emit();
@@ -200,6 +217,16 @@ export class GameplayStatsSystem {
             this._targetEvidenceCount > 0 && this._evidenceInspected >= this._targetEvidenceCount,
         };
       }
+      if (obj.type === "drainage" || obj.id === "trace-drainage") {
+        const target = Math.max(0, Number(obj.target ?? this._targetDrainageCount) || 0);
+        return {
+          id: obj.id,
+          label: obj.label,
+          current: this._drainageTraced,
+          target,
+          completed: target <= 0 || this._drainageTraced >= target,
+        };
+      }
       return {
         id: obj.id,
         label: obj.label,
@@ -242,6 +269,9 @@ export class GameplayStatsSystem {
       targetEvidenceCount: this._targetEvidenceCount,
       categoryCounts: this._categoryCounts,
       sourceConfirmed: this._sourceConfirmed,
+      drainageTraced: this._drainageTraced,
+      drainageTotal: this._drainageTotal,
+      targetDrainageCount: this._targetDrainageCount,
       objectives: this.getObjectives(),
     };
   }

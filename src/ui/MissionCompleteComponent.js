@@ -67,11 +67,12 @@ export class MissionCompleteComponent {
       this._rankEl.textContent = `VICTORY • RANK ${summary.rank}`;
     }
     if (this._statsEl) {
+      const drainagePart = summary.drainageBonus ? ` + Drainage ${summary.drainageBonus}` : "";
       this._statsEl.textContent =
-        `Time: ${summary.formattedTime} • Score: ${summary.finalScore} (Base ${summary.baseScore} + Time ${summary.timeBonus} + Safety ${summary.safetyBonus})`;
+        `Time: ${summary.formattedTime} • Score: ${summary.finalScore} (Base ${summary.baseScore} + Time ${summary.timeBonus} + Safety ${summary.safetyBonus}${drainagePart})`;
     }
 
-    this._renderChecklist([
+    const checklist = [
       {
         done: Boolean(summary.sourceConfirmed),
         label: `Pollution Source: ${summary.sourceLabel ?? "Confirmed"}`,
@@ -82,11 +83,18 @@ export class MissionCompleteComponent {
           ? `Evidence Collected & Analyzed (${summary.evidenceCollected ?? 0}/${summary.targetEvidenceCount ?? 0}): ${summary.categorySummary}`
           : `Evidence Collected & Analyzed: ${summary.evidenceCollected ?? 0} / ${summary.targetEvidenceCount ?? 0}`,
       },
-      {
-        done: (summary.finalScore ?? 0) >= (summary.passingScore ?? 0),
-        label: `Final Score ${summary.finalScore ?? 0} (Target ${summary.passingScore ?? 0}+)`,
-      },
-    ]);
+    ];
+    if (summary.drainageSummary) {
+      checklist.push({
+        done: Boolean(summary.drainageSatisfied),
+        label: `Drainage Network Tracked: ${summary.drainageSummary} (+${summary.drainageBonus ?? 0} bonus)`,
+      });
+    }
+    checklist.push({
+      done: (summary.finalScore ?? 0) >= (summary.passingScore ?? 0),
+      label: `Final Score ${summary.finalScore ?? 0} (Target ${summary.passingScore ?? 0}+)`,
+    });
+    this._renderChecklist(checklist);
 
     if (this._unlockEl) {
       if (summary.unlockedMessage) {
@@ -137,7 +145,7 @@ export class MissionCompleteComponent {
       this._statsEl.textContent = summary.failureDetail;
     }
 
-    this._renderChecklist([
+    const failureChecklist = [
       {
         done: Boolean(summary.sourceConfirmed),
         label: `Pollution Source Identified: ${summary.sourceConfirmed ? "Yes" : "Incomplete"}`,
@@ -148,11 +156,18 @@ export class MissionCompleteComponent {
           (summary.evidenceInspected ?? 0) >= (summary.targetEvidenceCount ?? 1),
         label: `Evidence Collected / Analyzed: ${summary.evidenceCollected ?? 0} / ${summary.evidenceInspected ?? 0} of ${summary.targetEvidenceCount ?? 0}`,
       },
-      {
-        done: false,
-        label: `Elapsed Time: ${summary.formattedTime}${summary.formattedTimeLimit ? ` / ${summary.formattedTimeLimit}` : ""} • Score: ${summary.finalScore ?? 0}`,
-      },
-    ]);
+    ];
+    if (summary.drainageSummary) {
+      failureChecklist.push({
+        done: (summary.drainageTraced ?? 0) >= (summary.minDrainage ?? 0),
+        label: `Drainage Tracking: ${summary.drainageTraced ?? 0} / ${summary.minDrainage ?? 0} required junctions`,
+      });
+    }
+    failureChecklist.push({
+      done: false,
+      label: `Elapsed Time: ${summary.formattedTime}${summary.formattedTimeLimit ? ` / ${summary.formattedTimeLimit}` : ""} • Score: ${summary.finalScore ?? 0}`,
+    });
+    this._renderChecklist(failureChecklist);
 
     if (this._unlockEl) {
       this._unlockEl.hidden = false;
