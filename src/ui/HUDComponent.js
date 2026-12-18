@@ -2,10 +2,17 @@
  * Pure presentation component rendering active case telemetry in the DOM HUD.
  */
 export class HUDComponent {
-  constructor(rootElement) {
+  constructor(rootElement, doc = typeof document !== "undefined" ? document : null) {
     this._root = rootElement;
+    this._doc = doc;
     this._titleEl = rootElement?.querySelector("[data-hud='case-title']") ?? null;
     this._biomeEl = rootElement?.querySelector("[data-hud='case-biome']") ?? null;
+    this._timerEl = rootElement?.querySelector("[data-hud='timer']") ?? null;
+    this._scoreEl = rootElement?.querySelector("[data-hud='score']") ?? null;
+    this._healthValueEl = rootElement?.querySelector("[data-hud='health-value']") ?? null;
+    this._healthBarEl = rootElement?.querySelector("[data-hud='health-bar']") ?? null;
+    this._safetyValueEl = rootElement?.querySelector("[data-hud='safety-value']") ?? null;
+    this._safetyBarEl = rootElement?.querySelector("[data-hud='safety-bar']") ?? null;
     this._pollutionEl = rootElement?.querySelector("[data-hud='pollution-reading']") ?? null;
     this._evidenceEl = rootElement?.querySelector("[data-hud='evidence-count']") ?? null;
     this._traceEl = rootElement?.querySelector("[data-hud='trace-progress']") ?? null;
@@ -17,6 +24,9 @@ export class HUDComponent {
     this._muteBtn = rootElement?.querySelector("[data-action='toggle-mute']") ?? null;
     this._levelSelectBtn = rootElement?.querySelector("[data-action='open-level-select']") ?? null;
     this._menuBtn = rootElement?.querySelector("[data-action='open-menu']") ?? null;
+
+    this._objectivesListEl = doc?.querySelector("[data-hud='objectives-list']") ?? null;
+    this._objectivesSummaryEl = doc?.querySelector("[data-hud='objectives-summary']") ?? null;
   }
 
   bindMuteAction(onToggleMute) {
@@ -59,6 +69,60 @@ export class HUDComponent {
     }
   }
 
+  renderGameplayStats(stats) {
+    if (!stats) return;
+    if (this._timerEl) {
+      this._timerEl.textContent = stats.formattedTime;
+    }
+    if (this._scoreEl) {
+      this._scoreEl.textContent = `Score: ${stats.score}`;
+    }
+    if (this._healthValueEl) {
+      this._healthValueEl.textContent = `${stats.health}%`;
+    }
+    if (this._healthBarEl) {
+      this._healthBarEl.style.width = `${stats.health}%`;
+      this._healthBarEl.dataset.level = stats.health < 45 ? "low" : "ok";
+    }
+    if (this._safetyValueEl) {
+      this._safetyValueEl.textContent = `${stats.safety}%`;
+    }
+    if (this._safetyBarEl) {
+      this._safetyBarEl.style.width = `${stats.safety}%`;
+      this._safetyBarEl.dataset.status = stats.safetyStatus;
+    }
+
+    this._renderObjectives(stats.objectives ?? []);
+  }
+
+  _renderObjectives(objectives) {
+    if (!this._objectivesListEl) return;
+    const doc = this._objectivesListEl.ownerDocument;
+    this._objectivesListEl.innerHTML = "";
+
+    let doneCount = 0;
+    for (const obj of objectives) {
+      if (obj.completed) doneCount += 1;
+      const li = doc.createElement("li");
+      li.className = obj.completed ? "pd-objective-item is-completed" : "pd-objective-item";
+      li.dataset.objectiveId = obj.id;
+
+      const label = doc.createElement("span");
+      label.textContent = `${obj.completed ? "✓" : "○"} ${obj.label}`;
+
+      const progress = doc.createElement("span");
+      progress.className = "pd-objective-item__progress";
+      progress.textContent = `${obj.current}/${obj.target}`;
+
+      li.append(label, progress);
+      this._objectivesListEl.appendChild(li);
+    }
+
+    if (this._objectivesSummaryEl) {
+      this._objectivesSummaryEl.textContent = `${doneCount} / ${objectives.length}`;
+    }
+  }
+
   renderPollution(snapshot) {
     if (!this._pollutionEl || !snapshot) return;
     this._pollutionEl.textContent = `${snapshot.pollutantLabel}: ${snapshot.reading} ${snapshot.unit}`;
@@ -75,21 +139,6 @@ export class HUDComponent {
       this._traceEl.textContent = traceSnapshot.sourceConfirmed
         ? "Source: Confirmed"
         : `Trails: ${traceSnapshot.tracedCount}/${traceSnapshot.totalNodes}`;
-    }
-    if (this._scanBtn) {
-      const target = traceSnapshot.nearbyTarget;
-      this._scanBtn.textContent = target ? `Scan: ${target.label} [E]` : "Scan [E]";
-      this._scanBtn.classList.toggle("is-ready", Boolean(target));
-    }
-    if (this._toastEl) {
-      if (traceSnapshot.lastVerdict) {
-        this._toastEl.hidden = false;
-        this._toastEl.dataset.tone = traceSnapshot.lastVerdict.tone;
-        this._toastEl.textContent = traceSnapshot.lastVerdict.message;
-      } else {
-        this._toastEl.hidden = true;
-        this._toastEl.textContent = "";
-      }
     }
   }
 

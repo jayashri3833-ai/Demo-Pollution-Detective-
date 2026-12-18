@@ -32,6 +32,28 @@
         </div>
 
         <div class="hud-group">
+          <div class="pd-meter-card" aria-label="Detective Health">
+            <div class="pd-meter-card__head">
+              <span>HEALTH</span>
+              <strong data-hud="health-value">100%</strong>
+            </div>
+            <div class="pd-meter-track">
+              <div class="pd-meter-fill pd-meter-fill--health" data-hud="health-bar" style="width: 100%"></div>
+            </div>
+          </div>
+
+          <div class="pd-meter-card" aria-label="Environmental Safety Meter">
+            <div class="pd-meter-card__head">
+              <span>SAFETY</span>
+              <strong data-hud="safety-value">100%</strong>
+            </div>
+            <div class="pd-meter-track">
+              <div class="pd-meter-fill pd-meter-fill--safety" data-hud="safety-bar" style="width: 100%"></div>
+            </div>
+          </div>
+
+          <span class="pd-pill pd-pill--blue" data-hud="timer">00:00</span>
+          <span class="pd-pill" data-hud="score">Score: 0</span>
           <span class="pd-pill pd-pill--alert" data-hud="pollution-reading">Reading: —</span>
           <span class="pd-pill pd-pill--blue" data-hud="evidence-count">Evidence: 0 / 0</span>
           <span class="pd-pill" data-hud="trace-progress">Trails: 0/0</span>
@@ -80,6 +102,18 @@
       <main id="game-root" aria-label="G0500: Pollution Detective">
         <div class="game-bezel">
           <canvas id="game-canvas" width="1280" height="720"></canvas>
+
+          <aside
+            id="mission-objectives-hud"
+            class="pd-objectives-hud pd-panel"
+            aria-label="Mission Objectives"
+          >
+            <div class="pd-objectives-hud__head">
+              <span class="pd-badge">MISSION OBJECTIVES</span>
+              <span class="pd-objectives-hud__count" data-hud="objectives-summary">0 / 3</span>
+            </div>
+            <ul class="pd-objectives-list" data-hud="objectives-list"></ul>
+          </aside>
 
           <section
             id="env-map-modal"
@@ -484,7 +518,7 @@
         <nav id="level-selector" aria-label="Six Investigation Levels"></nav>
         <div class="case-meta">
           <span data-case="summary">Six-level environmental investigation architecture ready.</span>
-          <span class="case-status" data-case="status">PHASE_12_EVIDENCE_COLLECTION</span>
+          <span class="case-status" data-case="status">PHASE_13_GAMEPLAY_HUD</span>
         </div>
       </footer>
     </div>

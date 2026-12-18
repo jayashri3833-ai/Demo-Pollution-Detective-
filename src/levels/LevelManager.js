@@ -1,6 +1,7 @@
 import { EVENTS } from "../core/config.js";
 import { Camera2D } from "../engine/Camera2D.js";
 import { ExplorationSystem } from "../mechanics/ExplorationSystem.js";
+import { GameplayStatsSystem } from "../mechanics/GameplayStatsSystem.js";
 import { InvestigationSystem } from "../mechanics/InvestigationSystem.js";
 import { PollutionDetectionSystem } from "../mechanics/PollutionDetectionSystem.js";
 import { BaseLevel } from "./BaseLevel.js";
@@ -21,6 +22,7 @@ export class LevelManager {
     explorationSystem = null,
     pollutionDetectionSystem = null,
     investigationSystem = null,
+    gameplayStats = null,
   }) {
     this.registry = registry;
     this.eventBus = eventBus;
@@ -33,6 +35,7 @@ export class LevelManager {
     this.explorationSystem = explorationSystem ?? new ExplorationSystem(eventBus);
     this.pollutionDetectionSystem =
       pollutionDetectionSystem ?? new PollutionDetectionSystem({ eventBus, pollutionSystem });
+    this.gameplayStats = gameplayStats ?? new GameplayStatsSystem({ eventBus });
     this.investigationSystem =
       investigationSystem ??
       new InvestigationSystem({
@@ -92,6 +95,7 @@ export class LevelManager {
       explorationSystem: this.explorationSystem,
       pollutionDetectionSystem: this.pollutionDetectionSystem,
       investigationSystem: this.investigationSystem,
+      gameplayStats: this.gameplayStats,
       reducedMotion: this._reducedMotion,
     });
 
@@ -137,6 +141,7 @@ export class LevelManager {
       map: this._currentLevel ? this._currentLevel.getMapSnapshot() : null,
       trace: this._currentLevel ? this._currentLevel.getTraceSnapshot() : null,
       investigation: this._currentLevel ? this._currentLevel.getInvestigationSnapshot() : null,
+      hud: this._currentLevel ? this._currentLevel.getHudSnapshot() : null,
     };
   }
 
@@ -152,8 +157,36 @@ export class LevelManager {
     return this._currentLevel ? this._currentLevel.getInvestigationSnapshot() : null;
   }
 
+  getHudSnapshot() {
+    return this._currentLevel ? this._currentLevel.getHudSnapshot() : null;
+  }
+
   investigateNearby() {
+    const prevEvidence = this.evidenceSystem.getCollectedCount();
+    const prevSource = this.getTraceSnapshot()?.sourceConfirmed ?? false;
     const result = this.investigationSystem.interact();
+
+    const nextEvidence = this.evidenceSystem.getCollectedCount();
+    const traceSnap = this.getTraceSnapshot();
+    const nextSource = traceSnap?.sourceConfirmed ?? false;
+
+    if (nextEvidence > prevEvidence) {
+      this.gameplayStats.addScore(150);
+    } else if (nextSource && !prevSource) {
+      this.gameplayStats.addScore(300);
+    } else if (result?.kind === "trail-node") {
+      this.gameplayStats.addScore(result.tone === "alert" ? 50 : 15);
+    } else if (result?.kind === "source") {
+      this.gameplayStats.addScore(40);
+    } else if (result?.kind === "object") {
+      this.gameplayStats.addScore(10);
+    }
+
+    this.gameplayStats.syncProgress({
+      evidenceSnapshot: this.evidenceSystem.getSnapshot(),
+      traceSnapshot: traceSnap,
+    });
+
     if (this._currentLevel) {
       this.eventBus.emit(EVENTS.MAP_UPDATED, this._currentLevel.getMapSnapshot());
     }
@@ -161,7 +194,17 @@ export class LevelManager {
   }
 
   inspectEvidence(itemId) {
-    return this.evidenceSystem.inspect(itemId);
+    const prevInspected = this.evidenceSystem.getInspectedCount();
+    const inspected = this.evidenceSystem.inspect(itemId);
+    const nextInspected = this.evidenceSystem.getInspectedCount();
+    if (nextInspected > prevInspected) {
+      this.gameplayStats.addScore(75);
+    }
+    this.gameplayStats.syncProgress({
+      evidenceSnapshot: this.evidenceSystem.getSnapshot(),
+      traceSnapshot: this.getTraceSnapshot(),
+    });
+    return inspected;
   }
 
   update(dt) {

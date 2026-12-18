@@ -2,6 +2,7 @@ import { GAME_CONFIG } from "../core/config.js";
 import { Camera2D } from "../engine/Camera2D.js";
 import { EnvironmentZone } from "../environments/EnvironmentZone.js";
 import { ExplorationSystem } from "../mechanics/ExplorationSystem.js";
+import { GameplayStatsSystem } from "../mechanics/GameplayStatsSystem.js";
 import { InvestigationSystem } from "../mechanics/InvestigationSystem.js";
 import { PollutionDetectionSystem } from "../mechanics/PollutionDetectionSystem.js";
 
@@ -27,6 +28,7 @@ export class BaseLevel {
     explorationSystem = new ExplorationSystem(),
     pollutionDetectionSystem = new PollutionDetectionSystem({ pollutionSystem }),
     investigationSystem = null,
+    gameplayStats = new GameplayStatsSystem(),
     reducedMotion = false,
   }) {
     this.definition = definition;
@@ -39,6 +41,7 @@ export class BaseLevel {
     this.camera = camera;
     this.explorationSystem = explorationSystem;
     this.pollutionDetectionSystem = pollutionDetectionSystem;
+    this.gameplayStats = gameplayStats;
     this.investigationSystem =
       investigationSystem ??
       new InvestigationSystem({
@@ -108,6 +111,10 @@ export class BaseLevel {
       clues: this.investigationPoints,
       obstacles: this.obstacles,
     });
+
+    this.gameplayStats.configureForLevel({
+      targetEvidenceCount: this.definition.targetEvidenceCount,
+    });
   }
 
   update(dt) {
@@ -125,7 +132,7 @@ export class BaseLevel {
 
     this.investigationSystem.updateProximity(centerX, centerY);
 
-    this.explorationSystem.revealAround(centerX, centerY, {
+    const discoveredNew = this.explorationSystem.revealAround(centerX, centerY, {
       player: {
         x: this.playerController.x,
         y: this.playerController.y,
@@ -134,6 +141,15 @@ export class BaseLevel {
         facing: this.playerController.state.facing,
       },
       camera: this.camera.getSnapshot(),
+    });
+    if (discoveredNew) {
+      this.gameplayStats.addScore(15);
+    }
+
+    this.gameplayStats.update(dt, {
+      playerCenterX: centerX,
+      playerCenterY: centerY,
+      pollutionZones: this.pollutionZones,
     });
   }
 
@@ -155,6 +171,10 @@ export class BaseLevel {
 
   getInvestigationSnapshot() {
     return this.investigationSystem.getSnapshot();
+  }
+
+  getHudSnapshot() {
+    return this.gameplayStats.getSnapshot();
   }
 
   getMapSnapshot() {

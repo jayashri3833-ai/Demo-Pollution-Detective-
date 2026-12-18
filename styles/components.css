@@ -892,6 +892,130 @@
   line-height: 1.35;
 }
 
+/* Gameplay HUD Meters & Mission Objectives Overlay */
+.pd-meter-card {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 108px;
+  padding: 5px 9px;
+  border-radius: var(--pd-radius-sm);
+  background: rgba(9, 24, 18, 0.78);
+  border: 1px solid var(--pd-border-bark);
+}
+
+.pd-meter-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-family: var(--pd-font-mono);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  color: var(--pd-text-secondary);
+}
+
+.pd-meter-card__head strong {
+  color: var(--pd-text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.pd-meter-track {
+  width: 100%;
+  height: 6px;
+  border-radius: var(--pd-radius-pill);
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+
+.pd-meter-fill {
+  height: 100%;
+  border-radius: var(--pd-radius-pill);
+  transition: width 180ms ease, background-color 200ms ease;
+}
+
+.pd-meter-fill--health {
+  background: linear-gradient(90deg, var(--pd-green-leaf), var(--pd-green-sprout));
+}
+
+.pd-meter-fill--health[data-level="low"] {
+  background: linear-gradient(90deg, var(--pd-accent-rust), #f28b7d);
+}
+
+.pd-meter-fill--safety {
+  background: linear-gradient(90deg, var(--pd-blue-river), var(--pd-blue-mist));
+}
+
+.pd-meter-fill--safety[data-status="caution"] {
+  background: linear-gradient(90deg, #b87b28, var(--pd-accent-brass));
+}
+
+.pd-meter-fill--safety[data-status="hazard"] {
+  background: linear-gradient(90deg, #b83f32, var(--pd-accent-rust));
+}
+
+.pd-objectives-hud {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  width: min(295px, calc(100% - 36px));
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  z-index: 8;
+  pointer-events: none;
+}
+
+#app-shell:not([data-screen="investigation"]) .pd-objectives-hud {
+  display: none;
+}
+
+.pd-objectives-hud__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.pd-objectives-hud__count {
+  font-family: var(--pd-font-mono);
+  font-size: 11px;
+  color: var(--pd-blue-mist);
+}
+
+.pd-objectives-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.pd-objective-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--pd-text-secondary);
+}
+
+.pd-objective-item.is-completed {
+  color: var(--pd-green-sprout);
+}
+
+.pd-objective-item__progress {
+  font-family: var(--pd-font-mono);
+  font-size: 11px;
+  color: var(--pd-blue-mist);
+}
+
+.pd-objective-item.is-completed .pd-objective-item__progress {
+  color: var(--pd-green-sprout);
+}
+
 @media (max-width: 820px) {
   .pd-level-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));

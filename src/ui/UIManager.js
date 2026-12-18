@@ -32,7 +32,7 @@ export class UIManager {
     this._unsubscribers = [];
     this._shell = doc.getElementById("app-shell");
 
-    this.hud = new HUDComponent(doc.getElementById("game-hud"));
+    this.hud = new HUDComponent(doc.getElementById("game-hud"), doc);
     this.levelSelect = new LevelSelectComponent(doc.getElementById("level-selector"));
     this.casePanel = new CasePanelComponent(doc.getElementById("case-panel"));
     this.menuOverlay = new MenuOverlayComponent(doc.getElementById("menu-overlay"));
@@ -88,6 +88,9 @@ export class UIManager {
         if (snapshot.investigation) {
           this.hud.renderInvestigation(snapshot.investigation);
         }
+        if (snapshot.hud) {
+          this.hud.renderGameplayStats(snapshot.hud);
+        }
         this.notebook.render({
           evidence: this._latestEvidence,
           investigation: this._latestInvestigation,
@@ -111,6 +114,9 @@ export class UIManager {
           evidence: this._latestEvidence,
           investigation: this._latestInvestigation,
         });
+      }),
+      this._eventBus.on(EVENTS.HUD_UPDATED, (stats) => {
+        this.hud.renderGameplayStats(stats);
       }),
       this._eventBus.on(EVENTS.NOTEBOOK_TOGGLED, ({ open }) => {
         this.notebook.setOpen(open);
