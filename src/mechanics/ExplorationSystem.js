@@ -152,10 +152,12 @@ export class ExplorationSystem {
     level = null,
     trails = null,
     sources = null,
+    drainageNetwork = null,
   } = {}) {
     const totalCells = this._discoveredCells.length;
     if (trails) this._lastTrails = trails;
     if (sources) this._lastSources = sources;
+    if (drainageNetwork !== null) this._lastDrainage = drainageNetwork;
     return {
       worldWidth: this.worldWidth,
       worldHeight: this.worldHeight,
@@ -194,6 +196,7 @@ export class ExplorationSystem {
       naturePark: (level ?? this._levelMeta)?.naturePark ?? null,
       industrialZone: (level ?? this._levelMeta)?.industrialZone ?? null,
       urbanZone: (level ?? this._levelMeta)?.urbanZone ?? null,
+      drainageNetwork: drainageNetwork ?? this._lastDrainage ?? null,
     };
   }
 

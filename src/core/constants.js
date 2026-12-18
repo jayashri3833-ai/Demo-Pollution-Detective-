@@ -6,8 +6,8 @@
 export const GAME_CONFIG = Object.freeze({
   id: "G0500",
   title: "Pollution Detective",
-  version: "0.21.0-level3-urban-environment",
-  phase: "PHASE_21_LEVEL3_URBAN_ENVIRONMENT",
+  version: "0.22.0-level3-drainage-network",
+  phase: "PHASE_22_LEVEL3_DRAINAGE_NETWORK",
   totalLevels: 6,
   canvasWidth: 1280,
   canvasHeight: 720,
@@ -47,6 +47,7 @@ export const EVENTS = Object.freeze({
   WAYPOINT_UPDATED: "map:waypointUpdated",
   POLLUTION_TRACE_UPDATED: "pollution:traceUpdated",
   POLLUTION_SOURCE_TRACED: "pollution:sourceTraced",
+  DRAINAGE_UPDATED: "drainage:updated",
   INVESTIGATION_MESSAGE: "investigation:message",
   HUD_UPDATED: "hud:updated",
   TUTORIAL_UPDATED: "tutorial:updated",

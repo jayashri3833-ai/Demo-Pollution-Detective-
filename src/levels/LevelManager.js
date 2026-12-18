@@ -1,6 +1,7 @@
 import { EVENTS } from "../core/config.js";
 import { Camera2D } from "../engine/Camera2D.js";
 import { ExplorationSystem } from "../mechanics/ExplorationSystem.js";
+import { DrainageNetworkSystem } from "../mechanics/DrainageNetworkSystem.js";
 import { GameplayStatsSystem } from "../mechanics/GameplayStatsSystem.js";
 import { InvestigationSystem } from "../mechanics/InvestigationSystem.js";
 import { PollutionDetectionSystem } from "../mechanics/PollutionDetectionSystem.js";
@@ -27,6 +28,7 @@ export class LevelManager {
     gameplayStats = null,
     missionManager = null,
     tutorialSystem = null,
+    drainageNetworkSystem = null,
   }) {
     this.registry = registry;
     this.eventBus = eventBus;
@@ -43,6 +45,7 @@ export class LevelManager {
     this.missionManager =
       missionManager ?? new MissionManager({ registry, saveManager, eventBus });
     this.tutorialSystem = tutorialSystem ?? new TutorialSystem(eventBus);
+    this.drainageNetworkSystem = drainageNetworkSystem ?? new DrainageNetworkSystem(eventBus);
     this.investigationSystem =
       investigationSystem ??
       new InvestigationSystem({
@@ -113,6 +116,7 @@ export class LevelManager {
       pollutionDetectionSystem: this.pollutionDetectionSystem,
       investigationSystem: this.investigationSystem,
       gameplayStats: this.gameplayStats,
+      drainageNetworkSystem: this.drainageNetworkSystem,
       reducedMotion: this._reducedMotion,
     });
 
@@ -200,6 +204,11 @@ export class LevelManager {
       this.gameplayStats.addScore(delta);
     } else if (result?.kind === "object") {
       this.gameplayStats.addScore(10);
+    }
+
+    const junctionTrace = this._currentLevel?.drainageNetworkSystem?.inspectNearbyJunction();
+    if (junctionTrace?.newlyTraced) {
+      this.gameplayStats.addScore(25);
     }
 
     this.gameplayStats.syncProgress({

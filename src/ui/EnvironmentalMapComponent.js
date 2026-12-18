@@ -189,6 +189,41 @@ export class EnvironmentalMapComponent {
       ctx.restore();
     }
 
+    if (snapshot.drainageNetwork?.enabled) {
+      ctx.save();
+      const byId = new Map(snapshot.drainageNetwork.junctions.map((j) => [j.id, j]));
+      for (const seg of snapshot.drainageNetwork.segments) {
+        const from = byId.get(seg.from);
+        const to = byId.get(seg.to);
+        if (!from || !to) continue;
+        ctx.strokeStyle =
+          seg.contamination === "high"
+            ? "#e85d4a"
+            : seg.contamination === "elevated"
+              ? "#d99b38"
+              : seg.contamination === "moderate"
+                ? "#c9c24f"
+                : "#52b788";
+        ctx.globalAlpha = seg.traced ? 0.95 : 0.65;
+        ctx.lineWidth = seg.traced ? 2.4 : 1.4;
+        ctx.beginPath();
+        ctx.moveTo(from.x * sx, from.y * sy);
+        ctx.lineTo(to.x * sx, to.y * sy);
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+      for (const j of snapshot.drainageNetwork.junctions) {
+        ctx.fillStyle = j.traced ? "#edf4ee" : "#223b3b";
+        ctx.strokeStyle = j.contamination === "clean" ? "#52b788" : "#d99b38";
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.arc(j.x * sx, j.y * sy, 3.6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
     // Discovered vs undiscovered sector grid
     const cellW = snapshot.cellSize * sx;
     const cellH = snapshot.cellSize * sy;

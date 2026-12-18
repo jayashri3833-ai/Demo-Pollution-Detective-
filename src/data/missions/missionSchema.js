@@ -26,6 +26,7 @@ export function defineMissionConfig(baseLevel, missionSpec) {
       palette: baseLevel.palette,
       obstacles: baseLevel.obstacles,
       weatherNote: missionSpec.environment?.weatherNote ?? `${baseLevel.biome} field survey`,
+      drainageNetwork: missionSpec.environment?.drainageNetwork ?? null,
     }),
     objectives: Object.freeze(
       (missionSpec.objectives ?? []).map((obj) => Object.freeze({ ...obj }))

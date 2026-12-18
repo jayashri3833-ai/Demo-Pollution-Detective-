@@ -3,6 +3,7 @@ import { Camera2D } from "../engine/Camera2D.js";
 import { EnvironmentZone } from "../environments/EnvironmentZone.js";
 import { ExplorationSystem } from "../mechanics/ExplorationSystem.js";
 import { GameplayStatsSystem } from "../mechanics/GameplayStatsSystem.js";
+import { DrainageNetworkSystem } from "../mechanics/DrainageNetworkSystem.js";
 import { InvestigationSystem } from "../mechanics/InvestigationSystem.js";
 import { PollutionDetectionSystem } from "../mechanics/PollutionDetectionSystem.js";
 
@@ -30,6 +31,7 @@ export class BaseLevel {
     pollutionDetectionSystem = new PollutionDetectionSystem({ pollutionSystem }),
     investigationSystem = null,
     gameplayStats = new GameplayStatsSystem(),
+    drainageNetworkSystem = new DrainageNetworkSystem(),
     reducedMotion = false,
   }) {
     this.definition = definition;
@@ -45,6 +47,7 @@ export class BaseLevel {
     this.explorationSystem = explorationSystem;
     this.pollutionDetectionSystem = pollutionDetectionSystem;
     this.gameplayStats = gameplayStats;
+    this.drainageNetworkSystem = drainageNetworkSystem;
     this.investigationSystem =
       investigationSystem ??
       new InvestigationSystem({
@@ -98,6 +101,9 @@ export class BaseLevel {
       sources: this.sourceCandidates,
       minEvidenceToConfirm: this.missionConfig?.pollutionSources?.minEvidenceToConfirm ?? 0,
     });
+    this.drainageNetworkSystem.configureForLevel(
+      this.missionConfig?.environment?.drainageNetwork ?? null
+    );
 
     this.explorationSystem.configureForLevel({
       worldWidth,
@@ -138,6 +144,7 @@ export class BaseLevel {
     const centerY = this.playerController.y + this.playerController.height / 2;
 
     this.investigationSystem.updateProximity(centerX, centerY);
+    this.drainageNetworkSystem.updateProximity(centerX, centerY);
 
     const discoveredNew = this.explorationSystem.revealAround(centerX, centerY, {
       player: {
@@ -171,6 +178,7 @@ export class BaseLevel {
         ...this.getMapSnapshot(),
         pollutionZones: this.pollutionZones,
         dynamicHazards: this.dynamicHazards,
+        drainageNetwork: this.drainageNetworkSystem.getSnapshot(),
       },
       traceSnapshot: this.getTraceSnapshot(),
       investigationSnapshot: this.getInvestigationSnapshot(),
@@ -203,6 +211,7 @@ export class BaseLevel {
       level: this.definition,
       trails: trace.trails,
       sources: trace.sources,
+      drainageNetwork: this.drainageNetworkSystem.getSnapshot(),
     });
   }
 

@@ -4,13 +4,21 @@
  * mains, polluted urban river canal, oil-slick rings, and road overpass bridge.
  */
 export class UrbanRenderer {
-  renderGroundAndWater(ctx, levelDefinition, worldHorizonY, worldWidth, worldHeight, animTime) {
+  renderGroundAndWater(
+    ctx,
+    levelDefinition,
+    worldHorizonY,
+    worldWidth,
+    worldHeight,
+    animTime,
+    drainageNetwork = null
+  ) {
     const urban = levelDefinition.urbanZone;
     if (!urban) return;
 
     this._renderCityPavementAndBlocks(ctx, worldHorizonY, worldWidth, worldHeight, urban);
     this._renderAvenuesAndCrosswalks(ctx, urban.roads ?? [], urban.crosswalks ?? []);
-    this._renderSubsurfaceDrainage(ctx, urban.drainLines ?? [], urban.stormDrains ?? [], animTime);
+    this._renderSubsurfaceDrainage(ctx, urban.drainLines ?? [], urban.stormDrains ?? [], drainageNetwork, animTime);
     this._renderPollutedUrbanRiver(ctx, urban, worldHorizonY, worldWidth, worldHeight, animTime);
     this._renderCityBridgeDeck(ctx, urban.bridge);
   }
@@ -90,7 +98,7 @@ export class UrbanRenderer {
     ctx.restore();
   }
 
-  _renderSubsurfaceDrainage(ctx, drainLines, stormDrains, animTime) {
+  _renderSubsurfaceDrainage(ctx, drainLines, stormDrains, drainageNetwork, animTime) {
     ctx.save();
     // Underground storm sewer pipe mains connecting street grates to river outfalls
     for (const line of drainLines) {
@@ -107,6 +115,75 @@ export class UrbanRenderer {
       this._tracePolyline(ctx, line);
       ctx.stroke();
       ctx.setLineDash([]);
+    }
+
+    // Interconnected drainage network segments & junctions
+    if (drainageNetwork?.enabled) {
+      const byId = new Map((drainageNetwork.junctions ?? []).map((j) => [j.id, j]));
+      for (const seg of drainageNetwork.segments ?? []) {
+        const from = byId.get(seg.from);
+        const to = byId.get(seg.to);
+        if (!from || !to) continue;
+
+        const baseColor =
+          seg.contamination === "high"
+            ? "rgba(232, 93, 74, 0.34)"
+            : seg.contamination === "elevated"
+              ? "rgba(217, 155, 56, 0.3)"
+              : seg.contamination === "moderate"
+                ? "rgba(186, 178, 72, 0.26)"
+                : "rgba(82, 183, 136, 0.26)";
+        const flowColor =
+          seg.contamination === "high"
+            ? "#e85d4a"
+            : seg.contamination === "elevated"
+              ? "#d99b38"
+              : seg.contamination === "moderate"
+                ? "#c9c24f"
+                : "#52b788";
+
+        ctx.strokeStyle = baseColor;
+        ctx.lineWidth = seg.traced ? 10 : 7;
+        ctx.beginPath();
+        ctx.moveTo(from.x, from.y);
+        ctx.lineTo(to.x, to.y);
+        ctx.stroke();
+
+        ctx.strokeStyle = flowColor;
+        ctx.globalAlpha = seg.traced ? 0.92 : 0.65;
+        ctx.lineWidth = seg.traced ? 3 : 2;
+        ctx.setLineDash([10, 14]);
+        ctx.lineDashOffset = -animTime * (seg.contamination === "high" ? 38 : 24);
+        ctx.beginPath();
+        ctx.moveTo(from.x, from.y);
+        ctx.lineTo(to.x, to.y);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.globalAlpha = 1;
+      }
+
+      for (const j of drainageNetwork.junctions ?? []) {
+        const rimColor =
+          j.contamination === "high"
+            ? "#e85d4a"
+            : j.contamination === "elevated"
+              ? "#d99b38"
+              : j.contamination === "moderate"
+                ? "#c9c24f"
+                : "#52b788";
+        ctx.fillStyle = j.traced ? "rgba(20, 44, 38, 0.94)" : "rgba(18, 28, 34, 0.88)";
+        ctx.strokeStyle = rimColor;
+        ctx.lineWidth = j.traced ? 2.4 : 1.6;
+        ctx.beginPath();
+        ctx.arc(j.x, j.y, j.traced ? 13 : 10, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = rimColor;
+        ctx.beginPath();
+        ctx.arc(j.x, j.y, 4, 0, Math.PI * 2);
+        ctx.fill();
+      }
     }
 
     // Slotted street curb storm drain catch-basins
