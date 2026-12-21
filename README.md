@@ -4,7 +4,7 @@ A six-level 2D environmental investigation game built with **HTML5 Canvas 2D**, 
 
 ## Project Status
 
-- **Current Phase:** Phase 36 — Game States and Responsive Design (Pause, Resume, Restart, Victory, Game-Over, Return-to-Menu & Multi-Screen Responsive Layout)
+- **Current Phase:** Phase 37 — Final Testing and Deployment (Full Six-Level QA, Browser Compatibility, Viewport Culling Optimizations & Vercel Production Build)
 - **Gameplay Status:** Six dedicated per-level mission configuration modules (`src/data/missions/level1Mission.js`–`level6Mission.js`) defining distinct environments, objectives, pollution sources, evidence, hazards, and difficulty scaling, coordinated by `MissionManager` with rank evaluation and automatic next-level unlocking.
 
 ## Architecture Principles

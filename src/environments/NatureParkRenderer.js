@@ -4,13 +4,21 @@
  * cascade waterfall, reeds, and walkable timber footbridge.
  */
 export class NatureParkRenderer {
-  renderGroundAndWater(ctx, levelDefinition, worldHorizonY, worldWidth, worldHeight, animTime) {
+  renderGroundAndWater(
+    ctx,
+    levelDefinition,
+    worldHorizonY,
+    worldWidth,
+    worldHeight,
+    animTime,
+    viewBounds = null
+  ) {
     const park = levelDefinition.naturePark;
     if (!park) return;
 
     this._renderMeadowGrass(ctx, worldHorizonY, worldWidth, worldHeight, park, animTime);
     this._renderFootpaths(ctx, park.paths ?? []);
-    this._renderGrassTuftsAndFlowers(ctx, worldHorizonY, worldWidth, worldHeight, park, animTime);
+    this._renderGrassTuftsAndFlowers(ctx, worldHorizonY, worldWidth, worldHeight, park, animTime, viewBounds);
     this._renderWaterAndCascade(ctx, levelDefinition, park, worldHorizonY, worldWidth, worldHeight, animTime);
     this._renderBridgeDeck(ctx, park.bridge);
   }
@@ -73,11 +81,22 @@ export class NatureParkRenderer {
     ctx.restore();
   }
 
-  _renderGrassTuftsAndFlowers(ctx, worldHorizonY, worldWidth, worldHeight, park, animTime) {
+  _renderGrassTuftsAndFlowers(
+    ctx,
+    worldHorizonY,
+    worldWidth,
+    worldHeight,
+    park,
+    animTime,
+    viewBounds = null
+  ) {
     ctx.save();
     const riverX = park.waterfallX ?? 1140;
+    const minX = viewBounds?.minX ?? -Infinity;
+    const maxX = viewBounds?.maxX ?? Infinity;
     for (let i = 0; i < 120; i += 1) {
       const x = 40 + ((i * 197 + (i % 5) * 31) % (worldWidth - 80));
+      if (x < minX || x > maxX) continue;
       const y = worldHorizonY + 62 + ((i * 89 + (i % 7) * 23) % (worldHeight - worldHorizonY - 78));
       // Keep tufts off the river crossing band
       if (Math.abs(x - riverX) < 76) continue;

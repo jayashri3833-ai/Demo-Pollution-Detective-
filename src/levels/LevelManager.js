@@ -209,6 +209,12 @@ export class LevelManager {
 
   investigateNearby() {
     this.playerController.triggerScanAnimation?.();
+    if (this._currentLevel) {
+      const centerX = this.playerController.x + this.playerController.width / 2;
+      const centerY = this.playerController.y + this.playerController.height / 2;
+      this.investigationSystem.updateProximity(centerX, centerY);
+      this._currentLevel.drainageNetworkSystem?.updateProximity(centerX, centerY);
+    }
     const prevEvidence = this.evidenceSystem.getCollectedCount();
     const prevSource = this.getTraceSnapshot()?.sourceConfirmed ?? false;
     const result = this.investigationSystem.interact();

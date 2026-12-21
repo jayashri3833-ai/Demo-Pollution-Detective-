@@ -29,6 +29,7 @@ export class EnvironmentRenderer {
     this.agriculturalRenderer = agriculturalRenderer;
     this.coastalRenderer = coastalRenderer;
     this.ecosystemRenderer = ecosystemRenderer;
+    this._cachedVignette = null;
   }
 
   render(
@@ -127,6 +128,11 @@ export class EnvironmentRenderer {
       camera.applyTransform(ctx);
     }
 
+    const viewBounds = {
+      minX: camX - 220,
+      maxX: camX + canvasWidth + 220,
+    };
+
     if (levelDefinition.naturePark) {
       this.natureParkRenderer.renderGroundAndWater(
         ctx,
@@ -134,7 +140,8 @@ export class EnvironmentRenderer {
         worldHorizonY,
         worldWidth,
         worldHeight,
-        animTime
+        animTime,
+        viewBounds
       );
     } else if (levelDefinition.industrialZone) {
       this.industrialRenderer.renderGroundAndWater(
@@ -223,21 +230,37 @@ export class EnvironmentRenderer {
     ctx.stroke();
 
     this._renderWorldBoundaryMarkers(ctx, levelDefinition.bounds, palette);
-    this._renderPollutionZones(ctx, explorationSnapshot?.pollutionZones ?? levelDefinition.pollutionZones ?? [], animTime);
+    this._renderPollutionZones(
+      ctx,
+      explorationSnapshot?.pollutionZones ?? levelDefinition.pollutionZones ?? [],
+      animTime,
+      viewBounds
+    );
     this._renderPollutionTrails(ctx, traceSnapshot?.trails ?? levelDefinition.pollutionTrails ?? [], animTime);
-    this._renderSourceIndicators(ctx, traceSnapshot?.sources ?? levelDefinition.sourceCandidates ?? [], animTime);
-    this._renderInvestigationPoints(ctx, explorationSnapshot?.investigationPoints ?? levelDefinition.investigationPoints ?? [], animTime);
+    this._renderSourceIndicators(
+      ctx,
+      traceSnapshot?.sources ?? levelDefinition.sourceCandidates ?? [],
+      animTime,
+      viewBounds
+    );
+    this._renderInvestigationPoints(
+      ctx,
+      explorationSnapshot?.investigationPoints ?? levelDefinition.investigationPoints ?? [],
+      animTime,
+      viewBounds
+    );
     this._renderWaypointMarker(ctx, explorationSnapshot?.waypoint ?? null, animTime);
     this._renderAmbientMotes(ctx, worldWidth, worldHeight, palette.accent, animTime, reducedMotion);
 
-    // Y-sorted rendering of obstacles + detective for 2.5D depth
+    // Y-sorted rendering of visible obstacles + detective for 2.5D depth
     this._renderYSortedEntities(
       ctx,
       levelDefinition.obstacles ?? [],
       playerController,
       palette,
       animTime,
-      reducedMotion
+      reducedMotion,
+      viewBounds
     );
 
     this._renderScannerPrompt(
@@ -259,18 +282,21 @@ export class EnvironmentRenderer {
       reducedMotion
     );
 
-    // 3. Soft screen vignette + fixed screen-space dossier UI
-    const vignette = ctx.createRadialGradient(
-      canvasWidth / 2,
-      canvasHeight / 2,
-      canvasHeight * 0.35,
-      canvasWidth / 2,
-      canvasHeight / 2,
-      canvasWidth * 0.72
-    );
-    vignette.addColorStop(0, "rgba(0, 0, 0, 0)");
-    vignette.addColorStop(1, "rgba(4, 12, 9, 0.42)");
-    ctx.fillStyle = vignette;
+    // 3. Soft cached screen vignette + fixed screen-space dossier UI
+    if (!this._cachedVignette) {
+      const vignette = ctx.createRadialGradient(
+        canvasWidth / 2,
+        canvasHeight / 2,
+        canvasHeight * 0.35,
+        canvasWidth / 2,
+        canvasHeight / 2,
+        canvasWidth * 0.72
+      );
+      vignette.addColorStop(0, "rgba(0, 0, 0, 0)");
+      vignette.addColorStop(1, "rgba(4, 12, 9, 0.42)");
+      this._cachedVignette = vignette;
+    }
+    ctx.fillStyle = this._cachedVignette;
     ctx.fillRect(0, 0, canvasWidth, canvasHeight);
 
     this._renderCasePlaque(ctx, levelDefinition, palette);
@@ -288,10 +314,21 @@ export class EnvironmentRenderer {
     ctx.restore();
   }
 
-  _renderYSortedEntities(ctx, obstacles, playerController, palette, animTime, reducedMotion) {
+  _renderYSortedEntities(
+    ctx,
+    obstacles,
+    playerController,
+    palette,
+    animTime,
+    reducedMotion,
+    viewBounds = null
+  ) {
     const drawList = [];
+    const minX = viewBounds?.minX ?? -Infinity;
+    const maxX = viewBounds?.maxX ?? Infinity;
 
     for (const obs of obstacles) {
+      if (obs.x + obs.width < minX || obs.x > maxX) continue;
       drawList.push({
         baselineY: obs.type === "manhole" ? -1000 : obs.y + obs.height,
         draw: () => this.obstacleRenderer.render(ctx, obs, palette, animTime, reducedMotion),
@@ -327,9 +364,13 @@ export class EnvironmentRenderer {
     ctx.restore();
   }
 
-  _renderPollutionZones(ctx, zones, time) {
+  _renderPollutionZones(ctx, zones, time, viewBounds = null) {
     ctx.save();
+    const minX = viewBounds?.minX ?? -Infinity;
+    const maxX = viewBounds?.maxX ?? Infinity;
     for (const zone of zones) {
+      const baseR = zone.radius ?? 96;
+      if (zone.x + baseR < minX || zone.x - baseR > maxX) continue;
       const color =
         zone.severity === "high"
           ? BRAND_THEME.palette.rustAlert
@@ -445,9 +486,12 @@ export class EnvironmentRenderer {
     ctx.restore();
   }
 
-  _renderSourceIndicators(ctx, sources, time) {
+  _renderSourceIndicators(ctx, sources, time, viewBounds = null) {
     ctx.save();
+    const minX = viewBounds?.minX ?? -Infinity;
+    const maxX = viewBounds?.maxX ?? Infinity;
     for (const src of sources) {
+      if (src.x + 80 < minX || src.x - 80 > maxX) continue;
       const status = src.status ?? "unverified";
       const ringColor =
         status === "confirmed"
@@ -515,9 +559,12 @@ export class EnvironmentRenderer {
     ctx.restore();
   }
 
-  _renderInvestigationPoints(ctx, points, time) {
+  _renderInvestigationPoints(ctx, points, time, viewBounds = null) {
     ctx.save();
+    const minX = viewBounds?.minX ?? -Infinity;
+    const maxX = viewBounds?.maxX ?? Infinity;
     for (const pt of points) {
+      if (pt.x + 60 < minX || pt.x - 60 > maxX) continue;
       const collected = Boolean(pt.inspected);
       const bob = collected ? 0 : Math.sin(time * 3 + pt.x * 0.02) * 3;
       const border = collected ? BRAND_THEME.palette.mossBright : BRAND_THEME.palette.mistBlue;

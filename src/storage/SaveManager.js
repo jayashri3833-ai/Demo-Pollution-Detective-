@@ -1,4 +1,5 @@
 import { EVENTS, GAME_CONFIG } from "../core/config.js";
+import { safeClone } from "../utils/compatibility.js";
 import { createDefaultProgress, normalizeProgress } from "./ProgressSchema.js";
 
 /**
@@ -15,7 +16,7 @@ export class SaveManager {
   load() {
     if (!this._storage) {
       return this._memoryFallback
-        ? normalizeProgress(structuredClone(this._memoryFallback))
+        ? normalizeProgress(safeClone(this._memoryFallback))
         : createDefaultProgress();
     }
 
@@ -33,7 +34,7 @@ export class SaveManager {
       ...progress,
       lastSavedAt: new Date().toISOString(),
     });
-    const snapshot = structuredClone(normalized);
+    const snapshot = safeClone(normalized);
     this._memoryFallback = snapshot;
 
     if (this._storage) {

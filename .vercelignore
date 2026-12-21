@@ -1,0 +1,8 @@
+.git/
+.vscode/
+docs/
+tests/
+__pycache__/
+*.pyc
+*.pyo
+dist/

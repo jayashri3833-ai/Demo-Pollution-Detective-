@@ -431,7 +431,7 @@ export const LEVELS_DATA = Object.freeze([
     pollutantType: POLLUTANT_TYPES.MARINE_PLASTIC_OIL.id,
     initialReading: 68,
     targetEvidenceCount: 5,
-    spawn: { x: 130, y: 505 },
+    spawn: { x: 130, y: 655 },
     mapSize: LARGE_MAP_SIZE,
     bounds: LARGE_MAP_BOUNDS,
     palette: {

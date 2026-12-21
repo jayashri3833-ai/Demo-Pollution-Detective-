@@ -19,6 +19,7 @@ import { PlayerState } from "./player/PlayerState.js";
 import { PollutionSystem } from "./pollution/PollutionSystem.js";
 import { SaveManager } from "./storage/SaveManager.js";
 import { UIManager } from "./ui/UIManager.js";
+import { installBrowserPolyfills } from "./utils/compatibility.js";
 import { createLogger } from "./utils/logger.js";
 
 /**
@@ -45,6 +46,7 @@ export function initializeShell(doc = document) {
  * Composes and boots the modular Pollution Detective application architecture.
  */
 export function createApplication({ doc = document, win = typeof window !== "undefined" ? window : null } = {}) {
+  installBrowserPolyfills(win ?? (typeof globalThis !== "undefined" ? globalThis : null));
   const logger = createLogger("App", true);
   const { canvas, context, config } = initializeShell(doc);
 
