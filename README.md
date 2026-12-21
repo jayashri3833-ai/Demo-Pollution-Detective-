@@ -4,7 +4,7 @@ A six-level 2D environmental investigation game built with **HTML5 Canvas 2D**, 
 
 ## Project Status
 
-- **Current Phase:** Phase 27 — Level 5: Coastal Environment (Beaches, Ocean Surf, Wetlands, Mangroves & Marine Pollution Locations)
+- **Current Phase:** Phase 28 — Level 5: Tidal Mechanics (Tidal Movement, Oil Spill Spreading, Marine Contamination Trails & Coastal Hazards)
 - **Gameplay Status:** Six dedicated per-level mission configuration modules (`src/data/missions/level1Mission.js`–`level6Mission.js`) defining distinct environments, objectives, pollution sources, evidence, hazards, and difficulty scaling, coordinated by `MissionManager` with rank evaluation and automatic next-level unlocking.
 
 ## Architecture Principles

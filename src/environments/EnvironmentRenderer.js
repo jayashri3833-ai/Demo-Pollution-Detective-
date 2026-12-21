@@ -162,7 +162,8 @@ export class EnvironmentRenderer {
         worldHorizonY,
         worldWidth,
         worldHeight,
-        animTime
+        animTime,
+        explorationSnapshot?.tide ?? null
       );
     } else {
       const groundGradient = ctx.createLinearGradient(0, worldHorizonY, 0, worldHeight);

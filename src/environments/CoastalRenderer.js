@@ -4,25 +4,36 @@
  * tidal estuary creek, weathered timber boardwalks & coastal bridge, and offshore marine slicks.
  */
 export class CoastalRenderer {
-  renderGroundAndWater(ctx, levelDefinition, worldHorizonY, worldWidth, worldHeight, animTime) {
+  renderGroundAndWater(
+    ctx,
+    levelDefinition,
+    worldHorizonY,
+    worldWidth,
+    worldHeight,
+    animTime,
+    tide = null
+  ) {
     const coastal = levelDefinition.coastalZone;
     if (!coastal) return;
 
-    this._renderCoastalGroundAndWetlands(ctx, worldHorizonY, worldWidth, worldHeight, coastal, animTime);
-    this._renderSandyBeaches(ctx, coastal, worldWidth, worldHeight, animTime);
-    this._renderOceanAndSurf(ctx, coastal, worldWidth, worldHeight, animTime);
-    this._renderTidalEstuaryCreek(ctx, coastal, worldHorizonY, worldHeight, animTime);
+    this._renderCoastalGroundAndWetlands(ctx, worldHorizonY, worldWidth, worldHeight, coastal, animTime, tide);
+    this._renderSandyBeaches(ctx, coastal, worldWidth, worldHeight, animTime, tide);
+    this._renderOceanAndSurf(ctx, coastal, worldWidth, worldHeight, animTime, tide);
+    this._renderTidalEstuaryCreek(ctx, coastal, animTime, tide);
+    this._renderSpreadingOilSpills(ctx, tide, animTime);
     this._renderBoardwalkPaths(ctx, coastal.boardwalks ?? []);
     this._renderCoastalBridgeDeck(ctx, coastal.bridge);
   }
 
-  _renderCoastalGroundAndWetlands(ctx, worldHorizonY, worldWidth, worldHeight, coastal, animTime) {
+  _renderCoastalGroundAndWetlands(ctx, worldHorizonY, worldWidth, worldHeight, coastal, animTime, tide = null) {
     const baseGrad = ctx.createLinearGradient(0, worldHorizonY, 0, worldHeight);
     baseGrad.addColorStop(0, "#173c35");
     baseGrad.addColorStop(0.5, "#122f2d");
     baseGrad.addColorStop(1, "#0b1f24");
     ctx.fillStyle = baseGrad;
     ctx.fillRect(0, worldHorizonY, worldWidth, worldHeight - worldHorizonY);
+
+    const tideBoost = tide?.enabled ? 0.88 + (tide.tideLevel ?? 0) * 0.28 : 1;
 
     ctx.save();
     for (const marsh of coastal.wetlands ?? []) {
@@ -32,21 +43,21 @@ export class CoastalRenderer {
       ctx.ellipse(marsh.x, marsh.y, marsh.rx, marsh.ry, 0, 0, Math.PI * 2);
       ctx.fill();
 
-      // Shallow tidal wetland water pool
+      // Shallow tidal wetland water pool (expands & rises with incoming tide)
       const poolGrad = ctx.createRadialGradient(
         marsh.x,
         marsh.y,
         10,
         marsh.x,
         marsh.y,
-        marsh.rx * 0.85
+        marsh.rx * 0.85 * tideBoost
       );
-      poolGrad.addColorStop(0, "rgba(38, 114, 122, 0.72)");
-      poolGrad.addColorStop(0.7, "rgba(26, 84, 88, 0.52)");
+      poolGrad.addColorStop(0, "rgba(38, 114, 122, 0.76)");
+      poolGrad.addColorStop(0.7, "rgba(26, 84, 88, 0.54)");
       poolGrad.addColorStop(1, "rgba(18, 52, 48, 0)");
       ctx.fillStyle = poolGrad;
       ctx.beginPath();
-      ctx.ellipse(marsh.x, marsh.y, marsh.rx * 0.88, marsh.ry * 0.82, 0, 0, Math.PI * 2);
+      ctx.ellipse(marsh.x, marsh.y, marsh.rx * 0.88 * tideBoost, marsh.ry * 0.82 * tideBoost, 0, 0, Math.PI * 2);
       ctx.fill();
 
       // Swaying wetland cordgrass & marsh reed tufts
@@ -69,8 +80,8 @@ export class CoastalRenderer {
     ctx.restore();
   }
 
-  _renderSandyBeaches(ctx, coastal, worldWidth, worldHeight, animTime) {
-    const oceanY = coastal.oceanY ?? 820;
+  _renderSandyBeaches(ctx, coastal, worldWidth, worldHeight, animTime, tide = null) {
+    const oceanY = (coastal.oceanY ?? 820) + (tide?.enabled ? tide.shorelineShiftY ?? 0 : 0);
     const beachTopY = coastal.beachTopY ?? 685;
 
     ctx.save();
@@ -116,8 +127,10 @@ export class CoastalRenderer {
     ctx.restore();
   }
 
-  _renderOceanAndSurf(ctx, coastal, worldWidth, worldHeight, animTime) {
-    const oceanY = coastal.oceanY ?? 820;
+  _renderOceanAndSurf(ctx, coastal, worldWidth, worldHeight, animTime, tide = null) {
+    const shiftY = tide?.enabled ? tide.shorelineShiftY ?? 0 : 0;
+    const oceanY = (coastal.oceanY ?? 820) + shiftY;
+    const wavePhase = tide?.enabled ? tide.tidalPhase : animTime;
 
     ctx.save();
     // Wet tidal shoreline band
@@ -165,7 +178,7 @@ export class CoastalRenderer {
     ctx.strokeStyle = "rgba(148, 224, 232, 0.34)";
     ctx.lineWidth = 2;
     ctx.setLineDash([28, 32]);
-    ctx.lineDashOffset = -animTime * 34;
+    ctx.lineDashOffset = -wavePhase * 34;
     ctx.beginPath();
     ctx.moveTo(0, oceanY + 38);
     ctx.lineTo(worldWidth, oceanY + 38);
@@ -196,9 +209,12 @@ export class CoastalRenderer {
     ctx.restore();
   }
 
-  _renderTidalEstuaryCreek(ctx, coastal, worldHorizonY, worldHeight, animTime) {
+  _renderTidalEstuaryCreek(ctx, coastal, animTime, tide = null) {
     const pts = coastal.riverPoints ?? [];
     if (pts.length < 2) return;
+
+    const flowPhase = tide?.enabled ? tide.tidalPhase : animTime;
+    const swellWidth = tide?.enabled ? (tide.tideLevel ?? 0) * 14 : 0;
 
     ctx.save();
     ctx.lineCap = "round";
@@ -210,25 +226,54 @@ export class CoastalRenderer {
     this._tracePolyline(ctx, pts);
     ctx.stroke();
 
-    // Brackish tidal channel water
+    // Brackish tidal channel water (widens at high tide)
     ctx.strokeStyle = "#1a5661";
-    ctx.lineWidth = 90;
+    ctx.lineWidth = 90 + swellWidth;
     this._tracePolyline(ctx, pts);
     ctx.stroke();
 
     ctx.strokeStyle = "#24727d";
-    ctx.lineWidth = 60;
+    ctx.lineWidth = 60 + swellWidth * 0.8;
     this._tracePolyline(ctx, pts);
     ctx.stroke();
 
-    // Outgoing tidal sheen ribbons
-    ctx.strokeStyle = "rgba(148, 224, 212, 0.42)";
+    // Reversible flood/ebb tidal sheen ribbons
+    ctx.strokeStyle = "rgba(148, 224, 212, 0.45)";
     ctx.lineWidth = 6;
     ctx.setLineDash([24, 34]);
-    ctx.lineDashOffset = -animTime * 42;
+    ctx.lineDashOffset = flowPhase * 42;
     this._tracePolyline(ctx, pts);
     ctx.stroke();
     ctx.setLineDash([]);
+    ctx.restore();
+  }
+
+  _renderSpreadingOilSpills(ctx, tide, animTime) {
+    if (!tide?.enabled || !tide.activeSpills?.length) return;
+    ctx.save();
+    for (const spill of tide.activeSpills) {
+      const rx = spill.radius * 0.86;
+      const ry = spill.radius * 0.46;
+      const grad = ctx.createRadialGradient(spill.x, spill.y, 8, spill.x, spill.y, rx);
+      grad.addColorStop(0, "rgba(38, 26, 48, 0.72)");
+      grad.addColorStop(0.45, "rgba(142, 74, 156, 0.36)");
+      grad.addColorStop(0.75, "rgba(217, 155, 56, 0.24)");
+      grad.addColorStop(1, "rgba(0, 0, 0, 0)");
+
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.ellipse(spill.x, spill.y, rx, ry, Math.sin(animTime + spill.x * 0.01) * 0.08, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Glossy iridescent shoreline spill ring
+      ctx.strokeStyle = `rgba(212, 146, 228, ${0.28 + (spill.spread ?? 0.5) * 0.35})`;
+      ctx.lineWidth = 1.6;
+      ctx.setLineDash([10, 8]);
+      ctx.beginPath();
+      ctx.ellipse(spill.x, spill.y, rx * 0.78, ry * 0.74, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
     ctx.restore();
   }
 

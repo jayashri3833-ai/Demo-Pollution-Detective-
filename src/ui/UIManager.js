@@ -112,6 +112,7 @@ export class UIManager {
         this.hud.renderLevel(snapshot.currentLevel);
         this.hud.renderPollution(snapshot.pollution);
         this.hud.renderWeather(snapshot.weather ?? null);
+        this.hud.renderTide(snapshot.tide ?? null);
         this.hud.renderEvidence(snapshot.evidence);
         if (snapshot.trace) {
           this.hud.renderTrace(snapshot.trace);
@@ -207,6 +208,9 @@ export class UIManager {
       }),
       this._eventBus.on(EVENTS.WEATHER_UPDATED, (weather) => {
         this.hud.renderWeather(weather);
+      }),
+      this._eventBus.on(EVENTS.TIDE_UPDATED, (tide) => {
+        this.hud.renderTide(tide);
       }),
       this._eventBus.on(EVENTS.POLLUTION_TRACE_UPDATED, (trace) => {
         this.hud.renderTrace(trace);

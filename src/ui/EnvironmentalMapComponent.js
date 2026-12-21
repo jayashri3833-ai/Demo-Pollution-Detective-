@@ -194,7 +194,8 @@ export class EnvironmentalMapComponent {
     if (snapshot.coastalZone) {
       ctx.save();
       const cz = snapshot.coastalZone;
-      const oceanY = (cz.oceanY ?? 815) * sy;
+      const tideShiftY = snapshot.tide?.enabled ? snapshot.tide.shorelineShiftY ?? 0 : 0;
+      const oceanY = ((cz.oceanY ?? 815) + tideShiftY) * sy;
       const beachTopY = (cz.beachTopY ?? 675) * sy;
       ctx.fillStyle = "rgba(162, 134, 88, 0.42)";
       ctx.fillRect(0, beachTopY, width, Math.max(4, oceanY - beachTopY));
@@ -206,6 +207,15 @@ export class EnvironmentalMapComponent {
         ctx.lineWidth = 1;
         ctx.beginPath();
         ctx.ellipse(marsh.x * sx, marsh.y * sy, Math.max(6, marsh.rx * sx), Math.max(4, marsh.ry * sy), 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      }
+      for (const spill of snapshot.tide?.activeSpills ?? []) {
+        ctx.fillStyle = "rgba(182, 96, 198, 0.32)";
+        ctx.strokeStyle = "rgba(232, 148, 92, 0.65)";
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.arc(spill.x * sx, spill.y * sy, Math.max(5, spill.radius * sx), 0, Math.PI * 2);
         ctx.fill();
         ctx.stroke();
       }

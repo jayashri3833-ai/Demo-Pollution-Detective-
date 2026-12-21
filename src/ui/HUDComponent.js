@@ -15,6 +15,7 @@ export class HUDComponent {
     this._safetyBarEl = rootElement?.querySelector("[data-hud='safety-bar']") ?? null;
     this._pollutionEl = rootElement?.querySelector("[data-hud='pollution-reading']") ?? null;
     this._weatherEl = rootElement?.querySelector("[data-hud='weather-status']") ?? null;
+    this._tideEl = rootElement?.querySelector("[data-hud='tide-status']") ?? null;
     this._evidenceEl = rootElement?.querySelector("[data-hud='evidence-count']") ?? null;
     this._traceEl = rootElement?.querySelector("[data-hud='trace-progress']") ?? null;
     this._discoveryEl = rootElement?.querySelector("[data-hud='map-discovery']") ?? null;
@@ -143,6 +144,16 @@ export class HUDComponent {
     }
     this._weatherEl.hidden = false;
     this._weatherEl.textContent = `${weatherSnapshot.label} • Flow ${weatherSnapshot.flowMultiplier.toFixed(1)}x`;
+  }
+
+  renderTide(tideSnapshot) {
+    if (!this._tideEl) return;
+    if (!tideSnapshot?.enabled) {
+      this._tideEl.hidden = true;
+      return;
+    }
+    this._tideEl.hidden = false;
+    this._tideEl.textContent = `${tideSnapshot.label} • Spill ${Math.round((tideSnapshot.spillSpread ?? 0) * 100)}%`;
   }
 
   renderEvidence(snapshot) {
