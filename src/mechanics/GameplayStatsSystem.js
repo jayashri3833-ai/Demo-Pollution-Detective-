@@ -31,6 +31,11 @@ export class GameplayStatsSystem {
     this._drainageTraced = 0;
     this._drainageTotal = 0;
     this._targetDrainageCount = 0;
+    this._trailsTraced = 0;
+    this._trailsTotal = 0;
+    this._targetRunoffTrails = 0;
+    this._weatherEnabled = false;
+    this._stormActions = 0;
 
     this._objectivesConfig = [];
     this._timeLimitSeconds = 0;
@@ -52,6 +57,8 @@ export class GameplayStatsSystem {
     timeLimitSeconds = 0,
     targetDrainageCount = 0,
     totalDrainageJunctions = 0,
+    targetRunoffTrails = 0,
+    weatherEnabled = false,
   } = {}) {
     this._timer.reset();
     this._timer.start();
@@ -66,6 +73,11 @@ export class GameplayStatsSystem {
     this._drainageTraced = 0;
     this._drainageTotal = Math.max(0, Number(totalDrainageJunctions) || 0);
     this._targetDrainageCount = Math.max(0, Number(targetDrainageCount) || 0);
+    this._trailsTraced = 0;
+    this._trailsTotal = 0;
+    this._targetRunoffTrails = Math.max(0, Number(targetRunoffTrails) || 0);
+    this._weatherEnabled = Boolean(weatherEnabled);
+    this._stormActions = 0;
     this._timeLimitSeconds = Math.max(0, Number(timeLimitSeconds) || 0);
 
     this._objectivesConfig = Array.isArray(objectives) && objectives.length > 0
@@ -94,7 +106,13 @@ export class GameplayStatsSystem {
     this._emit();
   }
 
-  syncProgress({ evidenceSnapshot = null, traceSnapshot = null, drainageSnapshot = null } = {}) {
+  syncProgress({
+    evidenceSnapshot = null,
+    traceSnapshot = null,
+    drainageSnapshot = null,
+    weatherSnapshot = null,
+    stormAction = false,
+  } = {}) {
     let changed = false;
     if (evidenceSnapshot) {
       if (
@@ -110,9 +128,20 @@ export class GameplayStatsSystem {
         this._categoryCounts = evidenceSnapshot.categoryCounts;
       }
     }
-    if (traceSnapshot && this._sourceConfirmed !== Boolean(traceSnapshot.sourceConfirmed)) {
-      this._sourceConfirmed = Boolean(traceSnapshot.sourceConfirmed);
-      changed = true;
+    if (traceSnapshot) {
+      const nextConfirmed = Boolean(traceSnapshot.sourceConfirmed);
+      const nextTraced = traceSnapshot.tracedCount ?? 0;
+      const nextTotal = traceSnapshot.totalNodes ?? this._trailsTotal;
+      if (
+        this._sourceConfirmed !== nextConfirmed ||
+        this._trailsTraced !== nextTraced ||
+        this._trailsTotal !== nextTotal
+      ) {
+        this._sourceConfirmed = nextConfirmed;
+        this._trailsTraced = nextTraced;
+        this._trailsTotal = nextTotal;
+        changed = true;
+      }
     }
     if (drainageSnapshot) {
       const nextTraced = drainageSnapshot.tracedJunctions ?? 0;
@@ -120,6 +149,17 @@ export class GameplayStatsSystem {
       if (this._drainageTraced !== nextTraced || this._drainageTotal !== nextTotal) {
         this._drainageTraced = nextTraced;
         this._drainageTotal = nextTotal;
+        changed = true;
+      }
+    }
+    if (weatherSnapshot) {
+      const nextWeather = Boolean(weatherSnapshot.enabled);
+      if (this._weatherEnabled !== nextWeather) {
+        this._weatherEnabled = nextWeather;
+        changed = true;
+      }
+      if (stormAction && (weatherSnapshot.rainIntensity ?? 0) >= 0.45) {
+        this._stormActions += 1;
         changed = true;
       }
     }
@@ -227,6 +267,16 @@ export class GameplayStatsSystem {
           completed: target <= 0 || this._drainageTraced >= target,
         };
       }
+      if (obj.type === "runoff" || obj.id === "trace-runoff") {
+        const target = Math.max(0, Number(obj.target ?? this._targetRunoffTrails) || 0);
+        return {
+          id: obj.id,
+          label: obj.label,
+          current: this._trailsTraced,
+          target,
+          completed: target <= 0 || this._trailsTraced >= target,
+        };
+      }
       return {
         id: obj.id,
         label: obj.label,
@@ -272,6 +322,11 @@ export class GameplayStatsSystem {
       drainageTraced: this._drainageTraced,
       drainageTotal: this._drainageTotal,
       targetDrainageCount: this._targetDrainageCount,
+      trailsTraced: this._trailsTraced,
+      trailsTotal: this._trailsTotal,
+      targetRunoffTrails: this._targetRunoffTrails,
+      weatherEnabled: this._weatherEnabled,
+      stormActions: this._stormActions,
       objectives: this.getObjectives(),
     };
   }

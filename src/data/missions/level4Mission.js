@@ -157,10 +157,12 @@ export const LEVEL_4_MISSION = defineMissionConfig(baseLevel, {
   environment: {
     weatherNote: "Dynamic valley rainstorms accelerating fertilizer nitrate & pesticide runoff across ditches.",
     weatherRunoff: WEATHER_RUNOFF,
+    minRunoffTrails: 2,
   },
   objectives: [
     { id: "collect-evidence", label: "Sample ditches, pad soil & spray ledgers", type: "collect", required: true },
     { id: "inspect-evidence", label: "Run lab analysis on basin samples [N]", type: "inspect", required: true },
+    { id: "trace-runoff", label: "Trace 2 agricultural runoff trail nodes [E]", type: "runoff", target: 2, required: true },
     { id: "confirm-source", label: "Confirm Backflow Valve (after 3+ samples)", type: "source", required: true },
   ],
   pollutionSources: {

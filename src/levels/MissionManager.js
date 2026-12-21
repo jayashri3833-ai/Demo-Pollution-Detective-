@@ -44,7 +44,13 @@ export class MissionManager {
     const drainageTotal = hudSnapshot.drainageTotal ?? 0;
     const minDrainage = mission.environment?.minDrainageJunctions ?? 0;
     const drainageBonus = drainageTotal > 0 ? drainageTraced * 30 : 0;
-    const finalScore = baseScore + timeBonus + safetyBonus + drainageBonus;
+    const weatherEnabled = Boolean(hudSnapshot.weatherEnabled || mission.environment?.weatherRunoff);
+    const trailsTraced = hudSnapshot.trailsTraced ?? 0;
+    const trailsTotal = hudSnapshot.trailsTotal ?? 0;
+    const minRunoffTrails = mission.environment?.minRunoffTrails ?? 0;
+    const stormActions = hudSnapshot.stormActions ?? 0;
+    const runoffBonus = weatherEnabled ? trailsTraced * 20 + stormActions * 15 : 0;
+    const finalScore = baseScore + timeBonus + safetyBonus + drainageBonus + runoffBonus;
     const passingScore = mission.difficulty?.passingScore ?? 600;
 
     const requiredCategories = mission.evidence?.requiredCategories ?? [];
@@ -53,6 +59,10 @@ export class MissionManager {
     const drainageSatisfied = minDrainage <= 0 || drainageTraced >= minDrainage;
     const drainageSummary =
       drainageTotal > 0 ? `${drainageTraced}/${drainageTotal} junctions traced` : null;
+    const runoffSatisfied = minRunoffTrails <= 0 || trailsTraced >= minRunoffTrails;
+    const runoffSummary = weatherEnabled
+      ? `${trailsTraced} trail nodes • ${stormActions} rain field actions`
+      : null;
 
     if (!categoriesSatisfied) {
       return this._triggerFailure(
@@ -68,6 +78,17 @@ export class MissionManager {
     if (!drainageSatisfied) {
       return this._triggerFailure(
         "insufficient-drainage",
+        levelId,
+        mission,
+        levelDef,
+        hudSnapshot,
+        finalScore
+      );
+    }
+
+    if (!runoffSatisfied) {
+      return this._triggerFailure(
+        "insufficient-runoff",
         levelId,
         mission,
         levelDef,
@@ -124,6 +145,14 @@ export class MissionManager {
       drainageSatisfied,
       drainageSummary,
       drainageBonus,
+      weatherEnabled,
+      trailsTraced,
+      trailsTotal,
+      minRunoffTrails,
+      stormActions,
+      runoffSatisfied,
+      runoffSummary,
+      runoffBonus,
       formattedTime: hudSnapshot.formattedTime,
       formattedTimeLimit: hudSnapshot.formattedTimeLimit ?? null,
       baseScore,
@@ -176,11 +205,16 @@ export class MissionManager {
             ? "Incomplete Forensic Categories"
             : reason === "insufficient-drainage"
               ? "Incomplete Drainage Tracking"
-              : "Passing Score Not Reached";
+              : reason === "insufficient-runoff"
+                ? "Incomplete Runoff Tracking"
+                : "Passing Score Not Reached";
 
     const minDrainage = mission.environment?.minDrainageJunctions ?? 0;
     const drainageTraced = hudSnapshot.drainageTraced ?? 0;
     const drainageTotal = hudSnapshot.drainageTotal ?? 0;
+    const weatherEnabled = Boolean(hudSnapshot.weatherEnabled || mission.environment?.weatherRunoff);
+    const trailsTraced = hudSnapshot.trailsTraced ?? 0;
+    const minRunoffTrails = mission.environment?.minRunoffTrails ?? 0;
 
     const failureDetail =
       reason === "health-depleted"
@@ -191,7 +225,9 @@ export class MissionManager {
             ? "Required water, soil, and facility evidence categories were not all secured."
             : reason === "insufficient-drainage"
               ? `Only ${drainageTraced}/${minDrainage} required storm sewer junctions were traced.`
-              : `Final score (${totalScore}) fell below the ${mission.difficulty?.passingScore ?? 600} passing requirement.`;
+              : reason === "insufficient-runoff"
+                ? `Only ${trailsTraced}/${minRunoffTrails} required agricultural runoff trail nodes were traced.`
+                : `Final score (${totalScore}) fell below the ${mission.difficulty?.passingScore ?? 600} passing requirement.`;
 
     const summary = {
       outcome: "failure",
@@ -212,6 +248,10 @@ export class MissionManager {
       minDrainage,
       drainageSummary:
         drainageTotal > 0 ? `${drainageTraced}/${drainageTotal} junctions traced` : null,
+      weatherEnabled,
+      trailsTraced,
+      minRunoffTrails,
+      runoffSummary: weatherEnabled ? `${trailsTraced}/${minRunoffTrails} runoff nodes` : null,
       sourceConfirmed: Boolean(hudSnapshot.sourceConfirmed),
       formattedTime: hudSnapshot.formattedTime ?? "00:00",
       formattedTimeLimit: hudSnapshot.formattedTimeLimit ?? null,

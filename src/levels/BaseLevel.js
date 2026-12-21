@@ -135,6 +135,8 @@ export class BaseLevel {
       timeLimitSeconds: this.missionConfig?.difficulty?.timeLimitSeconds ?? 0,
       targetDrainageCount: this.missionConfig?.environment?.minDrainageJunctions ?? 0,
       totalDrainageJunctions: this.missionConfig?.environment?.drainageNetwork?.junctions?.length ?? 0,
+      targetRunoffTrails: this.missionConfig?.environment?.minRunoffTrails ?? 0,
+      weatherEnabled: Boolean(this.missionConfig?.environment?.weatherRunoff),
     });
   }
 

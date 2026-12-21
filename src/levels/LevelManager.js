@@ -217,10 +217,18 @@ export class LevelManager {
       this.gameplayStats.addScore(25);
     }
 
+    const weatherSnap = this._currentLevel?.weatherRunoffSystem?.getSnapshot() ?? null;
+    const isStormFieldAction =
+      nextEvidence > prevEvidence ||
+      result?.kind === "trail-node" ||
+      (nextSource && !prevSource);
+
     this.gameplayStats.syncProgress({
       evidenceSnapshot: this.evidenceSystem.getSnapshot(),
       traceSnapshot: traceSnap,
       drainageSnapshot: this._currentLevel?.drainageNetworkSystem?.getSnapshot() ?? null,
+      weatherSnapshot: weatherSnap,
+      stormAction: isStormFieldAction,
     });
 
     if (result) {
@@ -251,6 +259,7 @@ export class LevelManager {
       evidenceSnapshot: this.evidenceSystem.getSnapshot(),
       traceSnapshot: this.getTraceSnapshot(),
       drainageSnapshot: this._currentLevel?.drainageNetworkSystem?.getSnapshot() ?? null,
+      weatherSnapshot: this._currentLevel?.weatherRunoffSystem?.getSnapshot() ?? null,
     });
 
     if (this._currentLevel) {

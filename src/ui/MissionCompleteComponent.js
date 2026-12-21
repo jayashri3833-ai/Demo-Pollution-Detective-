@@ -68,8 +68,9 @@ export class MissionCompleteComponent {
     }
     if (this._statsEl) {
       const drainagePart = summary.drainageBonus ? ` + Drainage ${summary.drainageBonus}` : "";
+      const runoffPart = summary.runoffBonus ? ` + Runoff ${summary.runoffBonus}` : "";
       this._statsEl.textContent =
-        `Time: ${summary.formattedTime} • Score: ${summary.finalScore} (Base ${summary.baseScore} + Time ${summary.timeBonus} + Safety ${summary.safetyBonus}${drainagePart})`;
+        `Time: ${summary.formattedTime} • Score: ${summary.finalScore} (Base ${summary.baseScore} + Time ${summary.timeBonus} + Safety ${summary.safetyBonus}${drainagePart}${runoffPart})`;
     }
 
     const checklist = [
@@ -88,6 +89,12 @@ export class MissionCompleteComponent {
       checklist.push({
         done: Boolean(summary.drainageSatisfied),
         label: `Drainage Network Tracked: ${summary.drainageSummary} (+${summary.drainageBonus ?? 0} bonus)`,
+      });
+    }
+    if (summary.runoffSummary) {
+      checklist.push({
+        done: Boolean(summary.runoffSatisfied),
+        label: `Rainfall Runoff Tracked: ${summary.runoffSummary} (+${summary.runoffBonus ?? 0} bonus)`,
       });
     }
     checklist.push({
@@ -161,6 +168,12 @@ export class MissionCompleteComponent {
       failureChecklist.push({
         done: (summary.drainageTraced ?? 0) >= (summary.minDrainage ?? 0),
         label: `Drainage Tracking: ${summary.drainageTraced ?? 0} / ${summary.minDrainage ?? 0} required junctions`,
+      });
+    }
+    if (summary.runoffSummary) {
+      failureChecklist.push({
+        done: (summary.trailsTraced ?? 0) >= (summary.minRunoffTrails ?? 0),
+        label: `Rainfall Runoff Tracking: ${summary.trailsTraced ?? 0} / ${summary.minRunoffTrails ?? 0} required trail nodes`,
       });
     }
     failureChecklist.push({

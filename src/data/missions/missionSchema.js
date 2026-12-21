@@ -29,6 +29,7 @@ export function defineMissionConfig(baseLevel, missionSpec) {
       drainageNetwork: missionSpec.environment?.drainageNetwork ?? null,
       minDrainageJunctions: missionSpec.environment?.minDrainageJunctions ?? 0,
       weatherRunoff: missionSpec.environment?.weatherRunoff ?? null,
+      minRunoffTrails: missionSpec.environment?.minRunoffTrails ?? 0,
     }),
     objectives: Object.freeze(
       (missionSpec.objectives ?? []).map((obj) => Object.freeze({ ...obj }))
