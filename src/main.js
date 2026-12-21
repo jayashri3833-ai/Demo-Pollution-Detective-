@@ -114,14 +114,36 @@ export function createApplication({ doc = document, win = typeof window !== "und
   let currentScreen = SCREENS.MAIN_MENU;
   let isMapOpen = false;
   let isNotebookOpen = false;
+  let isPaused = false;
+
+  const setPaused = (paused) => {
+    const nextPaused = currentScreen === SCREENS.INVESTIGATION ? Boolean(paused) : false;
+    if (isPaused === nextPaused) return;
+    if (nextPaused && isMapOpen) setMapOpen(false);
+    if (nextPaused && isNotebookOpen) setNotebookOpen(false);
+    isPaused = nextPaused;
+    if (currentScreen === SCREENS.INVESTIGATION && engine.state !== GAME_STATES.CASE_REVIEW) {
+      engine.setState(isPaused ? GAME_STATES.PAUSED : GAME_STATES.INVESTIGATING);
+    }
+    const lvl = levelManager.getCurrentLevel()?.definition;
+    const hud = levelManager.getHudSnapshot();
+    eventBus.emit(EVENTS.PAUSE_TOGGLED, {
+      open: isPaused,
+      caseLabel: lvl ? `Case ${String(lvl.number).padStart(2, "0")}: ${lvl.title}` : "",
+      elapsed: hud?.formattedTime ?? "",
+    });
+  };
 
   const setNotebookOpen = (open) => {
     const nextOpen = currentScreen === SCREENS.INVESTIGATION ? Boolean(open) : false;
     if (isNotebookOpen === nextOpen) return;
+    if (nextOpen && isPaused) setPaused(false);
     if (nextOpen && isMapOpen) setMapOpen(false);
     isNotebookOpen = nextOpen;
     if (currentScreen === SCREENS.INVESTIGATION) {
-      engine.setState(isNotebookOpen || isMapOpen ? GAME_STATES.PAUSED : GAME_STATES.INVESTIGATING);
+      engine.setState(
+        isNotebookOpen || isMapOpen || isPaused ? GAME_STATES.PAUSED : GAME_STATES.INVESTIGATING
+      );
     }
     eventBus.emit(EVENTS.NOTEBOOK_TOGGLED, { open: isNotebookOpen });
   };
@@ -129,10 +151,13 @@ export function createApplication({ doc = document, win = typeof window !== "und
   const setMapOpen = (open) => {
     const nextOpen = currentScreen === SCREENS.INVESTIGATION ? Boolean(open) : false;
     if (isMapOpen === nextOpen) return;
+    if (nextOpen && isPaused) setPaused(false);
     if (nextOpen && isNotebookOpen) setNotebookOpen(false);
     isMapOpen = nextOpen;
     if (currentScreen === SCREENS.INVESTIGATION) {
-      engine.setState(isMapOpen || isNotebookOpen ? GAME_STATES.PAUSED : GAME_STATES.INVESTIGATING);
+      engine.setState(
+        isMapOpen || isNotebookOpen || isPaused ? GAME_STATES.PAUSED : GAME_STATES.INVESTIGATING
+      );
     }
     eventBus.emit(EVENTS.MAP_TOGGLED, {
       open: isMapOpen,
@@ -141,6 +166,9 @@ export function createApplication({ doc = document, win = typeof window !== "und
   };
 
   const navigateToScreen = (nextScreen) => {
+    if (isPaused && nextScreen !== SCREENS.INVESTIGATION) {
+      setPaused(false);
+    }
     if (isMapOpen && nextScreen !== SCREENS.INVESTIGATION) {
       setMapOpen(false);
     }
@@ -164,6 +192,7 @@ export function createApplication({ doc = document, win = typeof window !== "und
   };
 
   const launchLevel = (levelId) => {
+    setPaused(false);
     eventBus.emit(EVENTS.UI_LEVEL_SELECTED, { levelId });
     const loaded = levelManager.loadLevel(levelId, { respectLock: true });
     if (!loaded) {
@@ -210,7 +239,9 @@ export function createApplication({ doc = document, win = typeof window !== "und
       audioManager.playSfx(key);
     },
     onScanTrace: () => {
-      if (currentScreen !== SCREENS.INVESTIGATION || isMapOpen || isNotebookOpen) return null;
+      if (currentScreen !== SCREENS.INVESTIGATION || isMapOpen || isNotebookOpen || isPaused) {
+        return null;
+      }
       return levelManager.investigateNearby();
     },
     onInspectEvidence: (itemId) => {
@@ -225,6 +256,18 @@ export function createApplication({ doc = document, win = typeof window !== "und
       if (currentScreen !== SCREENS.INVESTIGATION) return;
       const target = typeof forceState === "boolean" ? forceState : !isMapOpen;
       setMapOpen(target);
+    },
+    onTogglePause: (forceState) => {
+      if (currentScreen !== SCREENS.INVESTIGATION || engine.state === GAME_STATES.CASE_REVIEW) return;
+      const target = typeof forceState === "boolean" ? forceState : !isPaused;
+      setPaused(target);
+    },
+    onPauseResume: () => {
+      setPaused(false);
+    },
+    onPauseRestart: () => {
+      const currentId = levelManager.getCurrentLevel()?.definition.id ?? "level-1";
+      launchLevel(currentId);
     },
     onSetWaypoint: (x, y, label) => {
       levelManager.explorationSystem.setWaypoint(x, y, label);
@@ -356,6 +399,15 @@ export function createApplication({ doc = document, win = typeof window !== "und
 
   const handleKeyDown = (event) => {
     audioManager.unlock();
+    if (
+      event.code === "KeyP" &&
+      !event.repeat &&
+      currentScreen === SCREENS.INVESTIGATION &&
+      engine.state !== GAME_STATES.CASE_REVIEW
+    ) {
+      setPaused(!isPaused);
+      return;
+    }
     if (event.code === "KeyM" && !event.repeat && currentScreen === SCREENS.INVESTIGATION) {
       setMapOpen(!isMapOpen);
       return;
@@ -369,7 +421,8 @@ export function createApplication({ doc = document, win = typeof window !== "und
       !event.repeat &&
       currentScreen === SCREENS.INVESTIGATION &&
       !isMapOpen &&
-      !isNotebookOpen
+      !isNotebookOpen &&
+      !isPaused
     ) {
       if (typeof event.preventDefault === "function") event.preventDefault();
       audioManager.playSfx("scan-trace");
@@ -383,6 +436,10 @@ export function createApplication({ doc = document, win = typeof window !== "und
     }
     if (isNotebookOpen) {
       setNotebookOpen(false);
+      return;
+    }
+    if (currentScreen === SCREENS.INVESTIGATION && engine.state !== GAME_STATES.CASE_REVIEW) {
+      setPaused(!isPaused);
       return;
     }
     if (currentScreen !== SCREENS.MAIN_MENU) {
@@ -443,8 +500,10 @@ export function createApplication({ doc = document, win = typeof window !== "und
     getCurrentScreen: () => currentScreen,
     isMapOpen: () => isMapOpen,
     isNotebookOpen: () => isNotebookOpen,
+    isPaused: () => isPaused,
     setMapOpen,
     setNotebookOpen,
+    setPaused,
     navigateToScreen,
     destroy() {
       if (win) {

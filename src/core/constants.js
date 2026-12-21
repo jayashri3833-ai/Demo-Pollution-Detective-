@@ -6,8 +6,8 @@
 export const GAME_CONFIG = Object.freeze({
   id: "G0500",
   title: "Pollution Detective",
-  version: "0.35.0-visual-polish",
-  phase: "PHASE_35_ANIMATIONS_POLISH",
+  version: "0.36.0-states-responsive",
+  phase: "PHASE_36_STATES_RESPONSIVE",
   totalLevels: 6,
   canvasWidth: 1280,
   canvasHeight: 720,
@@ -56,6 +56,7 @@ export const EVENTS = Object.freeze({
   MISSION_COMPLETED: "mission:completed",
   MISSION_FAILED: "mission:failed",
   NOTEBOOK_TOGGLED: "ui:notebookToggled",
+  PAUSE_TOGGLED: "game:pauseToggled",
   POLLUTION_UPDATED: "pollution:updated",
   EVIDENCE_COLLECTED: "evidence:collected",
   EVIDENCE_INSPECTED: "evidence:inspected",

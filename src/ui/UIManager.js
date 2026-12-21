@@ -6,6 +6,7 @@ import { HUDComponent } from "./HUDComponent.js";
 import { LevelSelectComponent } from "./LevelSelectComponent.js";
 import { MenuOverlayComponent } from "./MenuOverlayComponent.js";
 import { MissionCompleteComponent } from "./MissionCompleteComponent.js";
+import { PauseMenuComponent } from "./PauseMenuComponent.js";
 import { TutorialComponent } from "./TutorialComponent.js";
 
 /**
@@ -25,6 +26,9 @@ export class UIManager {
     onInspectEvidence,
     onToggleNotebook,
     onToggleMap,
+    onTogglePause,
+    onPauseResume,
+    onPauseRestart,
     onSetWaypoint,
     onClearWaypoint,
     onRetryLevel,
@@ -48,6 +52,7 @@ export class UIManager {
     this.envMap = new EnvironmentalMapComponent(doc.getElementById("env-map-modal"));
     this.notebook = new EvidenceNotebookComponent(doc.getElementById("evidence-notebook-modal"));
     this.missionComplete = new MissionCompleteComponent(doc.getElementById("mission-complete-modal"), doc);
+    this.pauseModal = new PauseMenuComponent(doc.getElementById("pause-modal"));
     this.tutorial = new TutorialComponent(doc.getElementById("tutorial-guide"), doc);
 
     this.tutorial.bindDismiss(() => onDismissTutorial?.());
@@ -66,8 +71,25 @@ export class UIManager {
         this.missionComplete.setOpen(false);
         onNavigateScreen?.(SCREENS.LEVEL_SELECT);
       },
+      onMainMenu: () => {
+        this.missionComplete.setOpen(false);
+        onNavigateScreen?.(SCREENS.MAIN_MENU);
+      },
       onClose: () => {
         onCloseOutcome?.();
+      },
+    });
+
+    this.pauseModal.bindActions({
+      onResume: () => onPauseResume?.(),
+      onRestart: () => onPauseRestart?.(),
+      onLevelSelect: () => {
+        this.pauseModal.setOpen(false);
+        onNavigateScreen?.(SCREENS.LEVEL_SELECT);
+      },
+      onMainMenu: () => {
+        this.pauseModal.setOpen(false);
+        onNavigateScreen?.(SCREENS.MAIN_MENU);
       },
     });
 
@@ -75,6 +97,7 @@ export class UIManager {
     this.hud.bindScanAction(() => onScanTrace?.());
     this.hud.bindNotebookAction(() => onToggleNotebook?.());
     this.hud.bindMapAction(() => onToggleMap?.());
+    this.hud.bindPauseAction(() => onTogglePause?.());
     this.hud.bindLevelSelectAction(() => onNavigateScreen?.(SCREENS.LEVEL_SELECT));
     this.hud.bindMenuAction(() => onNavigateScreen?.(SCREENS.MAIN_MENU));
     this.levelSelect.bindSelectAction(onSelectLevel);
@@ -218,6 +241,11 @@ export class UIManager {
         if (map) {
           this.envMap.render(map);
         }
+      }),
+      this._eventBus.on(EVENTS.PAUSE_TOGGLED, (payload) => {
+        const open = Boolean(payload?.open);
+        this.pauseModal.setOpen(open, payload ?? {});
+        this.hud.renderPaused(open);
       }),
       this._eventBus.on(EVENTS.LEVEL_LOCKED_ATTEMPT, (payload) => {
         this.menuOverlay.showLockedFeedback(payload);

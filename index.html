@@ -79,6 +79,14 @@
           </button>
           <button
             type="button"
+            class="pd-btn"
+            data-action="toggle-pause"
+            aria-pressed="false"
+          >
+            Pause [P]
+          </button>
+          <button
+            type="button"
             class="pd-btn pd-btn--primary"
             data-action="toggle-mute"
             aria-pressed="false"
@@ -336,8 +344,41 @@
                 <button type="button" class="pd-btn" data-mission-action="level-select">
                   Level Selection
                 </button>
+                <button type="button" class="pd-btn pd-btn--ghost" data-mission-action="main-menu">
+                  Main Menu
+                </button>
                 <button type="button" class="pd-btn pd-btn--ghost" data-mission-action="close">
                   Continue Exploring
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <section
+            id="pause-modal"
+            class="pd-map-overlay"
+            aria-label="Pause Menu"
+            aria-hidden="true"
+            hidden
+          >
+            <div class="pd-screen-card pd-screen-card--compact pd-panel pd-exit-card">
+              <span class="pd-badge">INVESTIGATION PAUSED</span>
+              <h2 class="pd-screen-title">Field Case Paused</h2>
+              <p class="pd-screen-lead" data-pause="case-label">
+                Timer and toxic exposure simulation suspended.
+              </p>
+              <div class="pd-exit-actions pd-pause-actions">
+                <button type="button" class="pd-btn pd-btn--primary" data-pause-action="resume">
+                  Resume [P / Esc]
+                </button>
+                <button type="button" class="pd-btn" data-pause-action="restart">
+                  Restart Case
+                </button>
+                <button type="button" class="pd-btn" data-pause-action="level-select">
+                  Level Selection
+                </button>
+                <button type="button" class="pd-btn pd-btn--ghost" data-pause-action="main-menu">
+                  Return to Main Menu
                 </button>
               </div>
             </div>
@@ -630,7 +671,7 @@
         <nav id="level-selector" aria-label="Six Investigation Levels"></nav>
         <div class="case-meta">
           <span data-case="summary">Six-level environmental investigation architecture ready.</span>
-          <span class="case-status" data-case="status">PHASE_35_ANIMATIONS_POLISH</span>
+          <span class="case-status" data-case="status">PHASE_36_STATES_RESPONSIVE</span>
         </div>
       </footer>
     </div>

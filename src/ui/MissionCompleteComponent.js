@@ -15,6 +15,7 @@ export class MissionCompleteComponent {
     this._nextBtn = rootElement?.querySelector("[data-mission-action='next-level']") ?? null;
     this._retryBtn = rootElement?.querySelector("[data-mission-action='retry-level']") ?? null;
     this._selectBtn = rootElement?.querySelector("[data-mission-action='level-select']") ?? null;
+    this._menuBtn = rootElement?.querySelector("[data-mission-action='main-menu']") ?? null;
     this._closeBtn = rootElement?.querySelector("[data-mission-action='close']") ?? null;
 
     this._currentLevelId = null;
@@ -33,6 +34,9 @@ export class MissionCompleteComponent {
     });
     this._selectBtn?.addEventListener("click", () => {
       this._handlers.onLevelSelect?.();
+    });
+    this._menuBtn?.addEventListener("click", () => {
+      this._handlers.onMainMenu?.();
     });
     this._closeBtn?.addEventListener("click", () => {
       this.setOpen(false);

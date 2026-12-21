@@ -4,7 +4,7 @@ A six-level 2D environmental investigation game built with **HTML5 Canvas 2D**, 
 
 ## Project Status
 
-- **Current Phase:** Phase 35 — Animations and Visual Polish (Player Scarf & Scanner Pulses, Tree Sway, Chimney Smoke, Flowing Water Shimmer, Pollution Fumes & Transitions)
+- **Current Phase:** Phase 36 — Game States and Responsive Design (Pause, Resume, Restart, Victory, Game-Over, Return-to-Menu & Multi-Screen Responsive Layout)
 - **Gameplay Status:** Six dedicated per-level mission configuration modules (`src/data/missions/level1Mission.js`–`level6Mission.js`) defining distinct environments, objectives, pollution sources, evidence, hazards, and difficulty scaling, coordinated by `MissionManager` with rank evaluation and automatic next-level unlocking.
 
 ## Architecture Principles

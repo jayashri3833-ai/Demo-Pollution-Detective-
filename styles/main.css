@@ -159,18 +159,62 @@ body {
   color: var(--pd-accent-brass);
 }
 
-@media (max-width: 760px) {
-  #app-shell {
+@media (max-width: 960px) {
+  #game-hud {
     padding: 8px 10px;
+    gap: 8px;
+    flex-wrap: wrap;
   }
 
-  #game-hud,
+  .hud-divider {
+    display: none;
+  }
+
   #case-panel {
     padding: 8px 10px;
+    gap: 8px;
+  }
+}
+
+@media (max-width: 760px) {
+  html,
+  body {
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+
+  #app-shell {
+    padding: 8px 10px;
+    min-height: 100%;
+    height: auto;
+    gap: 8px;
+  }
+
+  #game-root {
+    min-height: 220px;
+  }
+
+  .hud-group {
+    gap: 6px;
   }
 
   .case-meta {
     align-items: flex-start;
     text-align: left;
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 520px) {
+  .pd-brand-code {
+    display: none;
+  }
+
+  .hud-case-title {
+    font-size: 13px;
+  }
+
+  .hud-case-biome {
+    font-size: 10px;
   }
 }

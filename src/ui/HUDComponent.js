@@ -23,6 +23,7 @@ export class HUDComponent {
     this._scanBtn = rootElement?.querySelector("[data-action='scan-trace']") ?? null;
     this._notebookBtn = rootElement?.querySelector("[data-action='toggle-notebook']") ?? null;
     this._mapBtn = rootElement?.querySelector("[data-action='toggle-map']") ?? null;
+    this._pauseBtn = rootElement?.querySelector("[data-action='toggle-pause']") ?? null;
     this._muteBtn = rootElement?.querySelector("[data-action='toggle-mute']") ?? null;
     this._tutorialBtn = rootElement?.querySelector("[data-action='open-tutorial']") ?? null;
     this._levelSelectBtn = rootElement?.querySelector("[data-action='open-level-select']") ?? null;
@@ -55,6 +56,11 @@ export class HUDComponent {
   bindMapAction(onToggleMap) {
     if (!this._mapBtn) return;
     this._mapBtn.onclick = () => onToggleMap();
+  }
+
+  bindPauseAction(onTogglePause) {
+    if (!this._pauseBtn) return;
+    this._pauseBtn.onclick = () => onTogglePause?.();
   }
 
   bindLevelSelectAction(onOpenLevelSelect) {
@@ -206,6 +212,12 @@ export class HUDComponent {
     if (!this._mapBtn) return;
     this._mapBtn.setAttribute("aria-pressed", String(Boolean(isOpen)));
     this._mapBtn.textContent = isOpen ? "Close Map [M]" : "Map [M]";
+  }
+
+  renderPaused(isPaused) {
+    if (!this._pauseBtn) return;
+    this._pauseBtn.setAttribute("aria-pressed", String(Boolean(isPaused)));
+    this._pauseBtn.textContent = isPaused ? "Resume [P]" : "Pause [P]";
   }
 
   renderMuted(muted) {
