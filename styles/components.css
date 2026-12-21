@@ -623,6 +623,45 @@
   flex-wrap: wrap;
 }
 
+.pd-setting-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.pd-audio-mixer {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 18px;
+}
+
+.pd-audio-slider-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px 10px;
+  align-items: center;
+  font-size: 12px;
+}
+
+.pd-audio-slider-row label {
+  color: var(--pd-text-secondary);
+  font-weight: 600;
+}
+
+.pd-audio-slider-row span {
+  font-family: var(--pd-font-mono);
+  font-size: 11px;
+  color: var(--pd-green-sprout);
+}
+
+.pd-audio-slider-row input[type="range"] {
+  grid-column: 1 / -1;
+  width: 100%;
+  accent-color: var(--pd-green-sprout);
+  cursor: pointer;
+}
+
 .pd-exit-card {
   text-align: center;
   align-items: center;

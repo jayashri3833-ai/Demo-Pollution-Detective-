@@ -20,6 +20,17 @@ export class MenuOverlayComponent {
     this._muteToggleBtn = rootElement?.querySelector("[data-settings-action='toggle-mute']") ?? null;
     this._motionToggleBtn = rootElement?.querySelector("[data-settings-action='toggle-motion']") ?? null;
     this._resetStatusEl = rootElement?.querySelector("[data-settings='reset-status']") ?? null;
+    this._volumeSliders = rootElement
+      ? Array.from(rootElement.querySelectorAll("[data-volume-slider]"))
+      : [];
+    this._volumeLabels = new Map(
+      rootElement
+        ? Array.from(rootElement.querySelectorAll("[data-volume-value]")).map((el) => [
+            el.dataset.volumeValue,
+            el,
+          ])
+        : []
+    );
 
     this._handlers = {};
   }
@@ -56,6 +67,20 @@ export class MenuOverlayComponent {
     this._bindButton("[data-settings-action='toggle-mute']", () => {
       this._handlers.onToggleMute?.();
     });
+    this._bindButton("[data-settings-action='test-audio']", () => {
+      this._handlers.onTestAudio?.();
+    });
+    for (const slider of this._volumeSliders) {
+      const channel = slider.dataset.volumeSlider;
+      slider.addEventListener("input", () => {
+        const val = Number(slider.value) / 100;
+        const labelEl = this._volumeLabels.get(channel);
+        if (labelEl) {
+          labelEl.textContent = `${Math.round(val * 100)}%`;
+        }
+        this._handlers.onChangeVolume?.(channel, val);
+      });
+    }
     this._bindButton("[data-settings-action='toggle-motion']", () => {
       this._handlers.onToggleReducedMotion?.();
     });
@@ -205,7 +230,7 @@ export class MenuOverlayComponent {
     }
   }
 
-  renderSettings({ muted = false, reducedMotion = false }) {
+  renderSettings({ muted = false, reducedMotion = false, volumes = null }) {
     if (this._muteToggleBtn) {
       this._muteToggleBtn.textContent = muted ? "Sound & Ambience: Muted" : "Sound & Ambience: Enabled";
       this._muteToggleBtn.setAttribute("aria-pressed", String(Boolean(muted)));
@@ -215,6 +240,18 @@ export class MenuOverlayComponent {
         ? "Menu Motion: Reduced"
         : "Menu Motion: Full Animation";
       this._motionToggleBtn.setAttribute("aria-pressed", String(Boolean(reducedMotion)));
+    }
+    if (volumes) {
+      for (const slider of this._volumeSliders) {
+        const channel = slider.dataset.volumeSlider;
+        if (!(channel in volumes)) continue;
+        const pct = Math.round((volumes[channel] ?? 0) * 100);
+        slider.value = String(pct);
+        const labelEl = this._volumeLabels.get(channel);
+        if (labelEl) {
+          labelEl.textContent = `${pct}%`;
+        }
+      }
     }
   }
 

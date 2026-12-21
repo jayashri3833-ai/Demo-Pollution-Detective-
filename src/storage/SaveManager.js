@@ -48,13 +48,16 @@ export class SaveManager {
     return snapshot;
   }
 
-  updateSettings({ muted, reducedMotion } = {}) {
+  updateSettings({ muted, reducedMotion, audioVolumes } = {}) {
     const progress = this.load();
     return this.save({
       ...progress,
       muted: typeof muted === "boolean" ? muted : progress.muted,
       reducedMotion:
         typeof reducedMotion === "boolean" ? reducedMotion : progress.reducedMotion,
+      audioVolumes: audioVolumes
+        ? { ...progress.audioVolumes, ...audioVolumes }
+        : progress.audioVolumes,
     });
   }
 

@@ -179,6 +179,7 @@ export function createApplication({ doc = document, win = typeof window !== "und
     eventBus.emit(EVENTS.SETTINGS_UPDATED, {
       muted: audioManager.isMuted(),
       reducedMotion: Boolean(progress.reducedMotion),
+      volumes: audioManager.getVolumes(),
     });
   };
 
@@ -188,9 +189,25 @@ export function createApplication({ doc = document, win = typeof window !== "und
     onSelectLevel: (levelId) => launchLevel(levelId),
     onLaunchLevel: launchLevel,
     onToggleMute: () => {
+      audioManager.unlock();
       const muted = audioManager.toggleMuted();
       saveManager.updateSettings({ muted });
       emitSettingsSnapshot();
+    },
+    onChangeVolume: (channel, value) => {
+      audioManager.unlock();
+      const nextVolumes = audioManager.setVolume(channel, value);
+      saveManager.updateSettings({ audioVolumes: nextVolumes });
+      emitSettingsSnapshot();
+    },
+    onTestAudio: () => {
+      audioManager.unlock();
+      audioManager.playSfx("evidence-collect");
+      audioManager.playAmbient("water");
+    },
+    onPlayUiSfx: (key) => {
+      audioManager.unlock();
+      audioManager.playSfx(key);
     },
     onScanTrace: () => {
       if (currentScreen !== SCREENS.INVESTIGATION || isMapOpen || isNotebookOpen) return null;
@@ -240,6 +257,7 @@ export function createApplication({ doc = document, win = typeof window !== "und
     onResetProgress: () => {
       const resetState = saveManager.reset();
       audioManager.setMuted(Boolean(resetState.muted));
+      audioManager.setVolumes(resetState.audioVolumes);
       menuBackgroundScene.setReducedMotion(Boolean(resetState.reducedMotion));
       levelManager.setReducedMotion(Boolean(resetState.reducedMotion));
       levelManager.loadLevel("level-1");
@@ -258,7 +276,68 @@ export function createApplication({ doc = document, win = typeof window !== "und
     },
   });
 
+  eventBus.on(EVENTS.SCREEN_CHANGED, ({ currentScreen: nextScreen }) => {
+    if (nextScreen === SCREENS.INVESTIGATION) {
+      const lvlId = levelManager.getCurrentLevel()?.definition.id ?? "level-1";
+      audioManager.applyLevelAudio(lvlId);
+    } else {
+      audioManager.applyMenuAudio();
+    }
+  });
+
+  eventBus.on(EVENTS.LEVEL_LOADED, (snapshot) => {
+    if (currentScreen === SCREENS.INVESTIGATION && snapshot?.currentLevel?.id) {
+      audioManager.applyLevelAudio(snapshot.currentLevel.id);
+    }
+  });
+
+  eventBus.on(EVENTS.WEATHER_UPDATED, (weather) => {
+    if (!weather?.enabled || currentScreen !== SCREENS.INVESTIGATION) return;
+    const layers = audioManager.getEnvironmentLayers();
+    audioManager.setEnvironmentLayers({
+      ...layers,
+      rain: Math.max(0.15, weather.rainIntensity ?? 0.25),
+      water: Math.min(1, 0.35 + (weather.rainIntensity ?? 0) * 0.4),
+    });
+  });
+
+  eventBus.on(EVENTS.TIDE_UPDATED, (tide) => {
+    if (!tide?.enabled || currentScreen !== SCREENS.INVESTIGATION) return;
+    const layers = audioManager.getEnvironmentLayers();
+    audioManager.setEnvironmentLayers({
+      ...layers,
+      water: Math.min(1, 0.45 + (tide.tideLevel ?? 0) * 0.5),
+    });
+  });
+
+  eventBus.on(EVENTS.EVIDENCE_COLLECTED, (payload) => {
+    if (payload?.latestItem) {
+      audioManager.playSfx("evidence-collect");
+    }
+  });
+
+  eventBus.on(EVENTS.EVIDENCE_INSPECTED, () => {
+    audioManager.playSfx("evidence-inspect");
+  });
+
+  eventBus.on(EVENTS.POLLUTION_SOURCE_TRACED, () => {
+    audioManager.playSfx("source-confirmed");
+  });
+
+  eventBus.on(EVENTS.LEVEL_LOCKED_ATTEMPT, () => {
+    audioManager.playSfx("ui-locked");
+  });
+
+  eventBus.on(EVENTS.MAP_TOGGLED, () => {
+    audioManager.playSfx("panel-toggle");
+  });
+
+  eventBus.on(EVENTS.NOTEBOOK_TOGGLED, () => {
+    audioManager.playSfx("panel-toggle");
+  });
+
   eventBus.on(EVENTS.MISSION_COMPLETED, () => {
+    audioManager.playSfx("mission-victory");
     if (currentScreen === SCREENS.INVESTIGATION) {
       engine.setState(GAME_STATES.CASE_REVIEW);
     }
@@ -269,12 +348,14 @@ export function createApplication({ doc = document, win = typeof window !== "und
   });
 
   eventBus.on(EVENTS.MISSION_FAILED, () => {
+    audioManager.playSfx("mission-failed");
     if (currentScreen === SCREENS.INVESTIGATION) {
       engine.setState(GAME_STATES.CASE_REVIEW);
     }
   });
 
   const handleKeyDown = (event) => {
+    audioManager.unlock();
     if (event.code === "KeyM" && !event.repeat && currentScreen === SCREENS.INVESTIGATION) {
       setMapOpen(!isMapOpen);
       return;
@@ -291,6 +372,7 @@ export function createApplication({ doc = document, win = typeof window !== "und
       !isNotebookOpen
     ) {
       if (typeof event.preventDefault === "function") event.preventDefault();
+      audioManager.playSfx("scan-trace");
       levelManager.investigateNearby();
       return;
     }
@@ -308,14 +390,17 @@ export function createApplication({ doc = document, win = typeof window !== "und
     }
   };
 
+  const handlePointerUnlock = () => audioManager.unlock();
   if (win) {
     win.addEventListener("keydown", handleKeyDown);
+    win.addEventListener("pointerdown", handlePointerUnlock, { passive: true });
   }
 
   uiManager.mount();
 
   const savedProgress = saveManager.load();
   audioManager.setMuted(Boolean(savedProgress.muted));
+  audioManager.setVolumes(savedProgress.audioVolumes);
   menuBackgroundScene.setReducedMotion(Boolean(savedProgress.reducedMotion));
   levelManager.setReducedMotion(Boolean(savedProgress.reducedMotion));
 
@@ -364,7 +449,9 @@ export function createApplication({ doc = document, win = typeof window !== "und
     destroy() {
       if (win) {
         win.removeEventListener("keydown", handleKeyDown);
+        win.removeEventListener("pointerdown", handlePointerUnlock);
       }
+      audioManager.dispose();
       engine.stop();
       uiManager.unmount();
       eventBus.clear();

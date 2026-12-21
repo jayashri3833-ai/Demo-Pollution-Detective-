@@ -6,8 +6,8 @@
 export const GAME_CONFIG = Object.freeze({
   id: "G0500",
   title: "Pollution Detective",
-  version: "0.33.0-save-progress",
-  phase: "PHASE_33_SAVE_PROGRESS",
+  version: "0.34.0-audio-system",
+  phase: "PHASE_34_AUDIO_SYSTEM",
   totalLevels: 6,
   canvasWidth: 1280,
   canvasHeight: 720,
@@ -61,6 +61,7 @@ export const EVENTS = Object.freeze({
   EVIDENCE_INSPECTED: "evidence:inspected",
   PROGRESS_SAVED: "storage:saved",
   AUDIO_MUTED_CHANGED: "audio:mutedChanged",
+  AUDIO_VOLUME_CHANGED: "audio:volumeChanged",
   SETTINGS_UPDATED: "settings:updated",
   UI_LEVEL_SELECTED: "ui:levelSelected",
 });

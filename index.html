@@ -495,14 +495,46 @@
                       <strong class="pd-guide-heading">Audio &amp; Ambience</strong>
                       <p class="pd-guide-copy">Mute or enable environmental soundscapes and UI cues.</p>
                     </div>
-                    <button
-                      type="button"
-                      class="pd-btn pd-btn--primary"
-                      data-settings-action="toggle-mute"
-                      aria-pressed="false"
-                    >
-                      Sound &amp; Ambience: Enabled
-                    </button>
+                    <div class="pd-setting-actions">
+                      <button
+                        type="button"
+                        class="pd-btn"
+                        data-settings-action="test-audio"
+                      >
+                        Test Audio Cues
+                      </button>
+                      <button
+                        type="button"
+                        class="pd-btn pd-btn--primary"
+                        data-settings-action="toggle-mute"
+                        aria-pressed="false"
+                      >
+                        Sound &amp; Ambience: Enabled
+                      </button>
+                    </div>
+                  </div>
+
+                  <div class="pd-card pd-audio-mixer">
+                    <div class="pd-audio-slider-row">
+                      <label for="vol-master">Master Volume</label>
+                      <input id="vol-master" type="range" min="0" max="100" value="85" data-volume-slider="master" />
+                      <span data-volume-value="master">85%</span>
+                    </div>
+                    <div class="pd-audio-slider-row">
+                      <label for="vol-music">Background Music</label>
+                      <input id="vol-music" type="range" min="0" max="100" value="60" data-volume-slider="music" />
+                      <span data-volume-value="music">60%</span>
+                    </div>
+                    <div class="pd-audio-slider-row">
+                      <label for="vol-ambient">Water, Rain &amp; Industrial</label>
+                      <input id="vol-ambient" type="range" min="0" max="100" value="70" data-volume-slider="ambient" />
+                      <span data-volume-value="ambient">70%</span>
+                    </div>
+                    <div class="pd-audio-slider-row">
+                      <label for="vol-sfx">Button &amp; Investigation SFX</label>
+                      <input id="vol-sfx" type="range" min="0" max="100" value="80" data-volume-slider="sfx" />
+                      <span data-volume-value="sfx">80%</span>
+                    </div>
                   </div>
 
                   <div class="pd-card pd-setting-row">
@@ -598,7 +630,7 @@
         <nav id="level-selector" aria-label="Six Investigation Levels"></nav>
         <div class="case-meta">
           <span data-case="summary">Six-level environmental investigation architecture ready.</span>
-          <span class="case-status" data-case="status">PHASE_33_SAVE_PROGRESS</span>
+          <span class="case-status" data-case="status">PHASE_34_AUDIO_SYSTEM</span>
         </div>
       </footer>
     </div>

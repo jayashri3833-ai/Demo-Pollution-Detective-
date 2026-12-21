@@ -18,6 +18,9 @@ export class UIManager {
     onSelectLevel,
     onLaunchLevel,
     onToggleMute,
+    onChangeVolume,
+    onTestAudio,
+    onPlayUiSfx,
     onScanTrace,
     onInspectEvidence,
     onToggleNotebook,
@@ -85,6 +88,9 @@ export class UIManager {
       onClearWaypoint,
     });
 
+    this._onPlayUiSfx = onPlayUiSfx;
+    this._shellListeners = [];
+
     this.menuOverlay.bindActions({
       onPlayGame: () => onNavigateScreen?.(SCREENS.LEVEL_SELECT),
       onOpenLevelSelect: () => onNavigateScreen?.(SCREENS.LEVEL_SELECT),
@@ -95,6 +101,8 @@ export class UIManager {
       onExitGame: () => onExitGame?.(),
       onLaunchLevel: (levelId) => onLaunchLevel?.(levelId),
       onToggleMute,
+      onChangeVolume,
+      onTestAudio,
       onToggleReducedMotion,
       onResetProgress,
     });
@@ -103,6 +111,27 @@ export class UIManager {
   mount() {
     this._latestEvidence = null;
     this._latestInvestigation = null;
+
+    if (this._shell && this._onPlayUiSfx) {
+      const btnSelector = "button, .pd-btn, .pd-level-tile, .pd-case-card, .pd-clue-entry";
+      const onClick = (event) => {
+        if (event.target?.closest?.(btnSelector)) {
+          this._onPlayUiSfx("ui-click");
+        }
+      };
+      const onPointerOver = (event) => {
+        const hit = event.target?.closest?.(btnSelector);
+        if (hit && (!event.relatedTarget || !hit.contains(event.relatedTarget))) {
+          this._onPlayUiSfx("ui-hover");
+        }
+      };
+      this._shell.addEventListener("click", onClick);
+      this._shell.addEventListener("pointerover", onPointerOver);
+      this._shellListeners.push(
+        () => this._shell.removeEventListener("click", onClick),
+        () => this._shell.removeEventListener("pointerover", onPointerOver)
+      );
+    }
 
     this._unsubscribers.push(
       this._eventBus.on(EVENTS.LEVEL_LOADED, (snapshot) => {
@@ -242,6 +271,10 @@ export class UIManager {
   }
 
   unmount() {
+    for (const cleanup of this._shellListeners) {
+      cleanup();
+    }
+    this._shellListeners = [];
     for (const unsubscribe of this._unsubscribers) {
       unsubscribe();
     }
