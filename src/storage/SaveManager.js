@@ -1,5 +1,5 @@
 import { EVENTS, GAME_CONFIG } from "../core/config.js";
-import { createDefaultProgress } from "./ProgressSchema.js";
+import { createDefaultProgress, normalizeProgress } from "./ProgressSchema.js";
 
 /**
  * Persistent save and progress manager with safe fallback when Web Storage is unavailable.
@@ -13,30 +13,27 @@ export class SaveManager {
   }
 
   load() {
-    const defaults = createDefaultProgress();
     if (!this._storage) {
-      return this._memoryFallback ? structuredClone(this._memoryFallback) : defaults;
+      return this._memoryFallback
+        ? normalizeProgress(structuredClone(this._memoryFallback))
+        : createDefaultProgress();
     }
 
     try {
       const raw = this._storage.getItem(this._storageKey);
-      if (!raw) return defaults;
-      const parsed = JSON.parse(raw);
-      return {
-        ...defaults,
-        ...parsed,
-        levels: {
-          ...defaults.levels,
-          ...(parsed.levels ?? {}),
-        },
-      };
+      if (!raw) return createDefaultProgress();
+      return normalizeProgress(JSON.parse(raw));
     } catch {
-      return defaults;
+      return createDefaultProgress();
     }
   }
 
   save(progress) {
-    const snapshot = structuredClone(progress);
+    const normalized = normalizeProgress({
+      ...progress,
+      lastSavedAt: new Date().toISOString(),
+    });
+    const snapshot = structuredClone(normalized);
     this._memoryFallback = snapshot;
 
     if (this._storage) {
@@ -51,6 +48,41 @@ export class SaveManager {
     return snapshot;
   }
 
+  updateSettings({ muted, reducedMotion } = {}) {
+    const progress = this.load();
+    return this.save({
+      ...progress,
+      muted: typeof muted === "boolean" ? muted : progress.muted,
+      reducedMotion:
+        typeof reducedMotion === "boolean" ? reducedMotion : progress.reducedMotion,
+    });
+  }
+
+  setCurrentLevel(levelId) {
+    const progress = this.load();
+    if (!progress.levels[levelId]?.unlocked) return progress;
+    return this.save({
+      ...progress,
+      currentLevelId: levelId,
+    });
+  }
+
+  canReplayLevel(levelId) {
+    const progress = this.load();
+    return Boolean(progress.levels[levelId]?.unlocked);
+  }
+
+  getCampaignStats() {
+    const progress = this.load();
+    const entries = Object.values(progress.levels);
+    return {
+      unlockedCount: entries.filter((entry) => entry.unlocked).length,
+      completedCount: entries.filter((entry) => entry.completed).length,
+      totalScore: progress.totalScore ?? 0,
+      totalEvidence: entries.reduce((sum, entry) => sum + (entry.evidenceFound ?? 0), 0),
+    };
+  }
+
   markLevelCompleted(levelId, { evidenceFound = 0, score = 0, nextLevelId = null } = {}) {
     const progress = this.load();
     const current = progress.levels[levelId] ?? {
@@ -58,14 +90,21 @@ export class SaveManager {
       completed: false,
       evidenceFound: 0,
       bestScore: 0,
+      lastScore: 0,
+      completions: 0,
     };
+
+    const safeScore = Math.max(0, Math.round(Number(score) || 0));
+    const safeEvidence = Math.max(0, Math.round(Number(evidenceFound) || 0));
 
     progress.levels[levelId] = {
       ...current,
       unlocked: true,
       completed: true,
-      evidenceFound: Math.max(current.evidenceFound, evidenceFound),
-      bestScore: Math.max(current.bestScore, score),
+      evidenceFound: Math.max(current.evidenceFound, safeEvidence),
+      bestScore: Math.max(current.bestScore, safeScore),
+      lastScore: safeScore,
+      completions: (current.completions ?? 0) + 1,
     };
 
     if (nextLevelId && progress.levels[nextLevelId]) {

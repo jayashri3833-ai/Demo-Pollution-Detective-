@@ -145,7 +145,14 @@ export class LevelManager {
   getAllLevelSummaries() {
     const progress = this.saveManager.load();
     return this.registry.getAll().map((def) => {
-      const saved = progress.levels[def.id] ?? { unlocked: def.number === 1, completed: false };
+      const saved = progress.levels[def.id] ?? {
+        unlocked: def.number === 1,
+        completed: false,
+        bestScore: 0,
+        lastScore: 0,
+        evidenceFound: 0,
+        completions: 0,
+      };
       return {
         id: def.id,
         number: def.number,
@@ -158,6 +165,10 @@ export class LevelManager {
         summary: def.summary,
         unlocked: Boolean(saved.unlocked),
         completed: Boolean(saved.completed),
+        bestScore: saved.bestScore ?? 0,
+        lastScore: saved.lastScore ?? 0,
+        evidenceFound: saved.evidenceFound ?? 0,
+        completions: saved.completions ?? 0,
         active: this._currentLevel?.definition.id === def.id,
       };
     });

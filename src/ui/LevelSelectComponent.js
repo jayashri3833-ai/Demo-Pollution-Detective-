@@ -30,15 +30,19 @@ export class LevelSelectComponent {
       button.dataset.levelId = level.id;
       button.dataset.unlocked = String(Boolean(level.unlocked));
       button.setAttribute("aria-disabled", String(!level.unlocked));
-      button.title = level.unlocked
-        ? `${level.biome} (${level.difficulty}) — ${level.summary}`
-        : `Locked — Complete Case ${Math.max(1, level.number - 1)} to unlock`;
+      button.title = level.completed
+        ? `${level.biome} (${level.difficulty}) — Best: ${level.bestScore ?? 0} pts (Click to replay)`
+        : level.unlocked
+          ? `${level.biome} (${level.difficulty}) — ${level.summary}`
+          : `Locked — Complete Case ${Math.max(1, level.number - 1)} to unlock`;
 
       const meta = doc.createElement("span");
       meta.className = "pd-case-card__meta";
-      meta.textContent = level.unlocked
-        ? `CASE ${String(level.number).padStart(2, "0")} • ${level.difficulty}`
-        : `CASE ${String(level.number).padStart(2, "0")} • LOCKED`;
+      meta.textContent = level.completed
+        ? `CASE ${String(level.number).padStart(2, "0")} • SOLVED (${level.bestScore ?? 0})`
+        : level.unlocked
+          ? `CASE ${String(level.number).padStart(2, "0")} • ${level.difficulty}`
+          : `CASE ${String(level.number).padStart(2, "0")} • LOCKED`;
 
       const title = doc.createElement("span");
       title.className = "pd-case-card__title";

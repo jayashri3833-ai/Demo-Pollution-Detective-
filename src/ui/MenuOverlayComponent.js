@@ -107,8 +107,11 @@ export class MenuOverlayComponent {
     this._levelGrid.innerHTML = "";
 
     const unlockedCount = levels.filter((lvl) => lvl.unlocked).length;
+    const solvedCount = levels.filter((lvl) => lvl.completed).length;
+    const totalScore = levels.reduce((sum, lvl) => sum + (lvl.bestScore ?? 0), 0);
     if (this._progressCountEl) {
-      this._progressCountEl.textContent = `Unlocked: ${unlockedCount} / ${levels.length}`;
+      this._progressCountEl.textContent =
+        `Unlocked: ${unlockedCount} / ${levels.length} • Solved: ${solvedCount}/${levels.length} • Total Score: ${totalScore}`;
     }
 
     for (const level of levels) {
@@ -181,9 +184,13 @@ export class MenuOverlayComponent {
       const footer = doc.createElement("div");
       footer.className = "pd-level-tile__footer";
       const footerText = doc.createElement("span");
-      footerText.textContent = level.unlocked
-        ? "Launch Investigation ->"
-        : `Complete Case ${String(Math.max(1, level.number - 1)).padStart(2, "0")} to Unlock`;
+      if (level.completed) {
+        footerText.textContent = `Best: ${level.bestScore ?? 0} pts • Replay Investigation ->`;
+      } else {
+        footerText.textContent = level.unlocked
+          ? "Launch Investigation ->"
+          : `Complete Case ${String(Math.max(1, level.number - 1)).padStart(2, "0")} to Unlock`;
+      }
       footer.appendChild(footerText);
 
       card.append(header, title, metaRow, summary, footer);

@@ -169,8 +169,7 @@ export function createApplication({ doc = document, win = typeof window !== "und
     if (!loaded) {
       return false;
     }
-    const progress = saveManager.load();
-    saveManager.save({ ...progress, currentLevelId: levelId });
+    saveManager.setCurrentLevel(levelId);
     navigateToScreen(SCREENS.INVESTIGATION);
     return true;
   };
@@ -186,15 +185,11 @@ export function createApplication({ doc = document, win = typeof window !== "und
   const uiManager = new UIManager({
     doc,
     eventBus,
-    onSelectLevel: (levelId) => {
-      eventBus.emit(EVENTS.UI_LEVEL_SELECTED, { levelId });
-      levelManager.loadLevel(levelId);
-    },
+    onSelectLevel: (levelId) => launchLevel(levelId),
     onLaunchLevel: launchLevel,
     onToggleMute: () => {
       const muted = audioManager.toggleMuted();
-      const progress = saveManager.load();
-      saveManager.save({ ...progress, muted });
+      saveManager.updateSettings({ muted });
       emitSettingsSnapshot();
     },
     onScanTrace: () => {
@@ -237,7 +232,7 @@ export function createApplication({ doc = document, win = typeof window !== "und
     onToggleReducedMotion: () => {
       const progress = saveManager.load();
       const reducedMotion = !progress.reducedMotion;
-      saveManager.save({ ...progress, reducedMotion });
+      saveManager.updateSettings({ reducedMotion });
       menuBackgroundScene.setReducedMotion(reducedMotion);
       levelManager.setReducedMotion(reducedMotion);
       emitSettingsSnapshot();
