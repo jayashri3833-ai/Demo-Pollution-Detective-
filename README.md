@@ -4,7 +4,7 @@ A six-level 2D environmental investigation game built with **HTML5 Canvas 2D**, 
 
 ## Project Status
 
-- **Current Phase:** Phase 34 — Audio System (Procedural Background Music, Water/Rain/Industrial Soundscapes, Button & Gameplay SFX & Volume Controls)
+- **Current Phase:** Phase 35 — Animations and Visual Polish (Player Scarf & Scanner Pulses, Tree Sway, Chimney Smoke, Flowing Water Shimmer, Pollution Fumes & Transitions)
 - **Gameplay Status:** Six dedicated per-level mission configuration modules (`src/data/missions/level1Mission.js`–`level6Mission.js`) defining distinct environments, objectives, pollution sources, evidence, hazards, and difficulty scaling, coordinated by `MissionManager` with rank evaluation and automatic next-level unlocking.
 
 ## Architecture Principles

@@ -208,6 +208,7 @@ export class LevelManager {
   }
 
   investigateNearby() {
+    this.playerController.triggerScanAnimation?.();
     const prevEvidence = this.evidenceSystem.getCollectedCount();
     const prevSource = this.getTraceSnapshot()?.sourceConfirmed ?? false;
     const result = this.investigationSystem.interact();

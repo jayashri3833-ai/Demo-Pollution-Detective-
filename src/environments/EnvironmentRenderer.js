@@ -236,6 +236,7 @@ export class EnvironmentRenderer {
       levelDefinition.obstacles ?? [],
       playerController,
       palette,
+      animTime,
       reducedMotion
     );
 
@@ -274,15 +275,26 @@ export class EnvironmentRenderer {
 
     this._renderCasePlaque(ctx, levelDefinition, palette);
     this._renderControlHint(ctx, canvasWidth, canvasHeight, palette, camera, playerController);
+    this._renderLevelTransitionFade(ctx, canvasWidth, canvasHeight, time, reducedMotion);
   }
 
-  _renderYSortedEntities(ctx, obstacles, playerController, palette, reducedMotion) {
+  _renderLevelTransitionFade(ctx, width, height, elapsedSeconds, reducedMotion) {
+    if (reducedMotion || elapsedSeconds >= 0.45) return;
+    const alpha = Math.max(0, 1 - elapsedSeconds / 0.45) * 0.55;
+    if (alpha <= 0.01) return;
+    ctx.save();
+    ctx.fillStyle = `rgba(6, 18, 14, ${alpha.toFixed(3)})`;
+    ctx.fillRect(0, 0, width, height);
+    ctx.restore();
+  }
+
+  _renderYSortedEntities(ctx, obstacles, playerController, palette, animTime, reducedMotion) {
     const drawList = [];
 
     for (const obs of obstacles) {
       drawList.push({
         baselineY: obs.type === "manhole" ? -1000 : obs.y + obs.height,
-        draw: () => this.obstacleRenderer.render(ctx, obs, palette),
+        draw: () => this.obstacleRenderer.render(ctx, obs, palette, animTime, reducedMotion),
       });
     }
 
@@ -344,6 +356,21 @@ export class EnvironmentRenderer {
       ctx.ellipse(zone.x, zone.y, radius * 0.72, radius * 0.32, 0, 0, Math.PI * 2);
       ctx.stroke();
       ctx.setLineDash([]);
+
+      // Rising toxic fume bubbles inside elevated & high contamination plumes
+      if (time > 0 && (zone.severity === "high" || zone.severity === "elevated")) {
+        const bubbleCount = zone.severity === "high" ? 5 : 3;
+        for (let b = 0; b < bubbleCount; b += 1) {
+          const cycle = ((time * 0.55 + b * 0.21 + zone.x * 0.005) % 1 + 1) % 1;
+          const bx = zone.x + Math.sin(b * 2.1 + zone.y) * radius * 0.42;
+          const by = zone.y - cycle * 32;
+          ctx.fillStyle = color;
+          ctx.globalAlpha = (1 - cycle) * 0.48;
+          ctx.beginPath();
+          ctx.arc(bx, by, 2.2 + (1 - cycle) * 2.4, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
       ctx.globalAlpha = 1;
     }
     ctx.restore();
@@ -373,6 +400,24 @@ export class EnvironmentRenderer {
       });
       ctx.stroke();
       ctx.setLineDash([]);
+
+      // Traveling flow pulse orb along interconnected trail segments
+      if (time > 0 && nodes.length >= 2) {
+        const segCount = nodes.length - 1;
+        const tRaw = (time * 0.45) % segCount;
+        const segIdx = Math.floor(tRaw);
+        const segFrac = tRaw - segIdx;
+        const a = nodes[segIdx];
+        const b = nodes[segIdx + 1];
+        if (a && b) {
+          const px = a.x + (b.x - a.x) * segFrac;
+          const py = a.y + (b.y - a.y) * segFrac;
+          ctx.fillStyle = trail.isTrueSource ? BRAND_THEME.palette.brassAmber : BRAND_THEME.palette.mistBlue;
+          ctx.beginPath();
+          ctx.arc(px, py, 3.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
 
       for (const node of nodes) {
         const ringColor = !node.traced
@@ -722,9 +767,16 @@ export class EnvironmentRenderer {
     if (intensity <= 0.02) return;
 
     ctx.save();
-    // Subtle rainstorm overcast wash
+    // Subtle rainstorm overcast wash & storm cloud ceiling haze
     ctx.fillStyle = `rgba(12, 28, 34, ${0.06 + intensity * 0.14})`;
     ctx.fillRect(0, 0, canvasWidth, canvasHeight);
+    if (intensity >= 0.4) {
+      const stormHaze = ctx.createLinearGradient(0, 0, 0, Math.round(canvasHeight * 0.42));
+      stormHaze.addColorStop(0, `rgba(10, 24, 30, ${(0.34 * intensity).toFixed(3)})`);
+      stormHaze.addColorStop(1, "rgba(10, 24, 30, 0)");
+      ctx.fillStyle = stormHaze;
+      ctx.fillRect(0, 0, canvasWidth, Math.round(canvasHeight * 0.42));
+    }
 
     const dropCount = reducedMotion ? Math.round(45 * intensity) : Math.round(135 * intensity);
     const fallOffset = reducedMotion ? 0 : animTime * (480 + intensity * 260);

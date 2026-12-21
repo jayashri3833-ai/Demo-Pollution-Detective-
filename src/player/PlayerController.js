@@ -35,6 +35,11 @@ export class PlayerController extends BaseEntity {
     this.collisionSystem = collisionSystem;
     this._dustPuffs = [];
     this._dustCooldown = 0;
+    this._scanTimer = 0;
+  }
+
+  triggerScanAnimation(duration = 0.45) {
+    this._scanTimer = Math.max(this._scanTimer, duration);
   }
 
   syncWithSpawn(spawn) {
@@ -42,6 +47,7 @@ export class PlayerController extends BaseEntity {
     this.x = this.state.x;
     this.y = this.state.y;
     this._dustPuffs = [];
+    this._scanTimer = 0;
   }
 
   update(dt, bounds = DEFAULT_WALK_BOUNDS, { obstacles = [], reducedMotion = false } = {}) {
@@ -98,6 +104,9 @@ export class PlayerController extends BaseEntity {
     }
 
     this._updateDustPuffs(safeDt);
+    if (this._scanTimer > 0) {
+      this._scanTimer = Math.max(0, this._scanTimer - safeDt);
+    }
   }
 
   render(ctx, { reducedMotion = false } = {}) {
@@ -108,6 +117,7 @@ export class PlayerController extends BaseEntity {
       height: this.height,
       state: this.state,
       dustPuffs: this._dustPuffs,
+      scanTimer: this._scanTimer,
       reducedMotion,
     });
   }

@@ -267,6 +267,16 @@ export class EcosystemRenderer {
       ctx.stroke();
       ctx.setLineDash([]);
     }
+
+    // Floating current sparkles along main watershed river
+    ctx.fillStyle = "rgba(218, 250, 246, 0.55)";
+    for (let i = 0; i < 18; i += 1) {
+      const sx = (i * 220 + animTime * 58) % 3560;
+      const sy = 945 + Math.sin(animTime * 2.4 + i) * 8;
+      ctx.beginPath();
+      ctx.ellipse(sx, sy, 6, 1.6, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
     ctx.restore();
   }
 

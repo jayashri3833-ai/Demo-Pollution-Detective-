@@ -4,7 +4,7 @@ import { BRAND_THEME } from "../core/theme.js";
  * Pure Canvas 2D procedural animator for the G0500 environmental detective character.
  */
 export class DetectiveSprite {
-  render(ctx, { x, y, width, height, state, dustPuffs = [], reducedMotion = false }) {
+  render(ctx, { x, y, width, height, state, dustPuffs = [], scanTimer = 0, reducedMotion = false }) {
     const centerX = x + width / 2;
     const footY = y + height;
     const dir = state.facing === "left" ? -1 : 1;
@@ -71,7 +71,7 @@ export class DetectiveSprite {
     ctx.fill();
     ctx.stroke();
 
-    // Coat lapel & field vest stripe
+    // Coat lapel & field vest stripe + fluttering field scarf/lanyard
     ctx.fillStyle = BRAND_THEME.palette.forestLeaf;
     ctx.beginPath();
     ctx.moveTo(-4, -39);
@@ -80,6 +80,19 @@ export class DetectiveSprite {
     ctx.lineTo(-2, -24);
     ctx.closePath();
     ctx.fill();
+
+    const scarfWave = reducedMotion
+      ? 0
+      : moving
+        ? Math.sin(state.walkPhase * 1.4) * 3.8 + 4
+        : Math.sin(state.idleTime * 2.2) * 1.4;
+    ctx.strokeStyle = BRAND_THEME.palette.riverBlue;
+    ctx.lineWidth = 3;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(-6, -39);
+    ctx.quadraticCurveTo(-11 - scarfWave * 0.6, -34, -13 - scarfWave, -28 + Math.abs(stride) * 2);
+    ctx.stroke();
 
     // Belt + brass agency buckle
     ctx.fillStyle = "#0e221a";
@@ -128,7 +141,16 @@ export class DetectiveSprite {
     ctx.fill();
 
     // Front arm holding Eco-Forensic Magnifying Scanner
-    this._drawScannerArm(ctx, 5 - stride * 3.5, -34, stride * 0.25, state.idleTime, moving, reducedMotion);
+    this._drawScannerArm(
+      ctx,
+      5 - stride * 3.5,
+      -34,
+      stride * 0.25,
+      state.idleTime,
+      moving,
+      scanTimer,
+      reducedMotion
+    );
 
     ctx.restore();
   }
@@ -163,10 +185,11 @@ export class DetectiveSprite {
     ctx.restore();
   }
 
-  _drawScannerArm(ctx, x, y, angle, idleTime, moving, reducedMotion) {
+  _drawScannerArm(ctx, x, y, angle, idleTime, moving, scanTimer = 0, reducedMotion = false) {
     ctx.save();
     ctx.translate(x, y);
-    ctx.rotate(angle - 0.35);
+    const activeScanBoost = scanTimer > 0 ? -0.32 * Math.sin((scanTimer / 0.45) * Math.PI) : 0;
+    ctx.rotate(angle - 0.35 + activeScanBoost);
 
     // Sleeve + hand
     ctx.fillStyle = BRAND_THEME.palette.forestLeaf;
@@ -183,15 +206,25 @@ export class DetectiveSprite {
     ctx.fillStyle = BRAND_THEME.palette.brassAmber;
     ctx.fillRect(1, 10, 7, 2.6);
 
-    // Glowing eco-scanner lens
+    // Glowing eco-scanner lens + active sonar pulse ring
     const pulse = reducedMotion ? 0.85 : 0.65 + 0.35 * Math.sin(idleTime * (moving ? 6 : 3));
     ctx.fillStyle = `rgba(97, 165, 194, ${(0.35 * pulse).toFixed(3)})`;
-    ctx.strokeStyle = BRAND_THEME.palette.mistBlue;
-    ctx.lineWidth = 1.8;
+    ctx.strokeStyle = scanTimer > 0 ? BRAND_THEME.palette.sprout : BRAND_THEME.palette.mistBlue;
+    ctx.lineWidth = scanTimer > 0 ? 2.2 : 1.8;
     ctx.beginPath();
     ctx.arc(12, 11, 5.5, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
+
+    if (scanTimer > 0 && !reducedMotion) {
+      const progress = 1 - Math.min(1, scanTimer / 0.45);
+      const ringRadius = 7 + progress * 16;
+      ctx.strokeStyle = `rgba(116, 198, 157, ${(1 - progress) * 0.85})`;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.arc(12, 11, ringRadius, 0, Math.PI * 2);
+      ctx.stroke();
+    }
 
     ctx.restore();
   }

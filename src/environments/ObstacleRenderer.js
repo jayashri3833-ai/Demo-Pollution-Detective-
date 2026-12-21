@@ -4,10 +4,11 @@ import { BRAND_THEME } from "../core/theme.js";
  * Pure Canvas 2D renderer for trees, buildings, walls, bridge rails, rocks, and park props.
  */
 export class ObstacleRenderer {
-  render(ctx, obstacle, palette) {
+  render(ctx, obstacle, palette, time = 0, reducedMotion = false) {
+    const animTime = reducedMotion ? 0 : time;
     switch (obstacle.type) {
       case "tree":
-        this._renderTree(ctx, obstacle, palette);
+        this._renderTree(ctx, obstacle, palette, animTime);
         break;
       case "building":
         this._renderBuilding(ctx, obstacle, palette);
@@ -16,10 +17,10 @@ export class ObstacleRenderer {
         this._renderWall(ctx, obstacle, palette);
         break;
       case "chimney":
-        this._renderChimney(ctx, obstacle, palette);
+        this._renderChimney(ctx, obstacle, palette, animTime);
         break;
       case "drain-pipe":
-        this._renderDrainPipe(ctx, obstacle, palette);
+        this._renderDrainPipe(ctx, obstacle, palette, animTime);
         break;
       case "manhole":
         this._renderManhole(ctx, obstacle);
@@ -35,10 +36,11 @@ export class ObstacleRenderer {
     }
   }
 
-  _renderTree(ctx, tree, palette) {
+  _renderTree(ctx, tree, palette, animTime = 0) {
     const cx = tree.x + tree.width / 2;
     const baseY = tree.y + tree.height;
     const scale = tree.width / 76;
+    const swayAngle = animTime > 0 ? Math.sin(animTime * 1.45 + tree.x * 0.02) * 0.026 : 0;
 
     ctx.save();
     // Soft canopy cast shadow
@@ -46,6 +48,13 @@ export class ObstacleRenderer {
     ctx.beginPath();
     ctx.ellipse(cx, baseY - 2, 28 * scale, 10 * scale, 0, 0, Math.PI * 2);
     ctx.fill();
+
+    // Gentle wind pivot from tree trunk base
+    if (swayAngle !== 0) {
+      ctx.translate(cx, baseY - 6 * scale);
+      ctx.rotate(swayAngle);
+      ctx.translate(-cx, -(baseY - 6 * scale));
+    }
 
     // Trunk & root flare
     ctx.fillStyle = "#4d3524";
@@ -334,7 +343,7 @@ export class ObstacleRenderer {
     ctx.restore();
   }
 
-  _renderChimney(ctx, chimney, palette) {
+  _renderChimney(ctx, chimney, palette, animTime = 0) {
     const { x, y, width, height } = chimney;
     const cx = x + width / 2;
     const baseY = y + height;
@@ -371,22 +380,22 @@ export class ObstacleRenderer {
     ctx.fillStyle = "#2b3234";
     ctx.fillRect(x + 15, y + 14, width - 30, 8);
 
-    // Soot & exhaust smoke puffs rising from chimney top
-    const puffs = [
-      { dx: -4, dy: -6, r: 12, a: 0.34 },
-      { dx: 10, dy: -20, r: 16, a: 0.25 },
-      { dx: 24, dy: -34, r: 20, a: 0.16 },
-    ];
-    for (const puff of puffs) {
-      ctx.fillStyle = `rgba(148, 156, 154, ${puff.a})`;
+    // Animated soot & exhaust smoke puffs drifting upward from chimney top
+    for (let i = 0; i < 4; i += 1) {
+      const cycle = ((animTime * 0.42 + i * 0.25 + chimney.x * 0.01) % 1 + 1) % 1;
+      const dx = -2 + cycle * 28 + Math.sin(animTime * 1.6 + i) * 3;
+      const dy = -4 - cycle * 42;
+      const r = 9 + cycle * 15;
+      const alpha = (1 - cycle) * 0.36;
+      ctx.fillStyle = `rgba(156, 166, 162, ${alpha.toFixed(3)})`;
       ctx.beginPath();
-      ctx.arc(cx + puff.dx, y + puff.dy, puff.r, 0, Math.PI * 2);
+      ctx.arc(cx + dx, y + dy, r, 0, Math.PI * 2);
       ctx.fill();
     }
     ctx.restore();
   }
 
-  _renderDrainPipe(ctx, pipe, palette) {
+  _renderDrainPipe(ctx, pipe, palette, animTime = 0) {
     const { x, y, width, height } = pipe;
     ctx.save();
     ctx.fillStyle = "rgba(4, 12, 10, 0.45)";
@@ -416,10 +425,19 @@ export class ObstacleRenderer {
     ctx.ellipse(x + width - 8, y + height / 2, 5, (height - 22) / 2, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    ctx.fillStyle = "rgba(130, 168, 72, 0.48)";
+    const pulse = 1 + Math.sin(animTime * 3.1 + x * 0.03) * 0.16;
+    ctx.fillStyle = "rgba(130, 168, 72, 0.52)";
     ctx.beginPath();
-    ctx.ellipse(x + width - 4, y + height - 5, 16, 6, 0, 0, Math.PI * 2);
+    ctx.ellipse(x + width - 4, y + height - 5, 16 * pulse, 6 * pulse, 0, 0, Math.PI * 2);
     ctx.fill();
+
+    // Flowing effluent splash ring & droplets
+    const dripPhase = (animTime * 1.9 + x * 0.02) % 1;
+    ctx.strokeStyle = `rgba(176, 214, 96, ${(0.55 * (1 - dripPhase)).toFixed(3)})`;
+    ctx.lineWidth = 1.3;
+    ctx.beginPath();
+    ctx.ellipse(x + width - 4, y + height - 5, 12 + dripPhase * 14, 4 + dripPhase * 5, 0, 0, Math.PI * 2);
+    ctx.stroke();
     ctx.restore();
   }
 

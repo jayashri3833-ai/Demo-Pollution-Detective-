@@ -177,6 +177,16 @@ export class NatureParkRenderer {
     ctx.stroke();
     ctx.setLineDash([]);
 
+    // Sunlit flowing water glint droplets along creek & river
+    ctx.fillStyle = "rgba(224, 250, 255, 0.65)";
+    for (let i = 0; i < 12; i += 1) {
+      const gx = ((i * 210 + animTime * 54) % (worldWidth - 60)) + 30;
+      const gy = creekTop + 10 + (i % 3) * 11 + Math.sin(animTime * 3 + i) * 1.6;
+      ctx.beginPath();
+      ctx.ellipse(gx, gy, 5, 1.4, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
     // 3. Organic rocky cliff cascade waterfall at horizon into plunge pool
     const wfX = park.waterfallX ?? 1138;
     ctx.fillStyle = "#314842";
