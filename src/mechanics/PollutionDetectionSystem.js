@@ -145,22 +145,58 @@ export class PollutionDetectionSystem {
     source.inspected = true;
 
     if (source.isTrueSource) {
+      if (source.status === "confirmed") {
+        this._lastVerdict = {
+          tone: "info",
+          message: `Already Verified: ${source.title} (${source.sector}) is locked into the case chain.`,
+        };
+        this._emitUpdate();
+        return {
+          ok: true,
+          kind: "source",
+          confirmed: true,
+          newlyConfirmed: false,
+          allConfirmed: this._sourceConfirmed,
+          source,
+        };
+      }
+
       source.status = "confirmed";
-      this._sourceConfirmed = true;
       for (const trail of this._trails) {
         if (trail.sourceId === source.id) {
           for (const node of trail.nodes) node.traced = true;
         }
       }
+
+      const { confirmedSourcesCount, totalTrueSources } = this._getSourceProgress();
+      this._sourceConfirmed = totalTrueSources > 0 && confirmedSourcesCount >= totalTrueSources;
+
+      const verdictMessage =
+        totalTrueSources <= 1
+          ? `SOURCE CONFIRMED: ${source.title} (${source.sector})!`
+          : this._sourceConfirmed
+            ? `ALL ${totalTrueSources} INTERCONNECTED SOURCES CONFIRMED: ${source.title} completes the watershed chain!`
+            : `SOURCE LINK ${confirmedSourcesCount}/${totalTrueSources} CONFIRMED: ${source.title} (${source.sector}) — trace remaining sources!`;
+
       this._lastVerdict = {
         tone: "success",
-        message: `SOURCE CONFIRMED: ${source.title} (${source.sector})!`,
+        message: verdictMessage,
       };
       this._eventBus?.emit(EVENTS.POLLUTION_SOURCE_TRACED, {
         source: { ...source },
+        confirmedSourcesCount,
+        totalTrueSources,
+        allConfirmed: this._sourceConfirmed,
       });
       this._emitUpdate();
-      return { ok: true, kind: "source", confirmed: true, source };
+      return {
+        ok: true,
+        kind: "source",
+        confirmed: true,
+        newlyConfirmed: true,
+        allConfirmed: this._sourceConfirmed,
+        source,
+      };
     }
 
     source.status = "false_lead";
@@ -172,6 +208,19 @@ export class PollutionDetectionSystem {
     return { ok: true, kind: "source", confirmed: false, source };
   }
 
+  _getSourceProgress() {
+    let totalTrueSources = 0;
+    let confirmedSourcesCount = 0;
+    for (const src of this._sources) {
+      if (!src.isTrueSource) continue;
+      totalTrueSources += 1;
+      if (src.status === "confirmed") {
+        confirmedSourcesCount += 1;
+      }
+    }
+    return { confirmedSourcesCount, totalTrueSources };
+  }
+
   getSnapshot() {
     let tracedCount = 0;
     let totalNodes = 0;
@@ -181,6 +230,7 @@ export class PollutionDetectionSystem {
         if (node.traced) tracedCount += 1;
       }
     }
+    const { confirmedSourcesCount, totalTrueSources } = this._getSourceProgress();
 
     return {
       trails: this._trails.map((trail) => ({
@@ -203,6 +253,8 @@ export class PollutionDetectionSystem {
         : null,
       tracedCount,
       totalNodes,
+      confirmedSourcesCount,
+      totalTrueSources,
       sourceConfirmed: this._sourceConfirmed,
       lastVerdict: this._lastVerdict ? { ...this._lastVerdict } : null,
     };

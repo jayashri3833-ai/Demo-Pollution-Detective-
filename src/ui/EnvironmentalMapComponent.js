@@ -210,7 +210,12 @@ export class EnvironmentalMapComponent {
         ctx.fill();
         ctx.stroke();
       }
-      for (const spill of snapshot.tide?.activeSpills ?? []) {
+      ctx.restore();
+    }
+
+    if (snapshot.tide?.activeSpills?.length) {
+      ctx.save();
+      for (const spill of snapshot.tide.activeSpills) {
         ctx.fillStyle = "rgba(182, 96, 198, 0.32)";
         ctx.strokeStyle = "rgba(232, 148, 92, 0.65)";
         ctx.lineWidth = 1.2;

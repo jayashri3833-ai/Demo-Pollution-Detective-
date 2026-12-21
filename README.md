@@ -4,7 +4,7 @@ A six-level 2D environmental investigation game built with **HTML5 Canvas 2D**, 
 
 ## Project Status
 
-- **Current Phase:** Phase 30 — Level 6: Final Ecosystem (Integrated River, Agricultural, Industrial, Urban & Coastal Watershed)
+- **Current Phase:** Phase 31 — Level 6: Multiple Pollution Sources (3 Interconnected Sources, Multi-Type Evidence & Combined Watershed Mechanics)
 - **Gameplay Status:** Six dedicated per-level mission configuration modules (`src/data/missions/level1Mission.js`–`level6Mission.js`) defining distinct environments, objectives, pollution sources, evidence, hazards, and difficulty scaling, coordinated by `MissionManager` with rank evaluation and automatic next-level unlocking.
 
 ## Architecture Principles

@@ -23,6 +23,10 @@ export class IndustrialRenderer {
     this._renderSteamVents(ctx, dynamicHazards, animTime);
   }
 
+  renderDynamicHazards(ctx, dynamicHazards = [], animTime = 0) {
+    this._renderSteamVents(ctx, dynamicHazards, animTime);
+  }
+
   _renderIndustrialApron(ctx, worldHorizonY, worldWidth, worldHeight, zone) {
     const groundGrad = ctx.createLinearGradient(0, worldHorizonY, 0, worldHeight);
     groundGrad.addColorStop(0, "#1f2b2b");

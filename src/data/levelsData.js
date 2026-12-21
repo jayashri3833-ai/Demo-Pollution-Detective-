@@ -1178,7 +1178,7 @@ export const LEVELS_DATA = Object.freeze([
     difficultyTier: 5,
     pollutantType: POLLUTANT_TYPES.MULTI_SOURCE_TOXIN.id,
     initialReading: 90,
-    targetEvidenceCount: 6,
+    targetEvidenceCount: 8,
     spawn: { x: 175, y: 495 },
     mapSize: FINAL_ECOSYSTEM_MAP_SIZE,
     bounds: FINAL_ECOSYSTEM_BOUNDS,
@@ -1284,6 +1284,10 @@ export const LEVELS_DATA = Object.freeze([
       crosswalks: Object.freeze([
         { x: 2360, y: 642, count: 5 },
         { x: 2640, y: 642, count: 5 },
+      ]),
+      stormDrains: Object.freeze([
+        Object.freeze({ x: 2295, y: 642 }),
+        Object.freeze({ x: 2560, y: 710 }),
       ]),
       coastalDelta: Object.freeze({
         startX: 2900,
@@ -1444,7 +1448,16 @@ export const LEVELS_DATA = Object.freeze([
         contaminant: "Low-Solvent Baseline • 52 index",
         labFindings: "Headwater stream remains largely clean prior to downstream agricultural & plant loads.",
       }),
-      createInvestigationPoint("l6-pt-2", 1020, 675, {
+      createInvestigationPoint("l6-pt-2", 540, 690, {
+        title: "Forest Bank Sediment Core",
+        evidenceType: "soil_sample",
+        category: "soil",
+        sector: "River Headwaters",
+        description: "Clay bank sediment core testing trace atmospheric and alpine silt fallout.",
+        contaminant: "Mineral Silt & Trace Ash • 34 index",
+        labFindings: "Core rules out natural alpine geology as the cause of downstream toxic spikes.",
+      }),
+      createInvestigationPoint("l6-pt-3", 1020, 675, {
         title: "Farmland Irrigation Soil Core",
         evidenceType: "soil_sample",
         category: "soil",
@@ -1453,16 +1466,25 @@ export const LEVELS_DATA = Object.freeze([
         contaminant: "Nitrate & Pesticide Mix • 76 index",
         labFindings: "Soil core confirms heavy farm runoff draining east toward the cooling canal.",
       }),
-      createInvestigationPoint("l6-pt-3", 1820, 665, {
+      createInvestigationPoint("l6-pt-4", 1260, 630, {
+        title: "Falsified Nitrate Meter Ledger",
+        evidenceType: "pollution_evidence",
+        category: "document",
+        sector: "Agricultural Terrace",
+        description: "Tampered irrigation valve log concealing unscheduled fertilizer siphoning.",
+        contaminant: "Unlogged Nitrate Siphon Ledger",
+        labFindings: "Inspection log ties pressurized terrace siphon valves directly to the cooling canal overflow.",
+      }),
+      createInvestigationPoint("l6-pt-5", 1820, 665, {
         title: "Refinery Effluent Drain Sample",
         evidenceType: "water_sample",
         category: "water",
         sector: "Industrial Corridor",
         description: "Chemical effluent pooling below the refinery drain pipe.",
         contaminant: "Heavy Metals & Solvent • 92 index",
-        labFindings: "Effluent sample ties chlorinated solvent discharge directly to Refinery piping.",
+        labFindings: "Effluent sample ties chlorinated solvent discharge directly to Refinery bypass piping.",
       }),
-      createInvestigationPoint("l6-pt-4", 2480, 650, {
+      createInvestigationPoint("l6-pt-6", 2480, 650, {
         title: "Urban Storm Telemetry Log",
         evidenceType: "pollution_evidence",
         category: "document",
@@ -1471,23 +1493,23 @@ export const LEVELS_DATA = Object.freeze([
         contaminant: "Falsified Telemetry Offsets",
         labFindings: "Digital audit proves urban storm mains routed refinery toxins into the estuary.",
       }),
-      createInvestigationPoint("l6-pt-5", 2990, 645, {
-        title: "Gatehouse & Outfall Override",
-        evidenceType: "pollution_evidence",
-        category: "source",
+      createInvestigationPoint("l6-pt-7", 2990, 645, {
+        title: "Gatehouse Sluice Sludge Sample",
+        evidenceType: "soil_sample",
+        category: "soil",
         sector: "Coastal Gatehouse",
-        description: "Manual sluice bypass diverting combined watershed effluent into coastal mangroves.",
-        contaminant: "Locked Bypass Actuator",
-        labFindings: "Mechanical seal proves intentional diversion from the watershed into Tidewater Delta.",
+        description: "Dense heavy-metal and hydrocarbon sludge scraped from the locked bypass gate.",
+        contaminant: "Solvent-Bound Estuary Silt • 94 index",
+        labFindings: "Sludge assays reveal combined nitrate, chlorinated solvent, and petroleum residue.",
       }),
-      createInvestigationPoint("l6-pt-6", 3340, 745, {
+      createInvestigationPoint("l6-pt-8", 3340, 745, {
         title: "Coastal Wetland Bio-Assay",
         evidenceType: "water_sample",
         category: "water",
         sector: "Coastal Delta & Bay",
         description: "Composite shoreline sample capturing agricultural, industrial, urban, and marine toxins.",
         contaminant: "Convergent Watershed Toxins • 96 index",
-        labFindings: "Composite marine bio-assay confirms full-basin contamination from the Gatehouse outfall.",
+        labFindings: "Composite marine bio-assay confirms multi-source convergence through the Gatehouse outfall.",
       }),
     ],
     pollutionZones: [

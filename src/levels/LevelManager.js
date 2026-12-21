@@ -207,11 +207,13 @@ export class LevelManager {
 
     if (nextEvidence > prevEvidence) {
       this.gameplayStats.addScore(150);
+    } else if (result?.kind === "source" && result.confirmed && result.newlyConfirmed) {
+      this.gameplayStats.addScore(result.allConfirmed ? 300 : 180);
     } else if (nextSource && !prevSource) {
       this.gameplayStats.addScore(300);
     } else if (result?.kind === "trail-node") {
       this.gameplayStats.addScore(result.tone === "alert" ? 50 : 15);
-    } else if (result?.kind === "source" && !result.locked) {
+    } else if (result?.kind === "source" && !result.locked && !result.confirmed) {
       const delta = this._currentLevel?.missionConfig?.pollutionSources?.falseLeadScoreDelta ?? 40;
       this.gameplayStats.addScore(delta);
     } else if (result?.kind === "object") {
@@ -228,6 +230,7 @@ export class LevelManager {
     const isFieldAction =
       nextEvidence > prevEvidence ||
       result?.kind === "trail-node" ||
+      Boolean(result?.kind === "source" && result.newlyConfirmed) ||
       (nextSource && !prevSource);
 
     this.gameplayStats.syncProgress({

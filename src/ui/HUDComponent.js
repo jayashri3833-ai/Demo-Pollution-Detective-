@@ -164,9 +164,16 @@ export class HUDComponent {
   renderTrace(traceSnapshot) {
     if (!traceSnapshot) return;
     if (this._traceEl) {
-      this._traceEl.textContent = traceSnapshot.sourceConfirmed
-        ? "Source: Confirmed"
-        : `Trails: ${traceSnapshot.tracedCount}/${traceSnapshot.totalNodes}`;
+      const totalSources = traceSnapshot.totalTrueSources ?? 1;
+      if (totalSources > 1) {
+        this._traceEl.textContent = traceSnapshot.sourceConfirmed
+          ? `All ${totalSources} Sources Confirmed`
+          : `Sources: ${traceSnapshot.confirmedSourcesCount ?? 0}/${totalSources} • Trails: ${traceSnapshot.tracedCount}/${traceSnapshot.totalNodes}`;
+      } else {
+        this._traceEl.textContent = traceSnapshot.sourceConfirmed
+          ? "Source: Confirmed"
+          : `Trails: ${traceSnapshot.tracedCount}/${traceSnapshot.totalNodes}`;
+      }
     }
   }
 

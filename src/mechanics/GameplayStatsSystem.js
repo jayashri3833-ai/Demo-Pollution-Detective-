@@ -28,6 +28,8 @@ export class GameplayStatsSystem {
     this._evidenceInspected = 0;
     this._categoryCounts = {};
     this._sourceConfirmed = false;
+    this._confirmedSourcesCount = 0;
+    this._totalTrueSources = 1;
     this._drainageTraced = 0;
     this._drainageTotal = 0;
     this._targetDrainageCount = 0;
@@ -75,6 +77,8 @@ export class GameplayStatsSystem {
     this._evidenceInspected = 0;
     this._categoryCounts = {};
     this._sourceConfirmed = false;
+    this._confirmedSourcesCount = 0;
+    this._totalTrueSources = 1;
     this._drainageTraced = 0;
     this._drainageTotal = Math.max(0, Number(totalDrainageJunctions) || 0);
     this._targetDrainageCount = Math.max(0, Number(targetDrainageCount) || 0);
@@ -140,14 +144,20 @@ export class GameplayStatsSystem {
     }
     if (traceSnapshot) {
       const nextConfirmed = Boolean(traceSnapshot.sourceConfirmed);
+      const nextConfirmedCount = traceSnapshot.confirmedSourcesCount ?? (nextConfirmed ? 1 : 0);
+      const nextTotalSources = Math.max(1, traceSnapshot.totalTrueSources ?? 1);
       const nextTraced = traceSnapshot.tracedCount ?? 0;
       const nextTotal = traceSnapshot.totalNodes ?? this._trailsTotal;
       if (
         this._sourceConfirmed !== nextConfirmed ||
+        this._confirmedSourcesCount !== nextConfirmedCount ||
+        this._totalTrueSources !== nextTotalSources ||
         this._trailsTraced !== nextTraced ||
         this._trailsTotal !== nextTotal
       ) {
         this._sourceConfirmed = nextConfirmed;
+        this._confirmedSourcesCount = nextConfirmedCount;
+        this._totalTrueSources = nextTotalSources;
         this._trailsTraced = nextTraced;
         this._trailsTotal = nextTotal;
         changed = true;
@@ -308,11 +318,12 @@ export class GameplayStatsSystem {
           completed: target <= 0 || this._trailsTraced >= target,
         };
       }
+      const sourceTarget = Math.max(1, this._totalTrueSources || 1);
       return {
         id: obj.id,
         label: obj.label,
-        current: this._sourceConfirmed ? 1 : 0,
-        target: 1,
+        current: Math.min(sourceTarget, this._confirmedSourcesCount),
+        target: sourceTarget,
         completed: this._sourceConfirmed,
       };
     });
@@ -350,6 +361,8 @@ export class GameplayStatsSystem {
       targetEvidenceCount: this._targetEvidenceCount,
       categoryCounts: this._categoryCounts,
       sourceConfirmed: this._sourceConfirmed,
+      confirmedSourcesCount: this._confirmedSourcesCount,
+      totalTrueSources: this._totalTrueSources,
       drainageTraced: this._drainageTraced,
       drainageTotal: this._drainageTotal,
       targetDrainageCount: this._targetDrainageCount,

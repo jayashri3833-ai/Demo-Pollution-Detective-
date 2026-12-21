@@ -248,6 +248,10 @@ export class CoastalRenderer {
     ctx.restore();
   }
 
+  renderSpreadingOilSpills(ctx, tide, animTime) {
+    this._renderSpreadingOilSpills(ctx, tide, animTime);
+  }
+
   _renderSpreadingOilSpills(ctx, tide, animTime) {
     if (!tide?.enabled || !tide.activeSpills?.length) return;
     ctx.save();

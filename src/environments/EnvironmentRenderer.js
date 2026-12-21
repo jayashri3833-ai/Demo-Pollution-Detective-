@@ -183,8 +183,27 @@ export class EnvironmentRenderer {
         worldHorizonY,
         worldWidth,
         worldHeight,
-        animTime
+        animTime,
+        explorationSnapshot
       );
+      if (explorationSnapshot?.drainageNetwork?.enabled) {
+        this.urbanRenderer.renderDrainageOverlay(
+          ctx,
+          explorationSnapshot.drainageNetwork,
+          levelDefinition.ecosystemZone.stormDrains ?? [],
+          animTime
+        );
+      }
+      if (explorationSnapshot?.tide?.enabled) {
+        this.coastalRenderer.renderSpreadingOilSpills(ctx, explorationSnapshot.tide, animTime);
+      }
+      if (explorationSnapshot?.dynamicHazards?.length) {
+        this.industrialRenderer.renderDynamicHazards(
+          ctx,
+          explorationSnapshot.dynamicHazards,
+          animTime
+        );
+      }
     } else {
       const groundGradient = ctx.createLinearGradient(0, worldHorizonY, 0, worldHeight);
       groundGradient.addColorStop(0, palette.ground);

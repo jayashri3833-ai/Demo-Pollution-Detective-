@@ -23,6 +23,10 @@ export class UrbanRenderer {
     this._renderCityBridgeDeck(ctx, urban.bridge);
   }
 
+  renderDrainageOverlay(ctx, drainageNetwork, stormDrains = [], animTime = 0) {
+    this._renderSubsurfaceDrainage(ctx, [], stormDrains, drainageNetwork, animTime);
+  }
+
   _renderCityPavementAndBlocks(ctx, worldHorizonY, worldWidth, worldHeight, urban) {
     const baseGrad = ctx.createLinearGradient(0, worldHorizonY, 0, worldHeight);
     baseGrad.addColorStop(0, "#1d2c30");

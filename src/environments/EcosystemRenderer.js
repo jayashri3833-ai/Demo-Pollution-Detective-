@@ -4,14 +4,29 @@
  * Urban Waterfront Avenues, and Coastal Wetlands/Beach/Mangroves/Ocean along one continuous watershed.
  */
 export class EcosystemRenderer {
-  renderGroundAndWater(ctx, levelDefinition, worldHorizonY, worldWidth, worldHeight, animTime) {
+  renderGroundAndWater(
+    ctx,
+    levelDefinition,
+    worldHorizonY,
+    worldWidth,
+    worldHeight,
+    animTime,
+    explorationSnapshot = null
+  ) {
     const eco = levelDefinition.ecosystemZone;
     if (!eco) return;
 
     this._renderBiomeGroundZones(ctx, worldHorizonY, worldWidth, worldHeight, eco);
-    this._renderNatureAndFarmDetails(ctx, eco, animTime);
+    this._renderNatureAndFarmDetails(ctx, eco, animTime, explorationSnapshot?.weather ?? null);
     this._renderIndustrialAndUrbanDetails(ctx, eco);
-    this._renderCoastalAndOceanDetails(ctx, eco, worldWidth, worldHeight, animTime);
+    this._renderCoastalAndOceanDetails(
+      ctx,
+      eco,
+      worldWidth,
+      worldHeight,
+      animTime,
+      explorationSnapshot?.tide ?? null
+    );
     this._renderWatershedRiversAndCanals(ctx, eco, animTime);
     this._renderBridges(ctx, eco.bridges ?? []);
   }
@@ -41,7 +56,7 @@ export class EcosystemRenderer {
     ctx.restore();
   }
 
-  _renderNatureAndFarmDetails(ctx, eco, animTime) {
+  _renderNatureAndFarmDetails(ctx, eco, animTime, weather = null) {
     ctx.save();
     // Forest footpath
     ctx.lineCap = "round";
@@ -97,7 +112,7 @@ export class EcosystemRenderer {
       ctx.strokeStyle = "rgba(148, 224, 96, 0.72)";
       ctx.lineWidth = 2.6;
       ctx.setLineDash([12, 14]);
-      ctx.lineDashOffset = -animTime * 42;
+      ctx.lineDashOffset = -animTime * 42 * (weather?.enabled ? weather.flowMultiplier ?? 1 : 1);
       this._tracePolyline(ctx, ch.points);
       ctx.stroke();
       ctx.setLineDash([]);
@@ -162,7 +177,7 @@ export class EcosystemRenderer {
     ctx.restore();
   }
 
-  _renderCoastalAndOceanDetails(ctx, eco, worldWidth, worldHeight, animTime) {
+  _renderCoastalAndOceanDetails(ctx, eco, worldWidth, worldHeight, animTime, tide = null) {
     const coastal = eco.coastalDelta;
     if (!coastal) return;
 
@@ -181,7 +196,8 @@ export class EcosystemRenderer {
 
     // Golden coastal beach dunes & shoreline
     const beachStartX = coastal.startX ?? 2900;
-    const oceanY = coastal.oceanY ?? 880;
+    const oceanShift = tide?.enabled ? (tide.shorelineShiftY ?? 0) * 0.55 : 0;
+    const oceanY = (coastal.oceanY ?? 880) + oceanShift;
     const beachTopY = coastal.beachTopY ?? 725;
     const sandGrad = ctx.createLinearGradient(0, beachTopY - 12, 0, oceanY + 12);
     sandGrad.addColorStop(0, "rgba(162, 134, 88, 0)");
