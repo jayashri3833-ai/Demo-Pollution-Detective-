@@ -191,14 +191,37 @@ export class EnvironmentalMapComponent {
       ctx.restore();
     }
 
+    if (snapshot.coastalZone) {
+      ctx.save();
+      const cz = snapshot.coastalZone;
+      const oceanY = (cz.oceanY ?? 815) * sy;
+      const beachTopY = (cz.beachTopY ?? 675) * sy;
+      ctx.fillStyle = "rgba(162, 134, 88, 0.42)";
+      ctx.fillRect(0, beachTopY, width, Math.max(4, oceanY - beachTopY));
+      ctx.fillStyle = "rgba(24, 108, 128, 0.65)";
+      ctx.fillRect(0, oceanY, width, Math.max(6, height - oceanY));
+      for (const marsh of cz.wetlands ?? []) {
+        ctx.fillStyle = "rgba(42, 128, 108, 0.45)";
+        ctx.strokeStyle = "rgba(114, 214, 207, 0.35)";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.ellipse(marsh.x * sx, marsh.y * sy, Math.max(6, marsh.rx * sx), Math.max(4, marsh.ry * sy), 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
     const channelData =
       snapshot.naturePark ??
       snapshot.industrialZone ??
       snapshot.urbanZone ??
-      snapshot.agriculturalZone;
+      snapshot.agriculturalZone ??
+      snapshot.coastalZone;
     const isIndustrialMap = Boolean(snapshot.industrialZone);
     const isUrbanMap = Boolean(snapshot.urbanZone);
     const isFarmMap = Boolean(snapshot.agriculturalZone);
+    const isCoastalMap = Boolean(snapshot.coastalZone);
     if (channelData?.riverPoints?.length) {
       ctx.save();
       ctx.strokeStyle = isIndustrialMap
@@ -207,7 +230,9 @@ export class EnvironmentalMapComponent {
           ? "rgba(43, 140, 145, 0.65)"
           : isFarmMap
             ? "rgba(56, 158, 132, 0.68)"
-            : "rgba(56, 166, 201, 0.65)";
+            : isCoastalMap
+              ? "rgba(38, 138, 152, 0.72)"
+              : "rgba(56, 166, 201, 0.65)";
       ctx.lineWidth = Math.max(8, 86 * sx);
       ctx.lineCap = "round";
       ctx.lineJoin = "round";

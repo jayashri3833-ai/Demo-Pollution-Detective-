@@ -4,19 +4,19 @@ import { defineMissionConfig } from "./missionSchema.js";
 const baseLevel = LEVELS_DATA[4];
 
 /**
- * Level 05 Mission Configuration — Metro Rail Yard (Hard).
+ * Level 05 Mission Configuration — Tidewater Bay (Coastal Environment).
  */
 export const LEVEL_5_MISSION = defineMissionConfig(baseLevel, {
   environment: {
-    weatherNote: "Overcast transit corridor with industrial coolant & acoustic spikes.",
+    weatherNote: "Sea breeze carrying oil sheen & brine vapors across mangroves, beaches, and wetlands.",
   },
   objectives: [
-    { id: "collect-evidence", label: "Collect washout, brake-dust & rail logs", type: "collect", required: true },
-    { id: "inspect-evidence", label: "Analyze heavy-metal specimens [N]", type: "inspect", required: true },
-    { id: "confirm-source", label: "Confirm Unlined Washout & Coolant Pit", type: "source", required: true },
+    { id: "collect-evidence", label: "Sample wetlands, beach tarballs & outfall brine", type: "collect", required: true },
+    { id: "inspect-evidence", label: "Analyze marine pollution specimens [N]", type: "inspect", required: true },
+    { id: "confirm-source", label: "Confirm Offshore Ballast Outfall", type: "source", required: true },
   ],
   pollutionSources: {
-    primarySourceLabel: "Unlined Washout & Coolant Pit",
+    primarySourceLabel: "Corroded Offshore Ballast Outfall",
   },
   evidence: {
     requiredCategories: ["water_sample", "soil_sample", "pollution_evidence"],
@@ -25,10 +25,10 @@ export const LEVEL_5_MISSION = defineMissionConfig(baseLevel, {
     drainMultiplier: 1.4,
     recoveryMultiplier: 0.85,
     safetyThreshold: 48,
-    advisory: "Heavy-metal dust and glycol vapors across Maintenance Bay.",
+    advisory: "Marine diesel sheen & hypersaline brine pockets near the Ballast Pump House.",
   },
   difficulty: {
-    targetTimeSeconds: 190,
+    targetTimeSeconds: 200,
     passingScore: 860,
   },
 });

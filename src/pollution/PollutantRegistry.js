@@ -32,6 +32,12 @@ export const POLLUTANT_TYPES = Object.freeze({
     unit: "index",
     threshold: 60,
   },
+  COASTAL_MARINE_TOXIN: {
+    id: "coastal_marine_toxin",
+    label: "Marine Oil, Brine & Ballast Toxins",
+    unit: "mg/L",
+    threshold: 42,
+  },
   MULTI_SOURCE_TOXIN: {
     id: "multi_source_toxin",
     label: "Convergent Watershed Toxins",

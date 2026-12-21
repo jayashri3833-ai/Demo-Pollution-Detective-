@@ -1,6 +1,7 @@
 import { GAME_CONFIG } from "../core/config.js";
 import { BRAND_THEME } from "../core/theme.js";
 import { AgriculturalRenderer } from "./AgriculturalRenderer.js";
+import { CoastalRenderer } from "./CoastalRenderer.js";
 import { IndustrialRenderer } from "./IndustrialRenderer.js";
 import { NatureParkRenderer } from "./NatureParkRenderer.js";
 import { ObstacleRenderer } from "./ObstacleRenderer.js";
@@ -17,12 +18,14 @@ export class EnvironmentRenderer {
     industrialRenderer = new IndustrialRenderer(),
     urbanRenderer = new UrbanRenderer(),
     agriculturalRenderer = new AgriculturalRenderer(),
+    coastalRenderer = new CoastalRenderer(),
   } = {}) {
     this.obstacleRenderer = obstacleRenderer;
     this.natureParkRenderer = natureParkRenderer;
     this.industrialRenderer = industrialRenderer;
     this.urbanRenderer = urbanRenderer;
     this.agriculturalRenderer = agriculturalRenderer;
+    this.coastalRenderer = coastalRenderer;
   }
 
   render(
@@ -89,6 +92,14 @@ export class EnvironmentRenderer {
           palette.treeLine ?? "#1b4a33",
           camX * 0.4
         );
+      } else if (levelDefinition.coastalZone) {
+        this._renderCoastalHorizon(
+          ctx,
+          canvasWidth,
+          screenHorizonY,
+          palette.treeLine ?? "#133a44",
+          camX * 0.35
+        );
       } else {
         this._renderForestTreeline(
           ctx,
@@ -143,6 +154,15 @@ export class EnvironmentRenderer {
         worldHeight,
         animTime,
         explorationSnapshot?.weather ?? null
+      );
+    } else if (levelDefinition.coastalZone) {
+      this.coastalRenderer.renderGroundAndWater(
+        ctx,
+        levelDefinition,
+        worldHorizonY,
+        worldWidth,
+        worldHeight,
+        animTime
       );
     } else {
       const groundGradient = ctx.createLinearGradient(0, worldHorizonY, 0, worldHeight);
@@ -662,6 +682,37 @@ export class EnvironmentRenderer {
         ctx.ellipse(sx, sy, 3 + phase * 10, 1.5 + phase * 4, 0, 0, Math.PI * 2);
         ctx.stroke();
       }
+    }
+    ctx.restore();
+  }
+
+  _renderCoastalHorizon(ctx, width, horizonY, color, parallaxX = 0) {
+    ctx.save();
+    const span = 340;
+    const offset = -(parallaxX % span);
+    for (let ox = offset - span; ox <= width + span; ox += span) {
+      // Distant coastal headland bluff
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.moveTo(ox, horizonY);
+      ctx.quadraticCurveTo(ox + span * 0.35, horizonY - 38, ox + span * 0.72, horizonY);
+      ctx.closePath();
+      ctx.fill();
+
+      // Coastal lighthouse tower silhouette on headland
+      ctx.fillStyle = "rgba(21, 56, 66, 0.92)";
+      ctx.fillRect(ox + 104, horizonY - 58, 12, 34);
+      ctx.fillStyle = "rgba(242, 193, 90, 0.52)";
+      ctx.beginPath();
+      ctx.arc(ox + 110, horizonY - 61, 4, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "rgba(242, 193, 90, 0.14)";
+      ctx.beginPath();
+      ctx.moveTo(ox + 110, horizonY - 61);
+      ctx.lineTo(ox + 210, horizonY - 76);
+      ctx.lineTo(ox + 210, horizonY - 46);
+      ctx.closePath();
+      ctx.fill();
     }
     ctx.restore();
   }

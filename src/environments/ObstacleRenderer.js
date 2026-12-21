@@ -98,6 +98,49 @@ export class ObstacleRenderer {
       return;
     }
 
+    if (tree.variant === "mangrove") {
+      // Shallow tidewater root ripple ring
+      ctx.strokeStyle = "rgba(114, 214, 207, 0.34)";
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.ellipse(cx, baseY - 4 * scale, 32 * scale, 9 * scale, 0, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Arching coastal mangrove aerial prop-roots (stilt roots)
+      ctx.strokeStyle = "#5c422c";
+      ctx.lineWidth = 3.2 * scale;
+      for (const offset of [-22, -13, -4, 5, 14, 22]) {
+        ctx.beginPath();
+        ctx.moveTo(cx + offset * 0.25 * scale, baseY - 48 * scale);
+        ctx.quadraticCurveTo(
+          cx + offset * 0.85 * scale,
+          baseY - 30 * scale,
+          cx + offset * scale,
+          baseY - 4 * scale
+        );
+        ctx.stroke();
+      }
+
+      // Salt-marsh mangrove foliage lobes
+      const lobes = [
+        { dx: -16 * scale, dy: -62 * scale, rx: 20 * scale, ry: 17 * scale, color: "#195e47" },
+        { dx: 16 * scale, dy: -60 * scale, rx: 20 * scale, ry: 16 * scale, color: "#1b664c" },
+        { dx: 0, dy: -76 * scale, rx: 24 * scale, ry: 20 * scale, color: "#287e5d" },
+        { dx: -6 * scale, dy: -82 * scale, rx: 13 * scale, ry: 10 * scale, color: "#43a47d" },
+      ];
+      for (const lobe of lobes) {
+        ctx.fillStyle = lobe.color;
+        ctx.strokeStyle = "rgba(114, 214, 207, 0.32)";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.ellipse(cx + lobe.dx, baseY + lobe.dy, lobe.rx, lobe.ry, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      }
+      ctx.restore();
+      return;
+    }
+
     // Pine conifer tiers
     const tiers = [
       { topY: tree.y + 34 * scale, halfW: 34 * scale, h: 46 * scale, color: "#174634" },
@@ -230,6 +273,22 @@ export class ObstacleRenderer {
       ctx.fillStyle = "#7a8c89";
       ctx.fillRect(x + 12, y + height - 22, 20, 8);
       ctx.fillRect(x + width - 32, y + height - 22, 20, 8);
+    } else if (building.variant === "coastal-station") {
+      // Marine monitoring outpost windows & roof radar/weather mast
+      ctx.fillStyle = "#72d6cf";
+      ctx.fillRect(x + 18, wallY + 16, 26, 18);
+      ctx.fillRect(x + width - 44, wallY + 16, 26, 18);
+      ctx.globalAlpha = 1;
+      ctx.strokeStyle = "#b8e6e2";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(x + width - 28, y);
+      ctx.lineTo(x + width - 28, y - 16);
+      ctx.stroke();
+      ctx.fillStyle = "#f2c15a";
+      ctx.beginPath();
+      ctx.arc(x + width - 28, y - 17, 3.2, 0, Math.PI * 2);
+      ctx.fill();
     } else {
       ctx.fillRect(x + 20, wallY + 18, 28, 20);
       ctx.fillRect(x + width - 48, wallY + 18, 28, 20);
@@ -544,6 +603,36 @@ export class ObstacleRenderer {
       ctx.stroke();
       ctx.fillStyle = "#52b788";
       ctx.fillRect(x + 10, y + Math.round(height * 0.42), width - 20, 5);
+    } else if (variant === "driftwood") {
+      // Sun-bleached coastal driftwood log on beach sand
+      ctx.fillStyle = "#7e684e";
+      ctx.strokeStyle = "#3c2e1f";
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.roundRect(x + 2, y + 14, width - 4, height - 20, 7);
+      ctx.fill();
+      ctx.stroke();
+      ctx.strokeStyle = "#a68f70";
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(x + 10, y + 20);
+      ctx.lineTo(x + width - 12, y + 22);
+      ctx.stroke();
+    } else if (variant === "buoy") {
+      // Orange-and-white coastal containment marker buoys
+      const buoyW = Math.floor((width - 8) / 2);
+      for (let i = 0; i < 2; i += 1) {
+        const bx = x + 3 + i * (buoyW + 3);
+        ctx.fillStyle = i === 0 ? "#e85d4a" : "#e39b38";
+        ctx.strokeStyle = "#202e34";
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.roundRect(bx, y + 6, buoyW, height - 10, 8);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = "#edf4ee";
+        ctx.fillRect(bx + 2, y + Math.round(height * 0.42), buoyW - 4, 6);
+      }
     } else if (variant === "park-bench") {
       ctx.fillStyle = "#3b4744";
       ctx.fillRect(x + 8, y + height - 12, 6, 10);

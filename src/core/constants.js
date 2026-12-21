@@ -6,8 +6,8 @@
 export const GAME_CONFIG = Object.freeze({
   id: "G0500",
   title: "Pollution Detective",
-  version: "0.26.0-level4-completion",
-  phase: "PHASE_26_LEVEL4_COMPLETION",
+  version: "0.27.0-level5-coastal",
+  phase: "PHASE_27_LEVEL5_COASTAL",
   totalLevels: 6,
   canvasWidth: 1280,
   canvasHeight: 720,
