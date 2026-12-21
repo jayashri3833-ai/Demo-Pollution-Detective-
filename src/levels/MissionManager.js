@@ -26,7 +26,7 @@ export class MissionManager {
     return objectives.length > 0 && objectives.every((obj) => obj.completed);
   }
 
-  evaluateAndComplete(levelId, hudSnapshot) {
+  evaluateAndComplete(levelId, hudSnapshot, { traceSnapshot = null, evidenceSnapshot = null } = {}) {
     if (this._endedCurrentRun || !this.isMissionSatisfied(hudSnapshot)) {
       return null;
     }
@@ -54,7 +54,14 @@ export class MissionManager {
     const minMarineTrails = mission.environment?.minMarineTrails ?? 0;
     const highTideActions = hudSnapshot.highTideActions ?? 0;
     const tidalBonus = tidalEnabled ? trailsTraced * 25 + highTideActions * 20 : 0;
-    const finalScore = baseScore + timeBonus + safetyBonus + drainageBonus + runoffBonus + tidalBonus;
+    const confirmedSourcesCount =
+      hudSnapshot.confirmedSourcesCount ??
+      traceSnapshot?.confirmedSourcesCount ??
+      (hudSnapshot.sourceConfirmed ? 1 : 0);
+    const totalTrueSources = hudSnapshot.totalTrueSources ?? traceSnapshot?.totalTrueSources ?? 1;
+    const multiSourceBonus = totalTrueSources > 1 ? confirmedSourcesCount * 100 : 0;
+    const finalScore =
+      baseScore + timeBonus + safetyBonus + drainageBonus + runoffBonus + tidalBonus + multiSourceBonus;
     const passingScore = mission.difficulty?.passingScore ?? 600;
 
     const requiredCategories = mission.evidence?.requiredCategories ?? [];
@@ -145,12 +152,23 @@ export class MissionManager {
       nextLevelId,
     });
 
+    const investigationReport = this._buildInvestigationReport({
+      levelDef,
+      mission,
+      hudSnapshot,
+      traceSnapshot,
+      evidenceSnapshot,
+      finalScore,
+      rank,
+    });
+
     const summary = {
       outcome: "victory",
       levelId,
       levelNumber: levelDef.number,
       title: levelDef.title,
       difficulty: mission.difficulty.label,
+      isFinalMission: levelDef.number === 6,
       sourceLabel: mission.pollutionSources?.primarySourceLabel ?? "Confirmed Source",
       evidenceCollected: hudSnapshot.evidenceCollected ?? 0,
       evidenceInspected: hudSnapshot.evidenceInspected ?? 0,
@@ -158,6 +176,9 @@ export class MissionManager {
       categorySummary,
       categoriesSatisfied,
       sourceConfirmed: Boolean(hudSnapshot.sourceConfirmed),
+      confirmedSourcesCount,
+      totalTrueSources,
+      multiSourceBonus,
       drainageTraced,
       drainageTotal,
       minDrainage,
@@ -191,6 +212,7 @@ export class MissionManager {
       unlockedMessage: nextLevelDef
         ? `Case ${String(nextLevelDef.number).padStart(2, "0")}: ${nextLevelDef.title} unlocked!`
         : "All six cases completed!",
+      investigationReport,
     };
 
     this.eventBus?.emit(EVENTS.MISSION_COMPLETED, summary);
@@ -297,6 +319,82 @@ export class MissionManager {
 
     this.eventBus?.emit(EVENTS.MISSION_FAILED, summary);
     return summary;
+  }
+
+  _buildInvestigationReport({
+    levelDef,
+    mission,
+    hudSnapshot,
+    traceSnapshot,
+    evidenceSnapshot,
+    finalScore,
+    rank,
+  }) {
+    const progress = this.saveManager.load();
+    const allLevels = this.registry.getAll();
+    let completedCases = 0;
+    let totalCampaignScore = 0;
+    let totalEvidenceSecured = 0;
+
+    for (const def of allLevels) {
+      const saved = progress.levels?.[def.id];
+      if (saved?.completed) completedCases += 1;
+      totalCampaignScore += saved?.bestScore ?? 0;
+      totalEvidenceSecured += saved?.evidenceFound ?? 0;
+    }
+
+    const agencyGrade =
+      completedCases >= allLevels.length
+        ? rank === "S"
+          ? "MASTER ECO DETECTIVE"
+          : "SENIOR WATERSHED INVESTIGATOR"
+        : "FIELD INVESTIGATOR";
+
+    const rawSources = traceSnapshot?.sources ?? mission.pollutionSources?.candidates ?? [];
+    const confirmedSources = rawSources
+      .filter((src) => src.isTrueSource && (!traceSnapshot || src.status === "confirmed"))
+      .map((src) => ({
+        id: src.id,
+        title: src.title,
+        sector: src.sector,
+        description: src.description,
+      }));
+    const falseLeadsCleared = rawSources.filter(
+      (src) => !src.isTrueSource && src.status === "false_lead"
+    ).length;
+
+    const evidenceItems = evidenceSnapshot?.items ?? mission.evidence?.items ?? [];
+    const keyFindings = evidenceItems.slice(0, 6).map((item) => ({
+      id: item.id,
+      title: item.title,
+      sector: item.sector,
+      evidenceBadge: item.evidenceBadge ?? (item.evidenceType === "water_sample" ? "WATER" : item.evidenceType === "soil_sample" ? "SOIL" : "EVIDENCE"),
+      labFindings: item.labFindings,
+    }));
+
+    return {
+      caseCode: `CASE-${String(levelDef.number).padStart(2, "0")} • G0500`,
+      watershedScope:
+        mission.reportTemplate?.watershedScope ?? `${levelDef.title} (${mission.environment.biome})`,
+      executiveSummary:
+        mission.reportTemplate?.executiveSummary ??
+        `${levelDef.title} contamination traced and verified with ${hudSnapshot.evidenceCollected ?? 0} analyzed specimens.`,
+      confirmedSources,
+      falseLeadsCleared,
+      evidenceSummary: this._formatCategorySummary(hudSnapshot.categoryCounts),
+      keyFindings,
+      remediationActions: mission.reportTemplate?.remediationActions ?? [
+        `Isolate ${mission.pollutionSources?.primarySourceLabel || "verified culprit"} and remediate impacted watershed zones.`,
+      ],
+      campaignSummary: {
+        completedCases,
+        totalCases: allLevels.length,
+        totalCampaignScore,
+        totalEvidenceSecured,
+        caseFinalScore: finalScore,
+        agencyGrade,
+      },
+    };
   }
 
   _hasRequiredCategories(categoryCounts, requiredCategories) {

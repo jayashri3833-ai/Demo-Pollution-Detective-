@@ -251,7 +251,11 @@ export class LevelManager {
       this.eventBus.emit(EVENTS.MAP_UPDATED, this._currentLevel.getMapSnapshot());
       this.missionManager.evaluateAndComplete(
         this._currentLevel.definition.id,
-        this.gameplayStats.getSnapshot()
+        this.gameplayStats.getSnapshot(),
+        {
+          traceSnapshot: traceSnap,
+          evidenceSnapshot: this.evidenceSystem.getSnapshot(),
+        }
       );
     }
     return result;
@@ -278,7 +282,11 @@ export class LevelManager {
     if (this._currentLevel) {
       this.missionManager.evaluateAndComplete(
         this._currentLevel.definition.id,
-        this.gameplayStats.getSnapshot()
+        this.gameplayStats.getSnapshot(),
+        {
+          traceSnapshot: this.getTraceSnapshot(),
+          evidenceSnapshot: this.evidenceSystem.getSnapshot(),
+        }
       );
     }
     return inspected;

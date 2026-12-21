@@ -10,6 +10,7 @@ export class MissionCompleteComponent {
     this._rankEl = rootElement?.querySelector("[data-mission='rank']") ?? null;
     this._statsEl = rootElement?.querySelector("[data-mission='stats']") ?? null;
     this._checklistEl = rootElement?.querySelector("[data-mission='checklist']") ?? null;
+    this._reportEl = rootElement?.querySelector("[data-mission='report']") ?? null;
     this._unlockEl = rootElement?.querySelector("[data-mission='unlock-note']") ?? null;
     this._nextBtn = rootElement?.querySelector("[data-mission-action='next-level']") ?? null;
     this._retryBtn = rootElement?.querySelector("[data-mission-action='retry-level']") ?? null;
@@ -59,19 +60,24 @@ export class MissionCompleteComponent {
     this._root?.classList.add("is-victory");
     this._cardEl?.classList.remove("is-failure");
     this._cardEl?.classList.add("is-victory");
+    const showReport = Boolean(summary.investigationReport && summary.isFinalMission);
+    this._cardEl?.classList.toggle("has-report", showReport);
 
     if (this._titleEl) {
       this._titleEl.textContent = `Case ${String(summary.levelNumber).padStart(2, "0")} Solved: ${summary.title}`;
     }
     if (this._rankEl) {
-      this._rankEl.textContent = `VICTORY • RANK ${summary.rank}`;
+      this._rankEl.textContent = summary.isFinalMission
+        ? `FINAL MISSION VICTORY • RANK ${summary.rank}`
+        : `VICTORY • RANK ${summary.rank}`;
     }
     if (this._statsEl) {
       const drainagePart = summary.drainageBonus ? ` + Drainage ${summary.drainageBonus}` : "";
       const runoffPart = summary.runoffBonus ? ` + Runoff ${summary.runoffBonus}` : "";
       const tidalPart = summary.tidalBonus ? ` + Tidal ${summary.tidalBonus}` : "";
+      const multiPart = summary.multiSourceBonus ? ` + Multi-Source ${summary.multiSourceBonus}` : "";
       this._statsEl.textContent =
-        `Time: ${summary.formattedTime} • Score: ${summary.finalScore} (Base ${summary.baseScore} + Time ${summary.timeBonus} + Safety ${summary.safetyBonus}${drainagePart}${runoffPart}${tidalPart})`;
+        `Time: ${summary.formattedTime} • Score: ${summary.finalScore} (Base ${summary.baseScore} + Time ${summary.timeBonus} + Safety ${summary.safetyBonus}${drainagePart}${runoffPart}${tidalPart}${multiPart})`;
     }
 
     const checklist = [
@@ -109,6 +115,7 @@ export class MissionCompleteComponent {
       label: `Final Score ${summary.finalScore ?? 0} (Target ${summary.passingScore ?? 0}+)`,
     });
     this._renderChecklist(checklist);
+    this._renderInvestigationReport(showReport ? summary.investigationReport : null);
 
     if (this._unlockEl) {
       if (summary.unlockedMessage) {
@@ -147,7 +154,9 @@ export class MissionCompleteComponent {
     this._root?.classList.remove("is-victory");
     this._root?.classList.add("is-failure");
     this._cardEl?.classList.remove("is-victory");
+    this._cardEl?.classList.remove("has-report");
     this._cardEl?.classList.add("is-failure");
+    this._renderInvestigationReport(null);
 
     if (this._titleEl) {
       this._titleEl.textContent = `Case ${String(summary.levelNumber).padStart(2, "0")} Failed: ${summary.failureHeading}`;
@@ -217,6 +226,76 @@ export class MissionCompleteComponent {
     }
 
     this.setOpen(true);
+  }
+
+  _renderInvestigationReport(report) {
+    if (!this._reportEl || !this._doc) return;
+    if (!report) {
+      this._reportEl.hidden = true;
+      this._reportEl.innerHTML = "";
+      return;
+    }
+
+    const doc = this._doc;
+    this._reportEl.innerHTML = "";
+    this._reportEl.hidden = false;
+
+    const head = doc.createElement("div");
+    head.className = "pd-report-head";
+    const title = doc.createElement("h3");
+    title.textContent = "Final Environmental Investigation Report";
+    const badge = doc.createElement("span");
+    badge.className = "pd-badge";
+    badge.textContent = report.campaignSummary?.agencyGrade ?? "FINAL DOSSIER";
+    head.append(title, badge);
+
+    const exec = doc.createElement("p");
+    exec.className = "pd-report-summary";
+    exec.textContent = `${report.watershedScope}: ${report.executiveSummary}`;
+
+    const campaignBar = doc.createElement("div");
+    campaignBar.className = "pd-report-campaign";
+    campaignBar.dataset.report = "campaign";
+    const camp = report.campaignSummary ?? {};
+    campaignBar.textContent =
+      `Cases Solved: ${camp.completedCases ?? 0}/${camp.totalCases ?? 6} • Campaign Total Score: ${camp.totalCampaignScore ?? 0} • Total Evidence Secured: ${camp.totalEvidenceSecured ?? 0} • False Leads Cleared: ${report.falseLeadsCleared ?? 0}`;
+
+    const grid = doc.createElement("div");
+    grid.className = "pd-report-grid";
+
+    const sourcesBox = this._createReportListBox(
+      "Confirmed Interconnected Sources",
+      (report.confirmedSources ?? []).map((s) => `${s.title} (${s.sector})`)
+    );
+    const findingsBox = this._createReportListBox(
+      `Lab Evidence Synthesis (${report.evidenceSummary ?? ""})`,
+      (report.keyFindings ?? []).map((f) => `[${f.evidenceBadge}] ${f.title}: ${f.labFindings}`)
+    );
+    const remediationBox = this._createReportListBox(
+      "Watershed Remediation Actions",
+      report.remediationActions ?? []
+    );
+    remediationBox.style.gridColumn = "1 / -1";
+
+    grid.append(sourcesBox, findingsBox, remediationBox);
+    this._reportEl.append(head, exec, campaignBar, grid);
+  }
+
+  _createReportListBox(heading, lines) {
+    const doc = this._doc;
+    const box = doc.createElement("div");
+    box.className = "pd-report-box";
+    const h4 = doc.createElement("h4");
+    h4.textContent = heading;
+    const ul = doc.createElement("ul");
+    ul.className = "pd-report-list";
+    for (const line of lines) {
+      const li = doc.createElement("li");
+      li.textContent = line;
+      ul.appendChild(li);
+    }
+    box.append(h4, ul);
+    return box;
   }
 
   _renderChecklist(items) {

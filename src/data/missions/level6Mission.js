@@ -345,4 +345,15 @@ export const LEVEL_6_MISSION = defineMissionConfig(baseLevel, {
     timeLimitSeconds: 360,
     passingScore: 1400,
   },
+  reportTemplate: {
+    watershedScope: "Summit Reservoir Integrated Basin (River, Farm, Industrial, Urban & Coastal)",
+    executiveSummary:
+      "Multi-biome forensic audit isolated three interconnected discharge points driving convergent nitrate, chlorinated solvent, and hydrocarbon pollution across the 3,600px watershed.",
+    remediationActions: Object.freeze([
+      "Seal & decommission the pressurized Terrace Nitrate Siphon Valve feeding the Cooling Canal.",
+      "Isolate the Refinery Solvent Bypass Manifold, cap vapor pressure vents, and restore closed-loop scrubbing.",
+      "Audit Metro storm sewer telemetry and lock the Estuary Gatehouse Bypass against tidal surge releases.",
+      "Deploy absorbent booms and bio-remediation along Tidewater Delta mangroves and east bay wetlands.",
+    ]),
+  },
 });

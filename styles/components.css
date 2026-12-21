@@ -1131,6 +1131,115 @@
 
 .pd-mission-card.is-victory {
   border-color: rgba(116, 198, 157, 0.65);
+  max-height: calc(100vh - 36px);
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(116, 198, 157, 0.45) rgba(7, 20, 15, 0.6);
+}
+
+.pd-mission-card.has-report {
+  width: min(960px, 100%);
+  max-width: 960px;
+  gap: 10px;
+  padding: 18px 22px;
+}
+
+.pd-mission-card.has-report .pd-mission-checklist {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px 14px;
+  padding: 8px 12px;
+  font-size: 12px;
+}
+
+.pd-mission-report[hidden] {
+  display: none;
+}
+
+.pd-mission-report {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: var(--pd-radius-sm);
+  background: rgba(8, 24, 19, 0.88);
+  border: 1px solid rgba(116, 198, 157, 0.34);
+  text-align: left;
+  font-size: 12px;
+  max-height: 255px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(116, 198, 157, 0.45) rgba(7, 20, 15, 0.6);
+}
+
+.pd-report-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  border-bottom: 1px solid rgba(137, 194, 217, 0.18);
+  padding-bottom: 8px;
+}
+
+.pd-report-head h3 {
+  margin: 0;
+  font-size: 14px;
+  color: var(--pd-green-sprout);
+}
+
+.pd-report-summary {
+  margin: 0;
+  color: var(--pd-text-secondary);
+  line-height: 1.45;
+}
+
+.pd-report-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.pd-report-box {
+  padding: 9px 11px;
+  border-radius: var(--pd-radius-sm);
+  background: rgba(14, 36, 29, 0.72);
+  border: 1px solid rgba(137, 194, 217, 0.16);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.pd-report-box h4 {
+  margin: 0;
+  font-family: var(--pd-font-mono);
+  font-size: 11px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--pd-blue-mist);
+}
+
+.pd-report-list {
+  margin: 0;
+  padding-left: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: var(--pd-text-primary);
+  line-height: 1.38;
+}
+
+.pd-report-campaign {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  padding: 8px 10px;
+  border-radius: var(--pd-radius-sm);
+  background: rgba(45, 106, 79, 0.22);
+  border: 1px solid rgba(116, 198, 157, 0.32);
+  font-family: var(--pd-font-mono);
+  font-size: 11px;
+  color: var(--pd-green-sprout);
 }
 
 .pd-mission-card.is-failure {

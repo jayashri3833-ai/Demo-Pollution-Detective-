@@ -69,6 +69,7 @@ export function defineMissionConfig(baseLevel, missionSpec) {
         Math.round((missionSpec.difficulty?.targetTimeSeconds ?? 180) * 1.5),
       passingScore: missionSpec.difficulty?.passingScore ?? 600,
     }),
+    reportTemplate: missionSpec.reportTemplate ? Object.freeze({ ...missionSpec.reportTemplate }) : null,
   };
 
   for (const section of REQUIRED_MISSION_SECTIONS) {
