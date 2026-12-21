@@ -31,6 +31,7 @@ export function defineMissionConfig(baseLevel, missionSpec) {
       weatherRunoff: missionSpec.environment?.weatherRunoff ?? null,
       minRunoffTrails: missionSpec.environment?.minRunoffTrails ?? 0,
       tidalMechanics: missionSpec.environment?.tidalMechanics ?? null,
+      minMarineTrails: missionSpec.environment?.minMarineTrails ?? 0,
     }),
     objectives: Object.freeze(
       (missionSpec.objectives ?? []).map((obj) => Object.freeze({ ...obj }))

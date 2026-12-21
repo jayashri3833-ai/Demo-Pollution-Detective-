@@ -36,6 +36,9 @@ export class GameplayStatsSystem {
     this._targetRunoffTrails = 0;
     this._weatherEnabled = false;
     this._stormActions = 0;
+    this._tidalEnabled = false;
+    this._targetMarineTrails = 0;
+    this._highTideActions = 0;
 
     this._objectivesConfig = [];
     this._timeLimitSeconds = 0;
@@ -59,6 +62,8 @@ export class GameplayStatsSystem {
     totalDrainageJunctions = 0,
     targetRunoffTrails = 0,
     weatherEnabled = false,
+    targetMarineTrails = 0,
+    tidalEnabled = false,
   } = {}) {
     this._timer.reset();
     this._timer.start();
@@ -78,6 +83,9 @@ export class GameplayStatsSystem {
     this._targetRunoffTrails = Math.max(0, Number(targetRunoffTrails) || 0);
     this._weatherEnabled = Boolean(weatherEnabled);
     this._stormActions = 0;
+    this._tidalEnabled = Boolean(tidalEnabled);
+    this._targetMarineTrails = Math.max(0, Number(targetMarineTrails) || 0);
+    this._highTideActions = 0;
     this._timeLimitSeconds = Math.max(0, Number(timeLimitSeconds) || 0);
 
     this._objectivesConfig = Array.isArray(objectives) && objectives.length > 0
@@ -112,6 +120,8 @@ export class GameplayStatsSystem {
     drainageSnapshot = null,
     weatherSnapshot = null,
     stormAction = false,
+    tideSnapshot = null,
+    tidalAction = false,
   } = {}) {
     let changed = false;
     if (evidenceSnapshot) {
@@ -160,6 +170,17 @@ export class GameplayStatsSystem {
       }
       if (stormAction && (weatherSnapshot.rainIntensity ?? 0) >= 0.45) {
         this._stormActions += 1;
+        changed = true;
+      }
+    }
+    if (tideSnapshot) {
+      const nextTidal = Boolean(tideSnapshot.enabled);
+      if (this._tidalEnabled !== nextTidal) {
+        this._tidalEnabled = nextTidal;
+        changed = true;
+      }
+      if (tidalAction && (tideSnapshot.tideLevel ?? 0) >= 0.55) {
+        this._highTideActions += 1;
         changed = true;
       }
     }
@@ -277,6 +298,16 @@ export class GameplayStatsSystem {
           completed: target <= 0 || this._trailsTraced >= target,
         };
       }
+      if (obj.type === "marine" || obj.id === "trace-marine") {
+        const target = Math.max(0, Number(obj.target ?? this._targetMarineTrails) || 0);
+        return {
+          id: obj.id,
+          label: obj.label,
+          current: this._trailsTraced,
+          target,
+          completed: target <= 0 || this._trailsTraced >= target,
+        };
+      }
       return {
         id: obj.id,
         label: obj.label,
@@ -327,6 +358,9 @@ export class GameplayStatsSystem {
       targetRunoffTrails: this._targetRunoffTrails,
       weatherEnabled: this._weatherEnabled,
       stormActions: this._stormActions,
+      tidalEnabled: this._tidalEnabled,
+      targetMarineTrails: this._targetMarineTrails,
+      highTideActions: this._highTideActions,
       objectives: this.getObjectives(),
     };
   }

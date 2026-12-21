@@ -224,7 +224,8 @@ export class LevelManager {
     }
 
     const weatherSnap = this._currentLevel?.weatherRunoffSystem?.getSnapshot() ?? null;
-    const isStormFieldAction =
+    const tideSnap = this._currentLevel?.tidalSpillSystem?.getSnapshot() ?? null;
+    const isFieldAction =
       nextEvidence > prevEvidence ||
       result?.kind === "trail-node" ||
       (nextSource && !prevSource);
@@ -234,7 +235,9 @@ export class LevelManager {
       traceSnapshot: traceSnap,
       drainageSnapshot: this._currentLevel?.drainageNetworkSystem?.getSnapshot() ?? null,
       weatherSnapshot: weatherSnap,
-      stormAction: isStormFieldAction,
+      stormAction: isFieldAction,
+      tideSnapshot: tideSnap,
+      tidalAction: isFieldAction,
     });
 
     if (result) {
@@ -266,6 +269,7 @@ export class LevelManager {
       traceSnapshot: this.getTraceSnapshot(),
       drainageSnapshot: this._currentLevel?.drainageNetworkSystem?.getSnapshot() ?? null,
       weatherSnapshot: this._currentLevel?.weatherRunoffSystem?.getSnapshot() ?? null,
+      tideSnapshot: this._currentLevel?.tidalSpillSystem?.getSnapshot() ?? null,
     });
 
     if (this._currentLevel) {

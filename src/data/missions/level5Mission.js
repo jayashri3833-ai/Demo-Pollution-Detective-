@@ -150,10 +150,12 @@ export const LEVEL_5_MISSION = defineMissionConfig(baseLevel, {
   environment: {
     weatherNote: "Tidal swells shifting oil slicks & marine brine hazards across beaches, mangroves & wetlands.",
     tidalMechanics: TIDAL_MECHANICS,
+    minMarineTrails: 3,
   },
   objectives: [
     { id: "collect-evidence", label: "Sample wetlands, beach tarballs & outfall brine", type: "collect", required: true },
     { id: "inspect-evidence", label: "Analyze marine pollution specimens [N]", type: "inspect", required: true },
+    { id: "trace-marine", label: "Trace 3 marine oil & tidal spill nodes [E]", type: "marine", target: 3, required: true },
     { id: "confirm-source", label: "Confirm Ballast Outfall (after 4+ samples)", type: "source", required: true },
   ],
   pollutionSources: {

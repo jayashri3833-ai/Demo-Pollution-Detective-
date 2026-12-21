@@ -4,7 +4,7 @@ A six-level 2D environmental investigation game built with **HTML5 Canvas 2D**, 
 
 ## Project Status
 
-- **Current Phase:** Phase 28 — Level 5: Tidal Mechanics (Tidal Movement, Oil Spill Spreading, Marine Contamination Trails & Coastal Hazards)
+- **Current Phase:** Phase 29 — Level 5: Mission Completion (Marine Evidence, Oil Spill Source Identification, Tidal Scoring, Victory/Failure & Level 6 Unlock)
 - **Gameplay Status:** Six dedicated per-level mission configuration modules (`src/data/missions/level1Mission.js`–`level6Mission.js`) defining distinct environments, objectives, pollution sources, evidence, hazards, and difficulty scaling, coordinated by `MissionManager` with rank evaluation and automatic next-level unlocking.
 
 ## Architecture Principles

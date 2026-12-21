@@ -69,8 +69,9 @@ export class MissionCompleteComponent {
     if (this._statsEl) {
       const drainagePart = summary.drainageBonus ? ` + Drainage ${summary.drainageBonus}` : "";
       const runoffPart = summary.runoffBonus ? ` + Runoff ${summary.runoffBonus}` : "";
+      const tidalPart = summary.tidalBonus ? ` + Tidal ${summary.tidalBonus}` : "";
       this._statsEl.textContent =
-        `Time: ${summary.formattedTime} • Score: ${summary.finalScore} (Base ${summary.baseScore} + Time ${summary.timeBonus} + Safety ${summary.safetyBonus}${drainagePart}${runoffPart})`;
+        `Time: ${summary.formattedTime} • Score: ${summary.finalScore} (Base ${summary.baseScore} + Time ${summary.timeBonus} + Safety ${summary.safetyBonus}${drainagePart}${runoffPart}${tidalPart})`;
     }
 
     const checklist = [
@@ -95,6 +96,12 @@ export class MissionCompleteComponent {
       checklist.push({
         done: Boolean(summary.runoffSatisfied),
         label: `Rainfall Runoff Tracked: ${summary.runoffSummary} (+${summary.runoffBonus ?? 0} bonus)`,
+      });
+    }
+    if (summary.tidalSummary) {
+      checklist.push({
+        done: Boolean(summary.marineSatisfied),
+        label: `Marine & Tidal Tracking: ${summary.tidalSummary} (+${summary.tidalBonus ?? 0} bonus)`,
       });
     }
     checklist.push({
@@ -174,6 +181,12 @@ export class MissionCompleteComponent {
       failureChecklist.push({
         done: (summary.trailsTraced ?? 0) >= (summary.minRunoffTrails ?? 0),
         label: `Rainfall Runoff Tracking: ${summary.trailsTraced ?? 0} / ${summary.minRunoffTrails ?? 0} required trail nodes`,
+      });
+    }
+    if (summary.tidalSummary) {
+      failureChecklist.push({
+        done: (summary.trailsTraced ?? 0) >= (summary.minMarineTrails ?? 0),
+        label: `Marine Spill Tracking: ${summary.trailsTraced ?? 0} / ${summary.minMarineTrails ?? 0} required trail nodes`,
       });
     }
     failureChecklist.push({

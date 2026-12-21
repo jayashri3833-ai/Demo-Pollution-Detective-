@@ -143,6 +143,8 @@ export class BaseLevel {
       totalDrainageJunctions: this.missionConfig?.environment?.drainageNetwork?.junctions?.length ?? 0,
       targetRunoffTrails: this.missionConfig?.environment?.minRunoffTrails ?? 0,
       weatherEnabled: Boolean(this.missionConfig?.environment?.weatherRunoff),
+      targetMarineTrails: this.missionConfig?.environment?.minMarineTrails ?? 0,
+      tidalEnabled: Boolean(this.missionConfig?.environment?.tidalMechanics),
     });
   }
 

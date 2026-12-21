@@ -50,7 +50,11 @@ export class MissionManager {
     const minRunoffTrails = mission.environment?.minRunoffTrails ?? 0;
     const stormActions = hudSnapshot.stormActions ?? 0;
     const runoffBonus = weatherEnabled ? trailsTraced * 20 + stormActions * 15 : 0;
-    const finalScore = baseScore + timeBonus + safetyBonus + drainageBonus + runoffBonus;
+    const tidalEnabled = Boolean(hudSnapshot.tidalEnabled || mission.environment?.tidalMechanics);
+    const minMarineTrails = mission.environment?.minMarineTrails ?? 0;
+    const highTideActions = hudSnapshot.highTideActions ?? 0;
+    const tidalBonus = tidalEnabled ? trailsTraced * 25 + highTideActions * 20 : 0;
+    const finalScore = baseScore + timeBonus + safetyBonus + drainageBonus + runoffBonus + tidalBonus;
     const passingScore = mission.difficulty?.passingScore ?? 600;
 
     const requiredCategories = mission.evidence?.requiredCategories ?? [];
@@ -62,6 +66,10 @@ export class MissionManager {
     const runoffSatisfied = minRunoffTrails <= 0 || trailsTraced >= minRunoffTrails;
     const runoffSummary = weatherEnabled
       ? `${trailsTraced} trail nodes • ${stormActions} rain field actions`
+      : null;
+    const marineSatisfied = minMarineTrails <= 0 || trailsTraced >= minMarineTrails;
+    const tidalSummary = tidalEnabled
+      ? `${trailsTraced} marine nodes • ${highTideActions} flood/high-tide actions`
       : null;
 
     if (!categoriesSatisfied) {
@@ -89,6 +97,17 @@ export class MissionManager {
     if (!runoffSatisfied) {
       return this._triggerFailure(
         "insufficient-runoff",
+        levelId,
+        mission,
+        levelDef,
+        hudSnapshot,
+        finalScore
+      );
+    }
+
+    if (!marineSatisfied) {
+      return this._triggerFailure(
+        "insufficient-marine",
         levelId,
         mission,
         levelDef,
@@ -153,6 +172,12 @@ export class MissionManager {
       runoffSatisfied,
       runoffSummary,
       runoffBonus,
+      tidalEnabled,
+      minMarineTrails,
+      highTideActions,
+      marineSatisfied,
+      tidalSummary,
+      tidalBonus,
       formattedTime: hudSnapshot.formattedTime,
       formattedTimeLimit: hudSnapshot.formattedTimeLimit ?? null,
       baseScore,
@@ -207,7 +232,9 @@ export class MissionManager {
               ? "Incomplete Drainage Tracking"
               : reason === "insufficient-runoff"
                 ? "Incomplete Runoff Tracking"
-                : "Passing Score Not Reached";
+                : reason === "insufficient-marine"
+                  ? "Incomplete Marine Tracking"
+                  : "Passing Score Not Reached";
 
     const minDrainage = mission.environment?.minDrainageJunctions ?? 0;
     const drainageTraced = hudSnapshot.drainageTraced ?? 0;
@@ -215,6 +242,8 @@ export class MissionManager {
     const weatherEnabled = Boolean(hudSnapshot.weatherEnabled || mission.environment?.weatherRunoff);
     const trailsTraced = hudSnapshot.trailsTraced ?? 0;
     const minRunoffTrails = mission.environment?.minRunoffTrails ?? 0;
+    const tidalEnabled = Boolean(hudSnapshot.tidalEnabled || mission.environment?.tidalMechanics);
+    const minMarineTrails = mission.environment?.minMarineTrails ?? 0;
 
     const failureDetail =
       reason === "health-depleted"
@@ -227,7 +256,9 @@ export class MissionManager {
               ? `Only ${drainageTraced}/${minDrainage} required storm sewer junctions were traced.`
               : reason === "insufficient-runoff"
                 ? `Only ${trailsTraced}/${minRunoffTrails} required agricultural runoff trail nodes were traced.`
-                : `Final score (${totalScore}) fell below the ${mission.difficulty?.passingScore ?? 600} passing requirement.`;
+                : reason === "insufficient-marine"
+                  ? `Only ${trailsTraced}/${minMarineTrails} required marine oil & tidal spill nodes were traced.`
+                  : `Final score (${totalScore}) fell below the ${mission.difficulty?.passingScore ?? 600} passing requirement.`;
 
     const summary = {
       outcome: "failure",
@@ -252,6 +283,9 @@ export class MissionManager {
       trailsTraced,
       minRunoffTrails,
       runoffSummary: weatherEnabled ? `${trailsTraced}/${minRunoffTrails} runoff nodes` : null,
+      tidalEnabled,
+      minMarineTrails,
+      tidalSummary: tidalEnabled ? `${trailsTraced}/${minMarineTrails} marine nodes` : null,
       sourceConfirmed: Boolean(hudSnapshot.sourceConfirmed),
       formattedTime: hudSnapshot.formattedTime ?? "00:00",
       formattedTimeLimit: hudSnapshot.formattedTimeLimit ?? null,
