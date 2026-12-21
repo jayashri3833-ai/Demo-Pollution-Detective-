@@ -4,19 +4,19 @@ import { defineMissionConfig } from "./missionSchema.js";
 const baseLevel = LEVELS_DATA[5];
 
 /**
- * Level 06 Mission Configuration — Summit Reservoir (Expert).
+ * Level 06 Mission Configuration — Summit Reservoir (Integrated Final Ecosystem).
  */
 export const LEVEL_6_MISSION = defineMissionConfig(baseLevel, {
   environment: {
-    weatherNote: "High-altitude alpine headwaters under multi-source toxin threat.",
+    weatherNote: "Integrated 3600px watershed connecting river headwaters, farms, refineries, city streets & coastal bay.",
   },
   objectives: [
-    { id: "collect-evidence", label: "Collect tributary, core & override proof", type: "collect", required: true },
-    { id: "inspect-evidence", label: "Correlate all 6 reservoir specimens [N]", type: "inspect", required: true },
-    { id: "confirm-source", label: "Confirm Illegal Gatehouse Bypass", type: "source", required: true },
+    { id: "collect-evidence", label: "Collect samples across all 5 ecosystem zones", type: "collect", required: true },
+    { id: "inspect-evidence", label: "Correlate all 6 watershed specimens [N]", type: "inspect", required: true },
+    { id: "confirm-source", label: "Confirm Convergent Gatehouse Bypass", type: "source", required: true },
   ],
   pollutionSources: {
-    primarySourceLabel: "Illegal Gatehouse Bypass & Cache",
+    primarySourceLabel: "Convergent Gatehouse Bypass & Outfall",
   },
   evidence: {
     requiredCategories: ["water_sample", "soil_sample", "pollution_evidence"],
@@ -25,7 +25,7 @@ export const LEVEL_6_MISSION = defineMissionConfig(baseLevel, {
     drainMultiplier: 1.65,
     recoveryMultiplier: 0.75,
     safetyThreshold: 50,
-    advisory: "Severe chlorinated solvent exposure near Spruce Clearing and Gatehouse.",
+    advisory: "Severe convergent toxins near Refinery Effluent Pipe and Coastal Gatehouse.",
   },
   difficulty: {
     targetTimeSeconds: 180,

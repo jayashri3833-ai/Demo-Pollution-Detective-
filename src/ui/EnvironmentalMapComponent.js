@@ -222,6 +222,49 @@ export class EnvironmentalMapComponent {
       ctx.restore();
     }
 
+    if (snapshot.ecosystemZone) {
+      ctx.save();
+      const ez = snapshot.ecosystemZone;
+      for (const band of ez.biomeBands ?? []) {
+        ctx.fillStyle = band.mapTint ?? "rgba(42, 118, 92, 0.34)";
+        ctx.fillRect(band.x * sx, horizonY, band.w * sx, height - horizonY);
+      }
+      for (const plot of ez.cropPlots ?? []) {
+        ctx.fillStyle = "rgba(154, 148, 62, 0.4)";
+        ctx.fillRect(plot.x * sx, plot.y * sy, plot.w * sx, plot.h * sy);
+      }
+      const cd = ez.coastalDelta;
+      if (cd) {
+        ctx.fillStyle = "rgba(24, 108, 128, 0.62)";
+        ctx.fillRect(
+          (cd.startX ?? 2900) * sx,
+          (cd.oceanY ?? 895) * sy,
+          (snapshot.worldWidth - (cd.startX ?? 2900)) * sx,
+          height - (cd.oceanY ?? 895) * sy
+        );
+      }
+      for (const ww of ez.waterways ?? []) {
+        if (!ww.points?.length) continue;
+        ctx.strokeStyle = ww.polluted ? "rgba(46, 152, 148, 0.72)" : "rgba(56, 166, 201, 0.7)";
+        ctx.lineWidth = Math.max(5, (ww.width ?? 80) * sx * 0.75);
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ww.points.forEach((pt, idx) => {
+          if (idx === 0) ctx.moveTo(pt.x * sx, pt.y * sy);
+          else ctx.lineTo(pt.x * sx, pt.y * sy);
+        });
+        ctx.stroke();
+      }
+      for (const b of ez.bridges ?? []) {
+        ctx.fillStyle = b.variant === "steel" ? "#5b6a6e" : "#b07d4f";
+        ctx.strokeStyle = b.variant === "steel" ? "#d99b38" : "#f2c15a";
+        ctx.lineWidth = 1.2;
+        ctx.fillRect(b.x * sx, b.y * sy, Math.max(8, b.width * sx), Math.max(5, b.height * sy));
+        ctx.strokeRect(b.x * sx, b.y * sy, Math.max(8, b.width * sx), Math.max(5, b.height * sy));
+      }
+      ctx.restore();
+    }
+
     const channelData =
       snapshot.naturePark ??
       snapshot.industrialZone ??

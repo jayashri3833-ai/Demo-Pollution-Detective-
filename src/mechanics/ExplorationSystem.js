@@ -202,6 +202,7 @@ export class ExplorationSystem {
       urbanZone: (level ?? this._levelMeta)?.urbanZone ?? null,
       agriculturalZone: (level ?? this._levelMeta)?.agriculturalZone ?? null,
       coastalZone: (level ?? this._levelMeta)?.coastalZone ?? null,
+      ecosystemZone: (level ?? this._levelMeta)?.ecosystemZone ?? null,
       drainageNetwork: drainageNetwork ?? this._lastDrainage ?? null,
       weather: weather ?? this._lastWeather ?? null,
       tide: tide ?? this._lastTide ?? null,

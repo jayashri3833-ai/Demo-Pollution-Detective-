@@ -2,6 +2,7 @@ import { GAME_CONFIG } from "../core/config.js";
 import { BRAND_THEME } from "../core/theme.js";
 import { AgriculturalRenderer } from "./AgriculturalRenderer.js";
 import { CoastalRenderer } from "./CoastalRenderer.js";
+import { EcosystemRenderer } from "./EcosystemRenderer.js";
 import { IndustrialRenderer } from "./IndustrialRenderer.js";
 import { NatureParkRenderer } from "./NatureParkRenderer.js";
 import { ObstacleRenderer } from "./ObstacleRenderer.js";
@@ -19,6 +20,7 @@ export class EnvironmentRenderer {
     urbanRenderer = new UrbanRenderer(),
     agriculturalRenderer = new AgriculturalRenderer(),
     coastalRenderer = new CoastalRenderer(),
+    ecosystemRenderer = new EcosystemRenderer(),
   } = {}) {
     this.obstacleRenderer = obstacleRenderer;
     this.natureParkRenderer = natureParkRenderer;
@@ -26,6 +28,7 @@ export class EnvironmentRenderer {
     this.urbanRenderer = urbanRenderer;
     this.agriculturalRenderer = agriculturalRenderer;
     this.coastalRenderer = coastalRenderer;
+    this.ecosystemRenderer = ecosystemRenderer;
   }
 
   render(
@@ -100,6 +103,14 @@ export class EnvironmentRenderer {
           palette.treeLine ?? "#133a44",
           camX * 0.35
         );
+      } else if (levelDefinition.ecosystemZone) {
+        this._renderEcosystemHorizon(
+          ctx,
+          canvasWidth,
+          screenHorizonY,
+          palette.treeLine ?? "#143d2c",
+          camX * 0.4
+        );
       } else {
         this._renderForestTreeline(
           ctx,
@@ -164,6 +175,15 @@ export class EnvironmentRenderer {
         worldHeight,
         animTime,
         explorationSnapshot?.tide ?? null
+      );
+    } else if (levelDefinition.ecosystemZone) {
+      this.ecosystemRenderer.renderGroundAndWater(
+        ctx,
+        levelDefinition,
+        worldHorizonY,
+        worldWidth,
+        worldHeight,
+        animTime
       );
     } else {
       const groundGradient = ctx.createLinearGradient(0, worldHorizonY, 0, worldHeight);
@@ -614,6 +634,41 @@ export class EnvironmentRenderer {
       // Skyline smokestack pair
       ctx.fillRect(x + 96, horizonY - 78, 12, 50);
       ctx.fillRect(x + 132, horizonY - 64, 10, 64);
+    }
+    ctx.restore();
+  }
+
+  _renderEcosystemHorizon(ctx, width, horizonY, color, parallaxX = 0) {
+    ctx.save();
+    const span = 520;
+    const offset = -(parallaxX % span);
+    for (let ox = offset - span; ox <= width + span; ox += span) {
+      ctx.fillStyle = color;
+      // Forest & farm ridge -> sawtooth factory + smokestack -> city towers -> lighthouse
+      ctx.beginPath();
+      ctx.moveTo(ox, horizonY);
+      ctx.lineTo(ox + 45, horizonY - 40);
+      ctx.lineTo(ox + 90, horizonY - 12);
+      ctx.lineTo(ox + 150, horizonY - 34);
+      ctx.lineTo(ox + 210, horizonY);
+      ctx.closePath();
+      ctx.fill();
+
+      // Distant farm silo & industrial stack
+      ctx.fillRect(ox + 160, horizonY - 44, 14, 44);
+      ctx.fillRect(ox + 245, horizonY - 70, 12, 70);
+      ctx.fillRect(ox + 265, horizonY - 44, 48, 44);
+
+      // Urban skyline block
+      ctx.fillRect(ox + 335, horizonY - 82, 34, 82);
+      ctx.fillRect(ox + 375, horizonY - 58, 30, 58);
+
+      // Coastal lighthouse beacon
+      ctx.fillRect(ox + 455, horizonY - 56, 12, 56);
+      ctx.fillStyle = "rgba(242, 193, 90, 0.45)";
+      ctx.beginPath();
+      ctx.arc(ox + 461, horizonY - 60, 4, 0, Math.PI * 2);
+      ctx.fill();
     }
     ctx.restore();
   }

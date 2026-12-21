@@ -25,6 +25,13 @@ const LARGE_MAP_BOUNDS = Object.freeze({
   minY: 444,
   maxY: 944,
 });
+const FINAL_ECOSYSTEM_MAP_SIZE = Object.freeze({ width: 3600, height: 1080 });
+const FINAL_ECOSYSTEM_BOUNDS = Object.freeze({
+  minX: 24,
+  maxX: 3576,
+  minY: 444,
+  maxY: 1064,
+});
 
 /**
  * Central declarative definition table for all six large-map environmental investigation levels.
@@ -1166,15 +1173,15 @@ export const LEVELS_DATA = Object.freeze([
     id: "level-6",
     number: 6,
     title: "Summit Reservoir",
-    biome: "Watershed Headwaters",
+    biome: "Integrated Final Ecosystem",
     difficulty: "Expert",
     difficultyTier: 5,
     pollutantType: POLLUTANT_TYPES.MULTI_SOURCE_TOXIN.id,
     initialReading: 90,
     targetEvidenceCount: 6,
-    spawn: { x: 180, y: 470 },
-    mapSize: LARGE_MAP_SIZE,
-    bounds: LARGE_MAP_BOUNDS,
+    spawn: { x: 175, y: 495 },
+    mapSize: FINAL_ECOSYSTEM_MAP_SIZE,
+    bounds: FINAL_ECOSYSTEM_BOUNDS,
     palette: {
       skyTop: "#07181c",
       skyBottom: "#1a4a57",
@@ -1185,102 +1192,334 @@ export const LEVELS_DATA = Object.freeze([
       waterTint: "#2c7da0",
       accent: "#95d5b2",
     },
+    ecosystemZone: Object.freeze({
+      biomeBands: Object.freeze([
+        Object.freeze({
+          id: "river-forest",
+          label: "River Headwaters",
+          x: 0,
+          w: 740,
+          topColor: "#1d5235",
+          bottomColor: "#123322",
+          mapTint: "rgba(38, 122, 74, 0.35)",
+        }),
+        Object.freeze({
+          id: "agricultural",
+          label: "Agricultural Terrace",
+          x: 740,
+          w: 720,
+          topColor: "#224a2c",
+          bottomColor: "#152f1d",
+          mapTint: "rgba(86, 138, 62, 0.34)",
+        }),
+        Object.freeze({
+          id: "industrial",
+          label: "Industrial Corridor",
+          x: 1460,
+          w: 720,
+          topColor: "#242e30",
+          bottomColor: "#161d1f",
+          mapTint: "rgba(96, 108, 104, 0.36)",
+        }),
+        Object.freeze({
+          id: "urban",
+          label: "Urban Waterfront",
+          x: 2180,
+          w: 720,
+          topColor: "#1c2b30",
+          bottomColor: "#111a1e",
+          mapTint: "rgba(52, 84, 98, 0.38)",
+        }),
+        Object.freeze({
+          id: "coastal",
+          label: "Coastal Delta & Bay",
+          x: 2900,
+          w: 700,
+          topColor: "#173c35",
+          bottomColor: "#0c2329",
+          mapTint: "rgba(34, 112, 114, 0.36)",
+        }),
+      ]),
+      dirtPaths: Object.freeze([
+        Object.freeze({
+          width: 36,
+          points: Object.freeze([
+            { x: 140, y: 560 },
+            { x: 460, y: 585 },
+            { x: 790, y: 615 },
+            { x: 1120, y: 635 },
+            { x: 1380, y: 676 },
+          ]),
+        }),
+      ]),
+      cropPlots: Object.freeze([
+        Object.freeze({ x: 800, y: 700, w: 315, h: 120, crop: "corn" }),
+        Object.freeze({ x: 1140, y: 690, w: 210, h: 120, crop: "wheat" }),
+      ]),
+      irrigationChannels: Object.freeze([
+        Object.freeze({
+          points: Object.freeze([
+            { x: 820, y: 585 },
+            { x: 1120, y: 605 },
+            { x: 1445, y: 660 },
+          ]),
+        }),
+      ]),
+      concretePads: Object.freeze([
+        Object.freeze({ x: 1615, y: 470, w: 495, h: 185 }),
+      ]),
+      sidewalks: Object.freeze([
+        Object.freeze({ x: 2215, y: 465, w: 485, h: 155 }),
+        Object.freeze({ x: 2235, y: 735, w: 455, h: 120 }),
+      ]),
+      roads: Object.freeze([
+        Object.freeze({
+          width: 72,
+          points: Object.freeze([
+            { x: 2180, y: 676 },
+            { x: 2760, y: 676 },
+          ]),
+        }),
+      ]),
+      crosswalks: Object.freeze([
+        { x: 2360, y: 642, count: 5 },
+        { x: 2640, y: 642, count: 5 },
+      ]),
+      coastalDelta: Object.freeze({
+        startX: 2900,
+        beachTopY: 735,
+        oceanY: 895,
+        wetlands: Object.freeze([
+          Object.freeze({ x: 3090, y: 580, rx: 145, ry: 72 }),
+          Object.freeze({ x: 3395, y: 590, rx: 140, ry: 74 }),
+        ]),
+      }),
+      waterways: Object.freeze([
+        // Main Watershed River running across all 5 environments into the Ocean Bay
+        Object.freeze({
+          width: 88,
+          polluted: true,
+          points: Object.freeze([
+            { x: -20, y: 955 },
+            { x: 740, y: 950 },
+            { x: 1480, y: 945 },
+            { x: 2180, y: 945 },
+            { x: 2860, y: 945 },
+            { x: 3620, y: 950 },
+          ]),
+        }),
+        // Industrial Cooling Canal (North-South between Farmland and Refinery)
+        Object.freeze({
+          width: 80,
+          polluted: true,
+          points: Object.freeze([
+            { x: 1475, y: 420 },
+            { x: 1480, y: 676 },
+            { x: 1485, y: 945 },
+          ]),
+        }),
+        // Coastal Estuary Channel (North-South between Urban Waterfront and Coastal Wetlands)
+        Object.freeze({
+          width: 82,
+          polluted: true,
+          points: Object.freeze([
+            { x: 2855, y: 420 },
+            { x: 2860, y: 676 },
+            { x: 2865, y: 945 },
+          ]),
+        }),
+      ]),
+      bridges: Object.freeze([
+        Object.freeze({ x: 1380, y: 632, width: 204, height: 96, variant: "steel" }),
+        Object.freeze({ x: 2760, y: 632, width: 204, height: 96, variant: "timber" }),
+      ]),
+    }),
     obstacles: [
-      createTree("l6-tree-1", 360, 420, { label: "Alpine Pine" }),
-      createObstacle("l6-obs-1", 520, 590, { variant: "boulder", label: "Granite Outcrop" }),
-      createWall("l6-wall-1", 720, 650, { width: 230, label: "Dam Spillway Wall" }),
-      createBuilding("l6-bldg-1", 1020, 435, { width: 210, label: "Monitoring Lab" }),
-      createTree("l6-tree-2", 1320, 445, { label: "Headwater Spruce" }),
-      createObstacle("l6-obs-2", 1540, 680, { variant: "drums", label: "Unmarked Drums" }),
-      createBuilding("l6-bldg-2", 1820, 460, { width: 220, label: "Tributary Gatehouse" }),
-      createWall("l6-wall-2", 2140, 600, { width: 240, label: "Reservoir Wall" }),
+      // Zone 1: River Headwaters & Nature Forest
+      createTree("l6-tree-1", 340, 430, { variant: "pine", label: "Headwater Pine" }),
+      createTree("l6-tree-2", 580, 445, { variant: "willow", label: "Riverbend Willow" }),
+      createRock("l6-obs-1", 510, 620, { variant: "mossy-rock", label: "Granite Outcrop" }),
+      // Zone 2: Agricultural Terrace
+      createBuilding("l6-bldg-farm", 860, 445, {
+        width: 195,
+        height: 134,
+        variant: "barn",
+        roofColor: "#7c3329",
+        label: "Valley Fertilizer Barn",
+      }),
+      createObstacle("l6-obs-tank", 1075, 495, { variant: "tank", label: "Nitrate Storage Tank" }),
+      createObstacle("l6-obs-hay", 1220, 560, { variant: "haybale", label: "Terrace Haybales" }),
+      // Industrial Cooling Canal Barriers + Steel Bridge
+      createWaterBarrier("l6-canal-n", 1435, 464, {
+        width: 86,
+        height: 162,
+        label: "Cooling Canal North",
+      }),
+      createWaterBarrier("l6-canal-s", 1438, 732, {
+        width: 86,
+        height: 200,
+        label: "Cooling Canal South",
+      }),
+      createBridgeRail("l6-bridge-1-n", 1380, 626, {
+        width: 204,
+        position: "north",
+        variant: "steel",
+        label: "North Industrial Canal Bridge",
+      }),
+      createBridgeRail("l6-bridge-1-s", 1380, 718, {
+        width: 204,
+        position: "south",
+        variant: "steel",
+        label: "South Industrial Canal Bridge",
+      }),
+      // Zone 3: Industrial Corridor
+      createBuilding("l6-bldg-1", 1645, 440, {
+        width: 220,
+        height: 138,
+        variant: "factory",
+        roofColor: "#334245",
+        label: "Refinery & Smelter",
+      }),
+      createChimney("l6-chim-1", 1890, 415, { label: "Refinery Smokestack" }),
+      createDrainPipe("l6-pipe-1", 1790, 650, { label: "Industrial Effluent Pipe" }),
+      createObstacle("l6-obs-2", 1980, 680, { variant: "drums", label: "Unmarked Solvent Drums" }),
+      // Zone 4: Urban Waterfront
+      createBuilding("l6-bldg-2", 2270, 445, {
+        width: 215,
+        height: 140,
+        variant: "urban",
+        roofColor: "#264652",
+        label: "Metro Water Authority",
+      }),
+      createManhole("l6-manhole-1", 2465, 668, { label: "Waterfront Storm Manhole" }),
+      createWall("l6-wall-1", 2260, 765, { width: 220, label: "Urban Seawall" }),
+      // Coastal Estuary Barriers + Timber Bridge
+      createWaterBarrier("l6-estuary-n", 2815, 464, {
+        width: 86,
+        height: 162,
+        label: "Estuary Spillway North",
+      }),
+      createWaterBarrier("l6-estuary-s", 2818, 732, {
+        width: 86,
+        height: 200,
+        label: "Estuary Spillway South",
+      }),
+      createBridgeRail("l6-bridge-2-n", 2760, 626, {
+        width: 204,
+        position: "north",
+        variant: "timber",
+        label: "North Estuary Timber Bridge",
+      }),
+      createBridgeRail("l6-bridge-2-s", 2760, 718, {
+        width: 204,
+        position: "south",
+        variant: "timber",
+        label: "South Estuary Timber Bridge",
+      }),
+      // Zone 5: Coastal Wetlands, Mangroves, Beach & Ocean Bay
+      createTree("l6-tree-3", 3050, 465, { variant: "mangrove", label: "Delta Mangrove Stand" }),
+      createBuilding("l6-bldg-coast", 3190, 445, {
+        width: 195,
+        height: 134,
+        variant: "coastal-station",
+        roofColor: "#245663",
+        label: "Estuary Gatehouse Post",
+      }),
+      createTree("l6-tree-4", 3440, 475, { variant: "mangrove", label: "East Bay Mangroves" }),
+      createObstacle("l6-obs-drift", 3120, 775, { variant: "driftwood", label: "Delta Driftwood" }),
+      createObstacle("l6-obs-buoy", 3360, 810, { variant: "buoy", label: "Containment Buoys" }),
+      createWaterBarrier("l6-main-river-barrier", 24, 912, {
+        width: 3552,
+        height: 150,
+        label: "Watershed River & Ocean Surf",
+      }),
     ],
     investigationPoints: [
-      createInvestigationPoint("l6-pt-1", 280, 620, {
-        title: "West Tributary Water Sample",
+      createInvestigationPoint("l6-pt-1", 290, 610, {
+        title: "Headwater River Sample",
         evidenceType: "water_sample",
         category: "water",
-        sector: "West Inlet",
-        description: "Baseline tributary sample showing sudden acidic drop.",
-        contaminant: "Low pH & Solvent Trace • 58 index",
-        labFindings: "Water sample confirms chlorinated solvent trace entering from upper ridge.",
+        sector: "River Headwaters",
+        description: "Baseline tributary sample checking upstream mineral and acidic levels.",
+        contaminant: "Low-Solvent Baseline • 52 index",
+        labFindings: "Headwater stream remains largely clean prior to downstream agricultural & plant loads.",
       }),
-      createInvestigationPoint("l6-pt-2", 820, 740, {
-        title: "Spillway Sediment Soil Core",
+      createInvestigationPoint("l6-pt-2", 1020, 675, {
+        title: "Farmland Irrigation Soil Core",
         evidenceType: "soil_sample",
         category: "soil",
-        sector: "Dam Spillway",
-        description: "Layered sediment showing convergent chemical signatures.",
-        contaminant: "Multi-Solvent Sediment • 82 index",
-        labFindings: "Sediment strata tie both industrial dyes and solvents to one watershed feed.",
+        sector: "Agricultural Terrace",
+        description: "Irrigated furrow topsoil carrying concentrated nitrate and pesticide residue.",
+        contaminant: "Nitrate & Pesticide Mix • 76 index",
+        labFindings: "Soil core confirms heavy farm runoff draining east toward the cooling canal.",
       }),
-      createInvestigationPoint("l6-pt-3", 1120, 610, {
-        title: "Tampered Telemetry Log",
+      createInvestigationPoint("l6-pt-3", 1820, 665, {
+        title: "Refinery Effluent Drain Sample",
+        evidenceType: "water_sample",
+        category: "water",
+        sector: "Industrial Corridor",
+        description: "Chemical effluent pooling below the refinery drain pipe.",
+        contaminant: "Heavy Metals & Solvent • 92 index",
+        labFindings: "Effluent sample ties chlorinated solvent discharge directly to Refinery piping.",
+      }),
+      createInvestigationPoint("l6-pt-4", 2480, 650, {
+        title: "Urban Storm Telemetry Log",
         evidenceType: "pollution_evidence",
         category: "document",
-        sector: "Monitoring Lab",
-        description: "Altered sensor calibration records masking upstream toxins.",
-        contaminant: "Falsified Offset Logs",
-        labFindings: "Digital audit shows manual calibration offsets concealing high toxin alerts.",
+        sector: "Urban Waterfront",
+        description: "Altered sewer sensor logs masking combined industrial-urban bypass surges.",
+        contaminant: "Falsified Telemetry Offsets",
+        labFindings: "Digital audit proves urban storm mains routed refinery toxins into the estuary.",
       }),
-      createInvestigationPoint("l6-pt-4", 1580, 770, {
-        title: "Buried Cache Soil Sample",
-        evidenceType: "soil_sample",
-        category: "soil",
-        sector: "Spruce Clearing",
-        description: "Saturated soil around illegally dumped solvent drums.",
-        contaminant: "Chlorinated Solvent • 96 index",
-        labFindings: "Soil core extraction matches the exact solvent profile in West Tributary.",
-      }),
-      createInvestigationPoint("l6-pt-5", 1920, 640, {
-        title: "Sluice Gate Override",
+      createInvestigationPoint("l6-pt-5", 2990, 645, {
+        title: "Gatehouse & Outfall Override",
         evidenceType: "pollution_evidence",
         category: "source",
-        sector: "Gatehouse",
-        description: "Manual bypass diverting contaminated water into main intake.",
+        sector: "Coastal Gatehouse",
+        description: "Manual sluice bypass diverting combined watershed effluent into coastal mangroves.",
         contaminant: "Locked Bypass Actuator",
-        labFindings: "Mechanical seal proves intentional diversion from the buried cache stream.",
+        labFindings: "Mechanical seal proves intentional diversion from the watershed into Tidewater Delta.",
       }),
-      createInvestigationPoint("l6-pt-6", 2320, 720, {
-        title: "Intake Bio-Assay Water Sample",
+      createInvestigationPoint("l6-pt-6", 3340, 745, {
+        title: "Coastal Wetland Bio-Assay",
         evidenceType: "water_sample",
         category: "water",
-        sector: "Reservoir Basin",
-        description: "Final composite water sample confirming dual-source culpability.",
-        contaminant: "Convergent Toxin Mix • 94 index",
-        labFindings: "Composite water assay provides decisive evidence to close Summit Reservoir.",
+        sector: "Coastal Delta & Bay",
+        description: "Composite shoreline sample capturing agricultural, industrial, urban, and marine toxins.",
+        contaminant: "Convergent Watershed Toxins • 96 index",
+        labFindings: "Composite marine bio-assay confirms full-basin contamination from the Gatehouse outfall.",
       }),
     ],
     pollutionZones: [
-      createPollutionZone("l6-pz-1", 810, 690, {
-        label: "Spillway Toxin Eddy",
-        severity: "elevated",
-        reading: 82,
-        radius: 120,
+      createPollutionZone("l6-pz-1", 1040, 640, {
+        label: "Agricultural Runoff Eddy",
+        severity: "moderate",
+        reading: 72,
+        radius: 115,
       }),
-      createPollutionZone("l6-pz-2", 1580, 710, {
-        label: "Solvent Drum Plume",
+      createPollutionZone("l6-pz-2", 1840, 690, {
+        label: "Refinery Solvent Plume",
+        severity: "high",
+        reading: 95,
+        radius: 130,
+      }),
+      createPollutionZone("l6-pz-3", 3010, 655, {
+        label: "Convergent Estuary Surge",
         severity: "high",
         reading: 96,
-        radius: 135,
-      }),
-      createPollutionZone("l6-pz-3", 1940, 560, {
-        label: "Gatehouse Bypass Surge",
-        severity: "high",
-        reading: 94,
         radius: 125,
       }),
     ],
     pollutionTrails: [
       createPollutionTrail("l6-trail-true", {
-        label: "Convergent Solvent Stream",
+        label: "Convergent Watershed Stream",
         isTrueSource: true,
         sourceId: "l6-src-true",
         nodes: [
-          { x: 300, y: 610, concentration: 58, label: "Acidic Inlet Eddy" },
-          { x: 940, y: 680, concentration: 76, label: "Spillway Toxin Trail" },
-          { x: 1460, y: 740, concentration: 89, label: "Leaking Drum Seam" },
-          { x: 1840, y: 660, concentration: 96, label: "Gatehouse Bypass Surge" },
+          { x: 1150, y: 610, concentration: 64, label: "Irrigation Nitrate Feed" },
+          { x: 1850, y: 660, concentration: 84, label: "Refinery Solvent Trench" },
+          { x: 2475, y: 675, concentration: 90, label: "Urban Storm Sewer Link" },
+          { x: 2940, y: 665, concentration: 96, label: "Estuary Gatehouse Surge" },
         ],
       }),
       createPollutionTrail("l6-trail-false", {
@@ -1288,25 +1527,25 @@ export const LEVELS_DATA = Object.freeze([
         isTrueSource: false,
         sourceId: "l6-src-false",
         nodes: [
-          { x: 330, y: 790, concentration: 25, label: "Cold Mineral Melt" },
-          { x: 600, y: 860, concentration: 16, label: "Granite Spring" },
+          { x: 320, y: 740, concentration: 24, label: "Cold Mineral Melt" },
+          { x: 520, y: 760, concentration: 16, label: "Granite Headwater Spring" },
         ],
       }),
     ],
     sourceCandidates: [
-      createSourceCandidate("l6-src-true", 1940, 635, {
-        title: "Illegal Gatehouse Bypass & Cache",
+      createSourceCandidate("l6-src-true", 3010, 645, {
+        title: "Convergent Gatehouse Bypass & Outfall",
         isTrueSource: true,
-        sector: "Gatehouse",
-        description: "Hidden sluice bypass pumping buried solvent runoff into Summit Reservoir.",
+        sector: "Coastal Gatehouse",
+        description: "Hidden sluice bypass discharging combined agricultural, industrial, and urban toxins into the coastal bay.",
       }),
-      createSourceCandidate("l6-src-false", 620, 865, {
+      createSourceCandidate("l6-src-false", 560, 760, {
         title: "Alpine Granite Meltwater",
         isTrueSource: false,
-        sector: "South Ridge",
-        description: "Clean mineral snowmelt carrying harmless fine granite silt.",
+        sector: "Headwater Gorge",
+        description: "Clean mountain snowmelt carrying harmless natural granite silt.",
       }),
     ],
-    summary: "Correlate upstream tributaries to expose the multi-source watershed culprit.",
+    summary: "Investigate river, agricultural, industrial, urban, and coastal zones to solve the basin.",
   },
 ]);
